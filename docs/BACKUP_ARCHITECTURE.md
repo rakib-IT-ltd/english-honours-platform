@@ -144,8 +144,11 @@ Other rules:
 - Service-account **keys are never created or downloaded**; jobs authenticate with the identity attached to them.
 - Bucket: uniform access control, **public access prevention enforced**, no public or "all authenticated
   users" grants, bucket in Singapore (asia-southeast1).
-- Without a Google Workspace/Cloud Identity organization, organization-wide policies are unavailable; the
-  settings above are applied on the project, bucket and key instead (a limitation, listed in section 15).
+- **Update 2026-11-29:** the owner's Google account turned out to have an automatically created organization
+  (`rakib-profile1-org`) that contains the backup project, so organization policies ARE available. The
+  foundations script still applies every protection on the project, bucket and key (so it works without
+  them); optional organization-level hardening (for example enforcing public-access prevention and a
+  minimum key-destruction delay) is a separate, owner-approved step.
 - **Audit logs:** administrator actions are always logged; we also switch on data-access logging for the
   bucket and the key so every download and every unwrap is recorded.
 - The first run is done by hand by the owner following a written step-by-step list (section 13); the owner
@@ -153,12 +156,12 @@ Other rules:
 
 ## 7. Retention and immutability
 
-| Copy              | Kept                        | How                                      |
-| ----------------- | --------------------------- | ---------------------------------------- |
-| Daily             | 14 days                     | lifecycle rule on `daily/`               |
-| Weekly (Sunday's) | 8 weeks                     | job copies to `weekly/`; lifecycle rule  |
-| Monthly (1st)     | 12 months                   | job copies to `monthly/`; lifecycle rule |
-| Milestone         | until the owner releases it | `milestones/`, manual                    |
+| Copy              | Kept                        | How                                                     |
+| ----------------- | --------------------------- | ------------------------------------------------------- |
+| Daily             | 14 days                     | lifecycle rule on `daily/`                              |
+| Weekly (Sunday's) | 8 weeks                     | job uploads a second copy to `weekly/`; lifecycle rule  |
+| Monthly (1st)     | 12 months                   | job uploads a second copy to `monthly/`; lifecycle rule |
+| Milestone         | until the owner releases it | `milestones/`, manual                                   |
 
 - Standard storage class (the cold classes have minimum storage periods and tiny savings at this size).
 - **Soft delete** on the bucket (Google's default is 7 days; we set 30) so a deleted backup can still be recovered.
@@ -300,7 +303,7 @@ has been reviewed and corrected after T3, and the owner has signed off. Until th
 
 1. **Prerequisites (you):** a Google Cloud billing account, the separate project, security keys and
    2-step verification on the owner account, the break-glass account, a budget alert. Done by hand with `BACKUP_SETUP_CHECKLIST.md`.
-2. **Foundations:** bucket, key ring and key, service accounts, permissions, retention and lifecycle, audit logs; documented as a reviewable script in `infrastructure/backup/` (no secrets). Reviewed by you before it runs.
+2. **Foundations:** bucket, key ring and key, service accounts, permissions, retention and lifecycle, audit logs; a reviewable script in `infrastructure/backup/setup-foundations.sh` (no secrets; plan mode by default; see its README). Reviewed by you before it runs.
 3. **Backup job:** container and script, tested against a scratch Neon database with sample data.
 4. **Verify job** and the weekly schedule.
 5. **Monitoring and alerts**, then T5.
@@ -324,7 +327,11 @@ has been reviewed and corrected after T3, and the owner has signed off. Until th
 - Backups are only as good as the last verified restore. That is why verification and drills are part of "done".
 - KMS keys cannot be exported: if Google access and the break-glass account were both lost and there is no
   offline copy plus escrow key, the encrypted backups would be unreadable. Hence decision 3.
-- A personal Google account has no organization-level policies; protection relies on project, bucket and key settings, strong sign-in, and alerts.
+- Protection relies mainly on project, bucket and key settings, strong sign-in and alerts. Organization policies
+  are available (section 6 update) but are optional hardening, not something the design depends on.
+- **Break-glass scope (owner decision 2026-11-29):** the break-glass account is Owner of the backup project
+  only, with no organization or billing roles. If the main account were lost, billing could not be managed
+  by it; keep the payment method on the billing account valid, and the runbook says so.
 - A backup taken at 02:00 loses later edits in a total-loss case (see the schedule decision).
 - Locking the retention policy is irreversible; deliberately postponed until after the first drill.
 - Prices and plan limits change; they are re-checked before purchase.

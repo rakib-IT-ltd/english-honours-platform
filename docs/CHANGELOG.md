@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added (backup foundations script - for review, NOT run)
+
+- `infrastructure/backup/setup-foundations.sh` and its README: the reviewable script for build step 2 of the
+  backup architecture (private Singapore bucket, Cloud KMS key, three service accounts, least-privilege
+  access, lifecycle and audit logs). It works only on the project `ehp-backups`, refuses the application's
+  Firebase project, checks that only the two owner accounts have access and that billing is linked, shows a
+  plan by default, and creates nothing until the owner runs it with `--apply` and types the project ID.
+  Nothing has been created in Google Cloud. `BACKUP_ARCHITECTURE.md` records that an organization exists and
+  the owner's decision that the break-glass account is project-only.
+
 ### Added (backup setup checklist)
 
 - `docs/BACKUP_SETUP_CHECKLIST.md`: the prerequisites the owner completes by hand (account protection,
