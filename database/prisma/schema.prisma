@@ -20,6 +20,10 @@
 //  - AcademicLevel.sequence >= 1; AcademicSession.endYear >= startYear.
 //  - User.preferredLanguage is 'en' or 'bn'.
 //  - At most one Syllabus with isCurrent = true per (program, level, session): partial unique index.
+//  - CMS (migration 20261203100000_cms_revisions): User.contentLanguage is 'en' or 'bn';
+//    ContentRevision.language is 'en' or 'bn', versionNumber >= 1, text or note present; at most one
+//    PUBLISHED revision and at most one open working copy per (item, language): partial unique
+//    indexes; ContentEvent is append-only (trigger); StaffGrant.role is 'EDITOR'.
 // Same-university consistency IS enforced here, through composite foreign keys that carry
 // universityId (see Department, AcademicSession, AcademicProgram and Syllabus).
 
@@ -64,6 +68,10 @@ enum PublicationStatus {
 
 enum UserRole {
   STUDENT
+  /// The academic owner: approves and publishes. Created only by `pnpm db:make-owner`.
+  OWNER
+  /// A professor/editor: edits assigned material, submits for approval, never publishes.
+  EDITOR
 }
 
 model University {
@@ -102,17 +110,17 @@ model Department {
 
 /// The five shared platform levels (Honours 1st-4th Year, Masters Final). NOT per university.
 model AcademicLevel {
-  id            String   @id @default(uuid())
+  id        String   @id @default(uuid())
   /// Stable identifier, e.g. HONOURS_1 ... HONOURS_4, MASTERS_FINAL.
-  code          String   @unique
+  code      String   @unique
   /// Display order across all levels (1-based, unique).
-  sequence      Int      @unique
-  nameEn        String
-  nameBn        String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  sequence  Int      @unique
+  nameEn    String
+  nameBn    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  programs   ProgramLevel[]
+  programs ProgramLevel[]
 }
 
 /// A degree program of one university, e.g. "English (Honours)" or "English (Masters)".
@@ -128,11 +136,11 @@ model AcademicProgram {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  university University     @relation(fields: [universityId], references: [id])
+  university      University       @relation(fields: [universityId], references: [id])
   /// The department must belong to the same university.
-  department Department     @relation(fields: [departmentId, universityId], references: [id, universityId])
-  levels     ProgramLevel[]
-  syllabuses Syllabus[]
+  department      Department       @relation(fields: [departmentId, universityId], references: [id, universityId])
+  levels          ProgramLevel[]
+  syllabuses      Syllabus[]
   studentProfiles StudentProfile[]
 
   @@unique([universityId, code])
@@ -145,9 +153,9 @@ model ProgramLevel {
   programId String
   levelId   String
 
-  program AcademicProgram @relation(fields: [programId], references: [id])
-  level   AcademicLevel   @relation(fields: [levelId], references: [id])
-  syllabuses Syllabus[]
+  program         AcademicProgram  @relation(fields: [programId], references: [id])
+  level           AcademicLevel    @relation(fields: [levelId], references: [id])
+  syllabuses      Syllabus[]
   studentProfiles StudentProfile[]
 
   @@id([programId, levelId])
@@ -164,8 +172,8 @@ model AcademicSession {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  university University @relation(fields: [universityId], references: [id])
-  syllabuses Syllabus[]
+  university      University       @relation(fields: [universityId], references: [id])
+  syllabuses      Syllabus[]
   studentProfiles StudentProfile[]
 
   @@unique([universityId, label])
@@ -191,11 +199,11 @@ model Syllabus {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  university      University      @relation(fields: [universityId], references: [id])
-  academicProgram AcademicProgram @relation(fields: [academicProgramId, universityId], references: [id, universityId])
-  academicSession AcademicSession @relation(fields: [academicSessionId, universityId], references: [id, universityId])
+  university      University             @relation(fields: [universityId], references: [id])
+  academicProgram AcademicProgram        @relation(fields: [academicProgramId, universityId], references: [id, universityId])
+  academicSession AcademicSession        @relation(fields: [academicSessionId, universityId], references: [id, universityId])
   /// The program must actually offer this level.
-  programLevel    ProgramLevel    @relation(fields: [academicProgramId, academicLevelId], references: [programId, levelId])
+  programLevel    ProgramLevel           @relation(fields: [academicProgramId, academicLevelId], references: [programId, levelId])
   sources         SyllabusSource[]
   verifications   SyllabusVerification[]
   courses         Course[]
@@ -243,21 +251,33 @@ model SyllabusVerification {
 /// A platform user. One row per Firebase account; Firebase holds the credentials, we never store a
 /// password. Created on the user's first authenticated request.
 model User {
-  id                String   @id @default(uuid())
+  id                String    @id @default(uuid())
   /// Firebase Authentication user id (the token's `uid`).
-  firebaseUid       String   @unique
-  email             String   @unique
+  firebaseUid       String    @unique
+  email             String    @unique
   displayName       String?
-  role              UserRole @default(STUDENT)
+  role              UserRole  @default(STUDENT)
   /// Interface language: 'en' or 'bn' (CHECK constraint in the migration SQL).
-  preferredLanguage String   @default("en")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  preferredLanguage String    @default("en")
+  /// Academic content language: 'en' or 'bn' (CHECK constraint in the migration SQL). Independent of
+  /// the interface language above.
+  contentLanguage   String    @default("en")
+  /// Set to switch an account off (staff or student) without deleting it.
+  disabledAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   profile         StudentProfile?
   bookmarks       Bookmark[]
   studyNotes      StudyNote[]
   sectionProgress SectionProgress[]
+
+  authoredRevisions ContentRevision[] @relation("RevisionAuthor")
+  editedRevisions   ContentRevision[] @relation("RevisionLastEditor")
+  reviewedRevisions ContentRevision[] @relation("RevisionReviewer")
+  contentEvents     ContentEvent[]
+  staffGrant        StaffGrant[]      @relation("GrantHolder")
+  grantsGiven       StaffGrant[]      @relation("GrantGiver")
 }
 
 /// A student's academic identity: university + program + level (+ session, once known).
@@ -304,6 +324,8 @@ model Course {
   syllabus Syllabus @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
   books    Book[]
 
+  staffScopes StaffScope[]
+
   @@unique([syllabusId, code])
   @@index([syllabusId, publicationStatus])
 }
@@ -329,6 +351,8 @@ model Book {
 
   course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   sections BookSection[]
+
+  staffScopes StaffScope[]
 
   @@index([courseId, publicationStatus])
 }
@@ -358,6 +382,8 @@ model BookSection {
   publicationStatus PublicationStatus @default(DRAFT)
   /// True for development sample content. The website labels it clearly; never for real material.
   isSample          Boolean           @default(false)
+  /// Bumped whenever published content inside the section changes; drives student sync.
+  contentUpdatedAt  DateTime          @default(now())
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -373,20 +399,145 @@ model BookSection {
 
 /// One piece of study material. Field use by kind is documented in docs/DATABASE_DESIGN.md.
 model StudyItem {
-  id        String            @id @default(uuid())
-  sectionId String
-  kind      StudyResourceKind
-  sequence  Int
-  textEn    String?
-  textBn    String?
-  noteEn    String?
-  noteBn    String?
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id               String            @id @default(uuid())
+  sectionId        String
+  kind             StudyResourceKind
+  sequence         Int
+  /// IMPORT STAGING columns: what the content SQL files and `db:load-content` write. Students never
+  /// read them. Each language's text that students see lives in ContentRevision (published rows).
+  textEn           String?
+  textBn           String?
+  noteEn           String?
+  noteBn           String?
+  /// For a BANGLA_EXPLANATION unit: the original-text unit it explains (set by the editor in a later
+  /// phase; the existing explanations are per section and are NOT aligned to paragraphs).
+  supportsItemId   String?
+  /// Soft delete: a published unit is never hard-deleted.
+  archivedAt       DateTime?
+  contentUpdatedAt DateTime          @default(now())
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
-  section BookSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  section     BookSection       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  supports    StudyItem?        @relation("ItemSupports", fields: [supportsItemId], references: [id], onDelete: SetNull)
+  supportedBy StudyItem[]       @relation("ItemSupports")
+  revisions   ContentRevision[]
 
   @@unique([sectionId, kind, sequence])
+  @@index([supportsItemId])
+}
+
+/// Where a content revision stands. Students only ever see PUBLISHED.
+enum RevisionStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  REJECTED
+  SUPERSEDED
+  WITHDRAWN
+}
+
+/// How a revision came to exist.
+enum RevisionOrigin {
+  HUMAN
+  IMPORT
+  AI_DRAFT
+}
+
+/// One version of one study unit in one language. English and Bangla are separate rows with their
+/// own status, history and reviewer, so one can be published while the other is still a draft.
+/// `text` is the main body and `note` the second field (see docs/adr/0008-...).
+/// Partial unique indexes in the migration SQL (Prisma cannot express them): one PUBLISHED row and
+/// one open working copy (DRAFT, SUBMITTED, IN_REVIEW, APPROVED, REJECTED) per item and language.
+model ContentRevision {
+  id                String         @id @default(uuid())
+  itemId            String
+  /// 'en' or 'bn' (CHECK constraint in the migration SQL).
+  language          String
+  versionNumber     Int
+  text              String?
+  note              String?
+  status            RevisionStatus @default(DRAFT)
+  origin            RevisionOrigin @default(HUMAN)
+  authorId          String?
+  lastEditedById    String?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  publishedAt       DateTime?
+  reviewedById      String?
+  /// Reviewer name recorded as text (history from before accounts existed, or the import script).
+  reviewerName      String?
+  reviewComment     String?
+  basedOnRevisionId String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  item        StudyItem         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  author      User?             @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  lastEditor  User?             @relation("RevisionLastEditor", fields: [lastEditedById], references: [id], onDelete: Restrict)
+  reviewer    User?             @relation("RevisionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+  basedOn     ContentRevision?  @relation("RevisionBasedOn", fields: [basedOnRevisionId], references: [id], onDelete: SetNull)
+  derivedFrom ContentRevision[] @relation("RevisionBasedOn")
+
+  @@unique([itemId, language, versionNumber])
+  @@index([itemId, language, status])
+  @@index([status, submittedAt])
+}
+
+/// Append-only audit trail of content and staff actions (a database trigger refuses UPDATE and
+/// DELETE). `entityId` is plain text so history survives the entity.
+model ContentEvent {
+  id         String   @id @default(uuid())
+  /// 'REVISION', 'SECTION', 'BOOK', 'COURSE', 'STAFF' or 'GRANT' (CHECK constraint in the migration SQL).
+  entityType String
+  entityId   String
+  action     String
+  fromStatus String?
+  toStatus   String?
+  actorId    String?
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId])
+}
+
+/// Who may edit content: an invitation by e-mail (the person may not have signed in yet).
+model StaffGrant {
+  id          String    @id @default(uuid())
+  userId      String?
+  email       String
+  /// Only 'EDITOR' for now (CHECK constraint in the migration SQL).
+  role        String    @default("EDITOR")
+  grantedById String?
+  createdAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+
+  user      User?        @relation("GrantHolder", fields: [userId], references: [id], onDelete: Restrict)
+  grantedBy User?        @relation("GrantGiver", fields: [grantedById], references: [id], onDelete: Restrict)
+  scopes    StaffScope[]
+
+  @@index([userId])
+}
+
+/// The course (or one book of it) an editor is assigned to.
+model StaffScope {
+  id       String  @id @default(uuid())
+  grantId  String
+  courseId String
+  bookId   String?
+
+  grant  StaffGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  course Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  book   Book?      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([grantId])
+  @@index([courseId])
 }
 
 /// A student's bookmark on a section.

@@ -84,3 +84,19 @@ control over what students see, and have English and Bangla linked but independe
 - More tables and a stricter write path; in return full history, audit and independent languages.
 - Free hosting remains suitable only for trying the CMS until backups are in place (decision 12).
 - Until Phase 1, nothing changes for students or for the existing content commands.
+
+## Phase 1 implementation notes (2026-12-04)
+
+Built as designed, with these deliberate details:
+
+- `ContentRevision.text` and `note` are both nullable (at least one must be present). Existing Bangla
+  quotation meanings have no Bangla text, only a note, and must be reproduced exactly.
+- The "one open working copy" index covers DRAFT, SUBMITTED, IN_REVIEW, APPROVED and REJECTED (the plan
+  left APPROVED out), so an approved-but-unpublished revision cannot be branched by a second draft.
+- Imports: content SQL files still write the staging columns on `StudyItem`; `ehp_sync_import_revisions()`
+  (called by `db:load-content`) turns new or changed staging text into DRAFT revisions, refreshes an
+  unpublished import draft in place, never overwrites someone's open working copy and never touches
+  published text.
+- `supportsItemId` exists but is not populated: the existing Bangla explanations are written per section
+  and are not aligned to original-text paragraphs. Phase 2 decides how a section-level link is shown.
+- `disabledAt` is stored but not yet enforced; the guard that enforces it arrives with Phase 3.

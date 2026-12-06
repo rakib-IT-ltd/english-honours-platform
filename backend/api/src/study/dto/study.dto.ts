@@ -15,14 +15,45 @@ export class SectionSummaryDto {
   availableKinds!: string[];
 }
 
+/** One language's published text of a unit, with its version. */
+export class LanguageVersionDto {
+  @ApiProperty({ type: String, nullable: true }) text!: string | null;
+  @ApiProperty({ type: String, nullable: true }) note!: string | null;
+  @ApiProperty({ type: Number, description: 'Version number of the published revision' })
+  version!: number;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    format: 'date-time',
+    description: 'Not recorded for content published before the CMS existed',
+  })
+  publishedAt!: string | null;
+}
+
+export class StudyItemLanguagesDto {
+  @ApiProperty({ type: LanguageVersionDto, nullable: true }) en!: LanguageVersionDto | null;
+  @ApiProperty({ type: LanguageVersionDto, nullable: true }) bn!: LanguageVersionDto | null;
+}
+
 export class StudyItemDto {
-  @ApiProperty({ type: String }) id!: string;
+  @ApiProperty({ type: String, description: 'Stable content id of the unit' }) id!: string;
   @ApiProperty({ enum: STUDY_KINDS }) kind!: string;
   @ApiProperty({ type: Number }) sequence!: number;
   @ApiProperty({ type: String, nullable: true }) textEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) textBn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteBn!: string | null;
+  @ApiProperty({
+    type: StudyItemLanguagesDto,
+    description: 'The same text per language: only PUBLISHED versions; null = not available yet',
+  })
+  languages!: StudyItemLanguagesDto;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'For a Bangla explanation: the original-text unit it explains (not set yet)',
+  })
+  supportsItemId!: string | null;
 }
 
 export class SectionDetailDto {

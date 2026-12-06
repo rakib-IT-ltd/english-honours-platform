@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 1: revisions, roles and the audit trail)
+
+- Migration `20261203100000_cms_revisions` (expand-only: nothing dropped or rewritten, the running API
+  keeps working while it is applied): roles `OWNER` and `EDITOR`; `User.contentLanguage` and
+  `disabledAt`; `ContentRevision` (one row per study unit, language and version, with its own status,
+  reviewer and history), `ContentEvent` (append-only audit trail, enforced by a database trigger),
+  `StaffGrant` and `StaffScope`; `StudyItem.supportsItemId/archivedAt/contentUpdatedAt`,
+  `BookSection.contentUpdatedAt`. Existing study content is copied into revisions: items of PUBLISHED
+  sections become PUBLISHED version 1, all others DRAFT version 1 (reviewer "Md Rakib" only for The
+  American Scholar, which he published himself; the earlier publication date is not recorded and is
+  left empty). The database itself refuses a second PUBLISHED version or a second open working copy per
+  unit and language.
+- The public study API now reads only PUBLISHED revisions. The fields the website uses are unchanged;
+  every unit also carries `languages.en` / `languages.bn` (text, note, version) and `supportsItemId`.
+  A unit with no published revision is not shown. Rehearsed on a copy of production-like data: the API
+  output is identical before and after (34 responses), and identical when the content is loaded fresh.
+- `pnpm db:make-owner -- you@example.com`: the only way to create an Owner (the account must have signed
+  in once). Written to the audit trail.
+- **Changed workflow:** `pnpm db:load-content` now turns new or changed study text into DRAFT revisions
+  and never changes text that is already published; `pnpm db:publish-study` publishes those imported
+  drafts (recording the reviewer and writing the audit trail). A correction in a content file therefore
+  needs `db:publish-study` before students see it.
+- Known limit: `db:export-content --content-only` is refused while revisions reference staff accounts
+  (it says so and asks for a full export). Full exports and restores are unchanged and were retested
+  with the new tables.
+- Database rule tests (`src/cms-database.spec.ts`, run in CI's database job) and unit tests for the
+  public shaping. Nothing in the admin API, editor or student language switch exists yet (Phases 2-6).
+
 ### Added (backup foundations script - for review, NOT run)
 
 - `infrastructure/backup/setup-foundations.sh` and its README: the reviewable script for build step 2 of the

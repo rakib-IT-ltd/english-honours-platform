@@ -125,6 +125,8 @@ describe('toMe', () => {
       displayName: null,
       role: 'STUDENT',
       preferredLanguage: 'en',
+      contentLanguage: 'en',
+      disabledAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       profile: null,

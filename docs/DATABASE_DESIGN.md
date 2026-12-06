@@ -46,6 +46,11 @@ Migrations: `20261120213500_academic_structure`, `20261122100000_multi_universit
   CRITICAL_ANALYSIS, CENTRAL_IDEA `textEn` and/or `textBn`; QUOTATION `textEn` = the quotation,
   `noteEn/noteBn` = its meaning; QUESTION_ANSWER `textEn/textBn` = question, `noteEn/noteBn` =
   answer; VOCABULARY `textEn` = word, `textBn` = Bangla meaning, `noteEn` = English meaning.
+- **Revisions (ADR 0008, Phase 1):** the text students read is the PUBLISHED `ContentRevision` of each
+  language of a unit; the text columns above are the import staging area written by the content files.
+  `ContentEvent` is the append-only audit trail; `StaffGrant`/`StaffScope` record editor assignments.
+  Rules in the migration SQL: one PUBLISHED and one open working copy per unit and language, language
+  codes, version numbers, text-or-note, append-only events.
 - Student data: `Bookmark`, `StudyNote` (one per user and section, 1-5000 characters),
   `SectionProgress` (`openedAt`, `completedAt`). Deleting a user or section cascades.
 - `Book.genre` (short label, e.g. "Essay / Prose").

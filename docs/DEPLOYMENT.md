@@ -37,6 +37,10 @@ pnpm db:load-content  # official syllabus content (Draft/Published states exactl
 pnpm db:publish-study -- "The American Scholar" --reviewed-by "Your Name"
 ```
 
+Study text arrives as **draft revisions** and is published by `db:publish-study` (the reviewer's name is
+recorded). Reloading a content file never changes text that students already see. To make an account the
+Owner of the content system (after signing in to the website once): `pnpm db:make-owner -- you@example.com`.
+
 `db:load-sample` is for local development only and refuses production. Never run it against Neon.
 
 ## 4. Render (API + website) - about 15 minutes

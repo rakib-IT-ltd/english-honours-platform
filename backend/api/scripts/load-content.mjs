@@ -1,6 +1,9 @@
 // Loads reviewed academic content (database/prisma/content/*.sql) into the database.
 // Usage: pnpm db:load-content   (needs DATABASE_URL; the universities must already exist)
 // Each file states its own source and verification status. Safe to run repeatedly.
+// Study text arrives as DRAFT revisions: it is not shown to students until it is published
+// (`pnpm db:publish-study`, or the owner's approval screen once the CMS has one). Text that is
+// already published is never changed by a reload.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -38,8 +41,16 @@ try {
     await client.query('BEGIN');
     try {
       await client.query(readFileSync(dir + name, 'utf8'));
+      // Study text is staged on StudyItem by the content file; this turns new or changed text into
+      // DRAFT revisions (never touching published text). See docs/CMS_AND_BILINGUAL_PLAN.md.
+      const { rows: synced } = await client.query(
+        'SELECT "ehp_sync_import_revisions"() AS created',
+      );
       await client.query('COMMIT');
-      console.log(`Loaded ${name}`);
+      const created = Number(synced[0].created);
+      console.log(
+        `Loaded ${name}` + (created > 0 ? ` (${created} new draft revision(s) of study text)` : ''),
+      );
     } catch (error) {
       await client.query('ROLLBACK');
       throw new Error(`${name}: ${error.message}`);

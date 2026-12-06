@@ -45,6 +45,11 @@ private, outside GitHub.
      still depend on them, so a content-only file can never silently wipe students.
 4. Check the website/API against the restored database, then switch `DATABASE_URL` on Render to it.
 
+**Since CMS Phase 1:** revisions, events and staff grants refer to staff accounts, so
+`-- --content-only` is refused with a clear message (it cannot leave the `User` table out). Use the
+default full export, which includes everything and is retested with the new tables. A content-only
+export that keeps staff accounts but not students can be added later if it is needed.
+
 ### What was tested (2026-11-27, throwaway PostgreSQL 16, all migrations applied)
 
 Source: 2 universities, 55 courses, 8 sections, 230 study items (Bangla included), 1 student note.

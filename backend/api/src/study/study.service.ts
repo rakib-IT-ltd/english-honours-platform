@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
-import type { StudyKind } from './study-kinds.js';
+import { PUBLIC_ITEM, PUBLIC_ITEM_SELECT, shapePublicItem } from './public-items.js';
+import { STUDY_KINDS, type StudyKind } from './study-kinds.js';
 
 const PUBLISHED = 'PUBLISHED' as const;
 
@@ -30,11 +31,12 @@ export class StudyService {
     const sections = await this.prisma.bookSection.findMany({
       where: { bookId, ...PUBLIC_SECTION },
       orderBy: { sequence: 'asc' },
-      include: { items: { select: { kind: true } } },
+      include: { items: { where: PUBLIC_ITEM, select: { kind: true } } },
     });
     return sections.map(({ items, ...section }) => ({
       ...section,
-      availableKinds: [...new Set(items.map((item) => item.kind))],
+      // A fixed order (the order of STUDY_KINDS), not whatever order the database returned them in.
+      availableKinds: STUDY_KINDS.filter((kind) => items.some((item) => item.kind === kind)),
     }));
   }
 
@@ -42,7 +44,13 @@ export class StudyService {
   async getSection(id: string) {
     const section = await this.prisma.bookSection.findFirst({
       where: { id, ...PUBLIC_SECTION },
-      include: { items: { orderBy: [{ kind: 'asc' }, ...ITEM_ORDER] } },
+      include: {
+        items: {
+          where: PUBLIC_ITEM,
+          orderBy: [{ kind: 'asc' }, ...ITEM_ORDER],
+          select: PUBLIC_ITEM_SELECT,
+        },
+      },
     });
     if (!section) throw new NotFoundException(`Section ${id} not found`);
     const [previous, next] = await Promise.all([
@@ -57,14 +65,19 @@ export class StudyService {
         select: { id: true },
       }),
     ]);
-    return { ...section, previousSectionId: previous?.id ?? null, nextSectionId: next?.id ?? null };
+    return {
+      ...section,
+      items: section.items.map(shapePublicItem),
+      previousSectionId: previous?.id ?? null,
+      nextSectionId: next?.id ?? null,
+    };
   }
 
   /** One kind of material across all published sections of a book (sections with none are left out). */
   async listResource(bookId: string, kind: StudyKind) {
     await this.assertBook(bookId);
     const sections = await this.prisma.bookSection.findMany({
-      where: { bookId, ...PUBLIC_SECTION, items: { some: { kind } } },
+      where: { bookId, ...PUBLIC_SECTION, items: { some: { kind, ...PUBLIC_ITEM } } },
       orderBy: { sequence: 'asc' },
       select: {
         id: true,
@@ -72,10 +85,14 @@ export class StudyService {
         titleEn: true,
         titleBn: true,
         isSample: true,
-        items: { where: { kind }, orderBy: [...ITEM_ORDER] },
+        items: {
+          where: { kind, ...PUBLIC_ITEM },
+          orderBy: [...ITEM_ORDER],
+          select: PUBLIC_ITEM_SELECT,
+        },
       },
     });
-    return sections;
+    return sections.map((section) => ({ ...section, items: section.items.map(shapePublicItem) }));
   }
 
   // ----- the signed-in student's own data -----
