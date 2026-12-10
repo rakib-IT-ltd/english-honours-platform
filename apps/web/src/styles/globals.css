@@ -1714,3 +1714,70 @@ a.link-button {
 .study-app h3 {
   font-family: var(--sans);
 }
+
+/* ---- Study material language: default setting and the small per-part switch ---- */
+.study-content-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin: 0 auto 0.75rem;
+  font-size: 0.85rem;
+}
+.lang-switch {
+  display: flex;
+  width: fit-content;
+  border: 1px solid #b9c4d6;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #fff;
+  margin: 0 0 0.4rem auto;
+}
+.study-content-language .lang-switch {
+  margin: 0;
+}
+.lang-switch button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  border: 0;
+  background: transparent;
+  color: #0b2a5b;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.lang-switch button + button {
+  border-left: 1px solid #b9c4d6;
+}
+.lang-switch button[aria-pressed='true'] {
+  background: #0b2a5b;
+  color: #fff;
+}
+.lang-switch button:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: -3px;
+}
+.study-prose,
+.study-idea,
+.study-quote,
+.study-qa {
+  position: relative;
+}
+.study-unavailable {
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid #c99a1e;
+  background: #fff9e8;
+  color: #6b4b00;
+  font-size: 0.85rem;
+}
+.study-label {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #5a3fa6;
+}

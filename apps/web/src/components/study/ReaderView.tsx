@@ -225,6 +225,8 @@ export function ReaderView() {
                 kind={active.kind as StudyKind}
                 items={items.filter((item) => item.kind === active.kind)}
                 language={language}
+                sectionId={sectionId}
+                banglaExplanation={items.filter((item) => item.kind === 'BANGLA_EXPLANATION')}
               />
             ) : (
               <p className="muted">{t.noMaterial}</p>

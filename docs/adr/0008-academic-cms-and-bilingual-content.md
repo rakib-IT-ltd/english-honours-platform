@@ -100,3 +100,20 @@ Built as designed, with these deliberate details:
 - `supportsItemId` exists but is not populated: the existing Bangla explanations are written per section
   and are not aligned to original-text paragraphs. Phase 2 decides how a section-level link is shown.
 - `disabledAt` is stored but not yet enforced; the guard that enforces it arrives with Phase 3.
+
+## Phase 2 implementation notes (2026-12-10)
+
+- The two settings are separate in code as well as on screen: `useLanguage` (interface) and
+  `useContentLanguage` (study material). The study components take the interface language only for
+  labels; which language a part shows comes from the content-language context.
+- A part's own choice is stored per content ID (`StudyItem.id`) in the browser only, never on the
+  server, so no extra personal data is kept. Choosing the current default again removes the override.
+- Fallback rule, in one place (`Unit` in `StudyItems.tsx`): show the language asked for; otherwise the
+  other one with a notice; show the per-part switch only when both exist.
+- Original text: `supportsItemId` stays unset (the explanations are written per section). The link is
+  made at section level instead: the Original Text block of a section switches to that section's Bangla
+  explanation items. It is offered only in guided reading, where both are loaded together; the
+  all-sections resource page keeps the separate Bangla Explanation resource.
+- Open for the Owner: with a Bangla default, the Original Text block opens on the Bangla explanation
+  (as the plan says: each part starts in the default language). If he prefers the English original to
+  always open first, it is a one-line change.

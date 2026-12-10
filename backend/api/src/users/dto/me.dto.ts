@@ -12,8 +12,14 @@ export class MeDto {
   @ApiProperty({ type: String }) id!: string;
   @ApiProperty({ type: String }) email!: string;
   @ApiProperty({ type: String, nullable: true }) displayName!: string | null;
-  @ApiProperty({ enum: ['STUDENT'] }) role!: 'STUDENT';
-  @ApiProperty({ enum: SUPPORTED_LANGUAGES }) preferredLanguage!: string;
+  @ApiProperty({ enum: ['STUDENT', 'EDITOR', 'OWNER'] }) role!: 'STUDENT' | 'EDITOR' | 'OWNER';
+  @ApiProperty({ enum: SUPPORTED_LANGUAGES, description: 'Interface language.' })
+  preferredLanguage!: string;
+  @ApiProperty({
+    enum: SUPPORTED_LANGUAGES,
+    description: 'Academic content language: the language study material opens in.',
+  })
+  contentLanguage!: string;
   @ApiProperty({ type: StudentProfileDto, nullable: true }) profile!: StudentProfileDto | null;
 }
 
@@ -21,6 +27,7 @@ export class UpdateMeBody {
   @ApiProperty({ type: String, nullable: true, required: false, maxLength: 100 })
   displayName?: string | null;
   @ApiProperty({ enum: SUPPORTED_LANGUAGES, required: false }) preferredLanguage?: string;
+  @ApiProperty({ enum: SUPPORTED_LANGUAGES, required: false }) contentLanguage?: string;
 }
 
 export class SaveProfileBody {

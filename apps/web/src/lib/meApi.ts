@@ -11,8 +11,11 @@ export interface Me {
   id: string;
   email: string;
   displayName: string | null;
-  role: 'STUDENT';
+  role: 'STUDENT' | 'EDITOR' | 'OWNER';
+  /** Interface language. */
   preferredLanguage: 'en' | 'bn';
+  /** Academic content language: the language study material opens in. */
+  contentLanguage: 'en' | 'bn';
   profile: MeProfile | null;
 }
 
@@ -35,7 +38,11 @@ export const getMe = (token: string) => call(token, 'GET', 'me');
 
 export const updateMe = (
   token: string,
-  body: { displayName?: string | null; preferredLanguage?: 'en' | 'bn' },
+  body: {
+    displayName?: string | null;
+    preferredLanguage?: 'en' | 'bn';
+    contentLanguage?: 'en' | 'bn';
+  },
 ) => call(token, 'PATCH', 'me', body);
 
 export const saveProfile = (

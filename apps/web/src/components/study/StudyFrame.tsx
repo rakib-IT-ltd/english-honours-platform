@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { studyHref, studyResourceHref } from '../../lib/routes';
-import { useLanguage } from '../providers/AppProviders';
+import { useContentLanguage, useLanguage } from '../providers/AppProviders';
 import { StudyIcon } from './icons';
 
 /** Navy header + clean white reading area + bottom navigation, shared by the study screens. */
@@ -21,6 +21,7 @@ export function StudyFrame({
 }) {
   const { language, toggleLanguage } = useLanguage();
   const t = STUDY_TEXT[language];
+  const { contentLanguage, setContentLanguage } = useContentLanguage();
   return (
     <div className="study-app" lang={language}>
       <header className="study-header">
@@ -43,7 +44,30 @@ export function StudyFrame({
         </div>
         {header}
       </header>
-      <main className="study-main">{children}</main>
+      <main className="study-main">
+        <div className="study-content-language">
+          <span id="content-language-label">{t.contentLanguage}</span>
+          <div className="lang-switch" role="group" aria-labelledby="content-language-label">
+            <button
+              type="button"
+              lang="en"
+              aria-pressed={contentLanguage === 'en'}
+              onClick={() => setContentLanguage('en')}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              lang="bn"
+              aria-pressed={contentLanguage === 'bn'}
+              onClick={() => setContentLanguage('bn')}
+            >
+              বাংলা
+            </button>
+          </div>
+        </div>
+        {children}
+      </main>
       <nav className="study-nav" aria-label={t.studyCentre}>
         <Link href="/" aria-current={active === 'home' ? 'page' : undefined}>
           <StudyIcon name="HOME" />

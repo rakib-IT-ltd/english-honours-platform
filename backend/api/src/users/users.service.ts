@@ -113,6 +113,7 @@ export function toMe(user: UserWithProfile) {
     displayName: user.displayName,
     role: user.role,
     preferredLanguage: user.preferredLanguage,
+    contentLanguage: user.contentLanguage,
     profile: user.profile
       ? {
           universityId: user.profile.universityId,

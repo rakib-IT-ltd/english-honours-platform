@@ -10,6 +10,14 @@ describe('parseUpdateMe', () => {
     });
   });
 
+  it('accepts the academic content language on its own, separate from the interface language', () => {
+    expect(parseUpdateMe({ contentLanguage: 'bn' })).toEqual({ contentLanguage: 'bn' });
+    expect(parseUpdateMe({ preferredLanguage: 'en', contentLanguage: 'bn' })).toEqual({
+      preferredLanguage: 'en',
+      contentLanguage: 'bn',
+    });
+  });
+
   it('allows clearing the name', () => {
     expect(parseUpdateMe({ displayName: null })).toEqual({ displayName: null });
   });
@@ -20,6 +28,8 @@ describe('parseUpdateMe', () => {
     'x',
     {},
     { preferredLanguage: 'fr' },
+    { contentLanguage: 'fr' },
+    { contentLanguage: null },
     { displayName: '' },
     { displayName: 5 },
   ])('rejects %j', (body) => {

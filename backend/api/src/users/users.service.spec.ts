@@ -132,6 +132,7 @@ describe('toMe', () => {
       profile: null,
     });
     expect(JSON.stringify(me)).not.toContain('secret-uid');
+    expect(me.contentLanguage).toBe('en');
     expect(me.profile).toBeNull();
   });
 });

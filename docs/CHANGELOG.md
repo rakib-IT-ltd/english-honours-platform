@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 2: two language settings and per-part switching for students)
+
+- **Two independent settings.** The interface language (menus and labels, unchanged) and the new
+  **study material language** (which language the material opens in). Signed in, the study material
+  language is saved on the account (`PATCH /me` accepts `contentLanguage`; `GET /me` returns it). Signed
+  out, it is kept in the browser and saved to the account at the next sign-in. A control at the top of
+  every study screen sets it.
+- **A small EN | বাং switch on each part** of the material (each summary, analysis, central idea,
+  question and answer, quotation). It changes only that part; the choice is remembered on this device
+  only, and going back to the default forgets it. The switch appears only when both languages are
+  published for that part.
+- **"The Bangla version is not available yet."** When the language asked for is not published, the other
+  language is shown with this notice (in the interface language), never an empty block. Nothing is
+  machine-translated.
+- **Original text:** in guided reading, one switch on the whole Original Text block shows the section's
+  linked Bangla explanation, labelled "Bangla explanation (not a translation)". The English original
+  stays the authoritative text. Quotations stay in their original language; only the meaning switches.
+- **Visible change for students:** summaries, analyses and central ideas that exist in both languages
+  used to show English and Bangla one after the other. They now show one language at a time, with the
+  switch. Vocabulary is unchanged (each entry already shows the word, its Bangla and English meaning).
+- Bangla interface strings added in this phase are a first draft and need review by a Bangla-speaking
+  academic reviewer.
+- `/me` now reports roles `EDITOR` and `OWNER` in its documented type.
+- No database change; nothing about publication, revisions or permissions changed.
+
 ### Added (Academic CMS, Phase 1: revisions, roles and the audit trail)
 
 - Migration `20261203100000_cms_revisions` (expand-only: nothing dropped or rewritten, the running API

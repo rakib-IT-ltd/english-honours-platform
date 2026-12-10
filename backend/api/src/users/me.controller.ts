@@ -34,7 +34,9 @@ export class MeController {
   }
 
   @Patch()
-  @ApiOperation({ summary: 'Update display name and/or interface language' })
+  @ApiOperation({
+    summary: 'Update display name, interface language and/or academic content language',
+  })
   @ApiBody({ type: UpdateMeBody })
   @ApiOkResponse({ type: MeDto })
   @ApiBadRequestResponse({ description: 'Invalid body' })

@@ -19,6 +19,8 @@ function requiredId(body: Record<string, unknown>, field: string): string {
 export interface UpdateMeInput {
   displayName?: string | null;
   preferredLanguage?: SupportedLanguage;
+  /** Academic content language: which language study material opens in (separate from the interface). */
+  contentLanguage?: SupportedLanguage;
 }
 
 export function parseUpdateMe(body: unknown): UpdateMeInput {
@@ -45,6 +47,13 @@ export function parseUpdateMe(body: unknown): UpdateMeInput {
       throw new BadRequestException("preferredLanguage must be 'en' or 'bn'");
     }
     result.preferredLanguage = value;
+  }
+  if ('contentLanguage' in input) {
+    const value = input['contentLanguage'];
+    if (!isSupportedLanguage(value)) {
+      throw new BadRequestException("contentLanguage must be 'en' or 'bn'");
+    }
+    result.contentLanguage = value;
   }
   if (Object.keys(result).length === 0) {
     throw new BadRequestException('Nothing to update');

@@ -10,14 +10,26 @@ export type StudyKind =
   | 'VOCABULARY'
   | 'CENTRAL_IDEA';
 
+/** One published version of a study unit in one language (from the API's `languages` block). */
+export interface LanguageVersion {
+  text: string | null;
+  note: string | null;
+  version: number;
+  publishedAt: string | null;
+}
+
 export interface StudyItem {
   id: string;
   kind: StudyKind;
   sequence: number;
+  /** Flat fields kept for older callers; the `languages` block is the source of truth. */
   textEn: string | null;
   textBn: string | null;
   noteEn: string | null;
   noteBn: string | null;
+  /** Both published languages of this unit, each null when that language is not published. */
+  languages?: { en: LanguageVersion | null; bn: LanguageVersion | null };
+  supportsItemId?: string | null;
 }
 
 export interface SectionSummary {
@@ -95,4 +107,16 @@ export function pickText(
 ): string | null {
   const preferred = language === 'bn' ? bangla : english;
   return preferred ?? (language === 'bn' ? english : bangla);
+}
+
+/**
+ * The published version of a unit in one language, or null when that language is not published
+ * (or has no text at all). Falls back to the flat fields when the API did not send `languages`.
+ */
+export function versionOf(item: StudyItem, language: SupportedLanguage): LanguageVersion | null {
+  const sent = item.languages?.[language];
+  if (item.languages) return sent && (sent.text || sent.note) ? sent : null;
+  const text = language === 'bn' ? item.textBn : item.textEn;
+  const note = language === 'bn' ? item.noteBn : item.noteEn;
+  return text || note ? { text, note, version: 0, publishedAt: null } : null;
 }

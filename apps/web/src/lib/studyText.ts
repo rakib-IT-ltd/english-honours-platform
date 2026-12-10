@@ -51,6 +51,14 @@ interface StudyStrings {
   loadError: string;
   notConnected: string;
   sectionWord: string;
+  contentLanguage: string;
+  contentLanguageHint: string;
+  partLanguage: string;
+  switchToEnglish: string;
+  switchToBangla: string;
+  banglaUnavailable: string;
+  englishUnavailable: string;
+  banglaExplanationLabel: string;
 }
 
 const en: StudyStrings = {
@@ -122,6 +130,15 @@ const en: StudyStrings = {
   loadError: 'Could not load this page.',
   notConnected: 'The website is not connected to the server yet.',
   sectionWord: 'Section',
+  contentLanguage: 'Study material language',
+  contentLanguageHint:
+    'Choose the language the study material opens in. You can still switch each part.',
+  partLanguage: 'Language of this part',
+  switchToEnglish: 'Show in English',
+  switchToBangla: 'Show in Bangla',
+  banglaUnavailable: 'The Bangla version is not available yet.',
+  englishUnavailable: 'The English version is not available yet.',
+  banglaExplanationLabel: 'Bangla explanation (not a translation)',
 };
 
 // First draft; needs review by a Bangla-speaking academic reviewer.
@@ -194,6 +211,14 @@ const bn: StudyStrings = {
   loadError: 'পাতাটি লোড করা যায়নি।',
   notConnected: 'ওয়েবসাইট এখনো সার্ভারের সাথে যুক্ত নয়।',
   sectionWord: 'অংশ',
+  contentLanguage: 'পাঠ-উপকরণের ভাষা',
+  contentLanguageHint: 'পাঠ-উপকরণ কোন ভাষায় খুলবে তা বেছে নিন। প্রতিটি অংশ আলাদাভাবেও বদলানো যায়।',
+  partLanguage: 'এই অংশের ভাষা',
+  switchToEnglish: 'ইংরেজিতে দেখুন',
+  switchToBangla: 'বাংলায় দেখুন',
+  banglaUnavailable: 'এর বাংলা সংস্করণ এখনো পাওয়া যায়নি।',
+  englishUnavailable: 'এর ইংরেজি সংস্করণ এখনো পাওয়া যায়নি।',
+  banglaExplanationLabel: 'বাংলা ব্যাখ্যা (অনুবাদ নয়)',
 };
 
 export const STUDY_TEXT: Record<SupportedLanguage, StudyStrings> = { en, bn };
