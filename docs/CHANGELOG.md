@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 3: the admin API, no screens yet)
+
+- **Routes under `/api/v1/admin/*`**, used by the admin screens of Phase 4. Students and the public API
+  are unchanged.
+- **Roles.** Every admin route needs a signed-in, enabled account whose role (read from the database on
+  each request) is Owner or Editor. A route with no role rule answers 403 (deny by default). Owner-only:
+  the review queue, dashboard, open/approve/reject/publish/approve-and-publish/withdraw/restore,
+  archive/unarchive. Editors: read, create a unit, save a draft, submit, reopen, discard, history, compare.
+- **Editor scope.** An editor reaches only the courses/books assigned to them (`StaffGrant` + `StaffScope`).
+  Anything outside the scope, or revoked, answers 404 exactly like a missing id. Assigning editors comes
+  with Phase 6; until then no editor has any scope.
+- **Workflow as a table.** Draft → Submitted → In review → Approved → Published, plus reject/reopen,
+  discard, withdraw and restore. A client can only ask for an action, never name a status; bodies carrying
+  `status`, `authorId`, `reviewedById`, `reviewerName`, `origin` or `publishedAt` get 400. Each change is a
+  conditional update in one transaction with its audit event, so two people acting at once cannot both win.
+- **Drafts** need the `expectedUpdatedAt` of the copy being edited (409 if stale). Editors may change only
+  drafts they wrote or last edited. Field rules per kind and language are checked on save and on submit.
+- **Restore** copies an old live version into a new approved version and publishes it; history is never
+  rewritten. Publishing updates the section's `contentUpdatedAt` so devices refresh.
+- Disabled accounts are refused everywhere (403). CORS now allows POST.
+- **Database:** one migration, `20261212100000_cms_units_without_legacy_text`, drops the
+  `StudyItem_has_text` rule (legacy text columns must be non-empty). A new unit starts as an unpublished
+  draft with no legacy text; the text rule now lives on `ContentRevision`. Students never read the legacy
+  columns. No data changes.
+- Tests: transition table, permission matrix over every route (found by reflection), and a database-backed
+  workflow/scope suite (`cms-workflow.spec.ts`, runs in CI).
+
 ### Added (Academic CMS, Phase 2: two language settings and per-part switching for students)
 
 - **Two independent settings.** The interface language (menus and labels, unchanged) and the new

@@ -117,3 +117,19 @@ Built as designed, with these deliberate details:
 - Open for the Owner: with a Bangla default, the Original Text block opens on the Bangla explanation
   (as the plan says: each part starts in the default language). If he prefers the English original to
   always open first, it is a one-line change.
+
+## Phase 3 implementation notes (2026-12-12)
+
+- Admin API only; no screens. Auth is the existing Firebase guard plus a deny-by-default `RolesGuard`
+  (`@Roles('OWNER' | 'EDITOR')`); the role is re-read from the database on every request.
+- Out of scope or missing → 404; wrong role → 403. Editors must have written or last edited a draft to
+  submit, reopen or discard it.
+- The state machine is the `TRANSITIONS` table in `admin/revision-rules.ts`; all changes are conditional
+  updates plus a `ContentEvent` in one transaction (409 on a lost race, including unique-index hits).
+- Migration `20261212100000_cms_units_without_legacy_text` removes `StudyItem_has_text` so a new unit can
+  exist as a draft before it has any published text.
+- Endpoints: GET `admin/sections/:id`; POST `admin/sections/:id/units`; PUT
+  `admin/units/:id/revisions/:lang`; GET `.../history`; GET `admin/revisions/:id` and `/compare`; POST
+  `admin/revisions/:id/{submit,reopen,discard}`; Owner only: GET `admin/dashboard`, `admin/reviews`; POST
+  `admin/revisions/:id/{open,approve,reject,publish,approve-and-publish,withdraw,restore}` and
+  `admin/units/:id/{archive,unarchive}`.

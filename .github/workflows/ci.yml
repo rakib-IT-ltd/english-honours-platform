@@ -81,6 +81,14 @@ jobs:
           CMS_TEST_DATABASE_URL: postgresql://ehp@localhost:5432/ehp_ci
         run: pnpm exec vitest run src/cms-database.spec.ts
 
+      # The admin workflow and editor scope against the real database. These tests commit their own
+      # rows (the services open their own transactions) and remove them afterwards.
+      - name: CMS workflow tests
+        working-directory: backend/api
+        env:
+          CMS_TEST_DATABASE_URL: postgresql://ehp@localhost:5432/ehp_ci
+        run: pnpm exec vitest run src/cms-workflow.spec.ts
+
       # Exit code 2 means the migrated database differs from schema.prisma: a migration is missing
       # or was edited. (CHECK constraints are not modelled by Prisma and are ignored.)
       - name: Fail if migrations and schema.prisma have drifted

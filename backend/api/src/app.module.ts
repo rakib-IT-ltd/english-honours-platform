@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.validation.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AcademicSessionsModule } from './academic-sessions/academic-sessions.module.js';
 import { AcademicLevelsModule } from './academic-levels/academic-levels.module.js';
 import { AcademicProgramsModule } from './academic-programs/academic-programs.module.js';
@@ -34,6 +35,7 @@ import { PrismaModule } from './database/prisma.module.js';
     BooksModule,
     StudyModule,
     UsersModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

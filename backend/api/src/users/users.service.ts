@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   UnprocessableEntityException,
@@ -29,8 +30,9 @@ export class UsersService {
     if (!identity.email) {
       throw new UnauthorizedException('The account has no email address');
     }
+    let user;
     try {
-      return await this.prisma.user.upsert({
+      user = await this.prisma.user.upsert({
         where: { firebaseUid: identity.uid },
         update: {},
         create: { firebaseUid: identity.uid, email: identity.email, displayName: identity.name },
@@ -42,6 +44,9 @@ export class UsersService {
       }
       throw error;
     }
+    // A disabled account is refused everywhere that identifies a user (students and staff alike).
+    if (user.disabledAt) throw new ForbiddenException('This account has been disabled');
+    return user;
   }
 
   async updateAccount(userId: string, input: UpdateMeInput) {
