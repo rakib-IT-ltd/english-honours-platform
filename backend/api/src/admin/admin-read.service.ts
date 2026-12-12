@@ -22,6 +22,70 @@ export class AdminReadService {
     private readonly scope: ScopeService,
   ) {}
 
+  /**
+   * The courses, books and sections the actor may work on (an editor: only what is assigned; the
+   * Owner: everything that has sections), including ones that are not published yet. This is where
+   * the admin screens start. `waiting` counts versions in progress in each section.
+   */
+  async workspace(actor: AdminActor) {
+    const grants = await this.scope.grantsOf(actor);
+    if (actor.role !== 'OWNER' && grants.length === 0) return { courses: [] };
+    const whole = grants.filter((grant) => grant.bookId === null).map((grant) => grant.courseId);
+    const some = grants.filter((grant) => grant.bookId !== null);
+    const reach =
+      actor.role === 'OWNER'
+        ? {}
+        : {
+            OR: [
+              { courseId: { in: whole } },
+              ...some.map((grant) => ({ courseId: grant.courseId, id: grant.bookId as string })),
+            ],
+          };
+    const books = await this.prisma.book.findMany({
+      where: { ...reach, sections: { some: {} } },
+      orderBy: [{ course: { sequence: 'asc' } }, { sequence: 'asc' }, { titleEn: 'asc' }],
+      select: {
+        id: true,
+        titleEn: true,
+        titleBn: true,
+        publicationStatus: true,
+        course: { select: { id: true, code: true, titleEn: true, sequence: true } },
+        sections: {
+          orderBy: { sequence: 'asc' },
+          select: {
+            id: true,
+            sequence: true,
+            titleEn: true,
+            titleBn: true,
+            publicationStatus: true,
+            items: {
+              where: { revisions: { some: { status: { in: [...OPEN_STATUSES] } } } },
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
+    const courses = new Map<
+      string,
+      { id: string; code: string; titleEn: string; books: unknown[] }
+    >();
+    for (const { course, sections, ...book } of books) {
+      const entry = courses.get(course.id) ?? {
+        id: course.id,
+        code: course.code,
+        titleEn: course.titleEn,
+        books: [],
+      };
+      entry.books.push({
+        ...book,
+        sections: sections.map(({ items, ...section }) => ({ ...section, waiting: items.length })),
+      });
+      courses.set(course.id, entry);
+    }
+    return { courses: [...courses.values()] };
+  }
+
   /** A section with its units; for each language the live version and the working copy. */
   async section(actor: AdminActor, sectionId: string) {
     await this.scope.requireSection(actor, sectionId);

@@ -8,7 +8,7 @@ import { BrandMark } from './BrandMark';
 
 export function SiteHeader() {
   const { language, toggleLanguage } = useLanguage();
-  const { status, user, signOut } = useAuth();
+  const { status, user, me, signOut } = useAuth();
   const t = STRINGS[language];
   const [open, setOpen] = useState(false);
 
@@ -55,6 +55,11 @@ export function SiteHeader() {
 
           {status === 'signedIn' ? (
             <>
+              {me?.role === 'OWNER' || me?.role === 'EDITOR' ? (
+                <Link className="pill-button" href="/admin">
+                  Admin
+                </Link>
+              ) : null}
               <Link className="pill-button" href="/profile" title={user?.email ?? undefined}>
                 {t.myProfile}
               </Link>

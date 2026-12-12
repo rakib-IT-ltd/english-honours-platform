@@ -148,6 +148,7 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
   it('finds the whole admin surface (so a new route cannot be added unnoticed)', () => {
     expect(routes.map((r) => r.key).sort()).toEqual(
       [
+        'GET admin/workspace',
         'GET admin/sections/:sectionId',
         'POST admin/sections/:sectionId/units',
         'PUT admin/units/:itemId/revisions/:language',

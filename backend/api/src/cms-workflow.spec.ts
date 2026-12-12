@@ -563,6 +563,23 @@ describe.skipIf(!url)('CMS workflow and editor scope (real database)', () => {
   });
 
   describe('reading for the admin screens', () => {
+    it('the start screen lists only what the person may work on', async () => {
+      const mine = (who: AdminActor) =>
+        reads.workspace(who).then((w) =>
+          w.courses
+            .filter((course) => course.id.startsWith(`wf-${run}-`))
+            .flatMap((course) =>
+              (course.books as { id: string; sections: { id: string }[] }[]).map((book) => book.id),
+            )
+            .sort(),
+        );
+      expect(await mine(owner)).toEqual([id('book-a1'), id('book-a2'), id('book-b1')].sort());
+      expect(await mine(ann)).toEqual([id('book-a1'), id('book-a2')].sort()); // whole course A
+      expect(await mine(cara)).toEqual([id('book-a1')]); // one book only
+      expect(await mine(eve)).toEqual([id('book-b1')]);
+      expect(await mine(dan)).toEqual([]); // revoked
+    });
+
     it('shows, per language, the live version and the working copy', async () => {
       const draft = await revisions.saveDraft(ann, summaryA, 'bn', { text: 'বাংলা ২ (খসড়া)' });
       const section = await reads.section(ann, sectionA);

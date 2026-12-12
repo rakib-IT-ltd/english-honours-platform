@@ -133,3 +133,14 @@ Built as designed, with these deliberate details:
   `admin/revisions/:id/{submit,reopen,discard}`; Owner only: GET `admin/dashboard`, `admin/reviews`; POST
   `admin/revisions/:id/{open,approve,reject,publish,approve-and-publish,withdraw,restore}` and
   `admin/units/:id/{archive,unarchive}`.
+
+## Phase 4 implementation notes (2026-12-12)
+
+- Static-export friendly like the rest of the site: query-string routes `/admin`, `/admin/section`,
+  `/admin/edit`, wrapped in `AdminGate` (a convenience only; the API enforces roles and scope).
+- One added API read, `GET admin/workspace`, so editors can find unpublished sections they are
+  assigned to (the public API lists published material only).
+- The form's field rules (`lib/adminRules.ts`) mirror the server's `fieldRule` only to show the right
+  boxes; the server validates everything again.
+- Editors can act only through the editor routes; the screens contain no approve/publish control.
+  The Owner uses the same editor in Phase 4; review tools are Phase 5.

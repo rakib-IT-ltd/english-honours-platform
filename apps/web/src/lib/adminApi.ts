@@ -1,0 +1,86 @@
+import { buildApiUrl, getApiBaseUrl } from './api';
+import { getIdToken } from './auth/authClient';
+import type { AdminSection, HistoryEntry, Lang, Revision, Workspace } from '../types/admin';
+import type { StudyKind } from '../types/study';
+
+/** A failed admin request: the HTTP status and the server's own explanation (when it gave one). */
+export class AdminApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AdminApiError';
+  }
+}
+
+function explain(status: number, body: unknown): string {
+  const message = (body as { message?: unknown } | null)?.message;
+  const text = Array.isArray(message) ? message.join('; ') : message;
+  if (typeof text === 'string' && text) return text;
+  if (status === 401) return 'You are signed out. Sign in again.';
+  if (status === 403) return 'You do not have permission to do this.';
+  if (status === 404) return 'This was not found, or is not assigned to you.';
+  if (status === 409) return 'This changed in the meantime. Reload and try again.';
+  return `Request failed (${status})`;
+}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const base = getApiBaseUrl();
+  if (!base) throw new AdminApiError(0, 'The API is not connected');
+  const token = await getIdToken();
+  if (!token) throw new AdminApiError(401, 'You are signed out. Sign in again.');
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(base, path), {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new AdminApiError(0, 'Could not reach the server. Check your connection.');
+  }
+  let parsed: unknown = null;
+  try {
+    parsed = await response.json();
+  } catch {
+    // an empty or non-JSON body
+  }
+  if (!response.ok) throw new AdminApiError(response.status, explain(response.status, parsed));
+  return parsed as T;
+}
+
+const enc = encodeURIComponent;
+
+export const getWorkspace = () => call<Workspace>('GET', 'admin/workspace');
+
+export const getSection = (sectionId: string) =>
+  call<AdminSection>('GET', `admin/sections/${enc(sectionId)}`);
+
+export const getHistory = (itemId: string, language: Lang) =>
+  call<HistoryEntry[]>('GET', `admin/units/${enc(itemId)}/revisions/${language}/history`);
+
+export const createUnit = (
+  sectionId: string,
+  body: { kind: StudyKind; language: Lang; text: string | null; note: string | null },
+) =>
+  call<{ itemId: string; sequence: number; revision: Revision }>(
+    'POST',
+    `admin/sections/${enc(sectionId)}/units`,
+    body,
+  );
+
+/** Saves the working draft. `expectedUpdatedAt` is the draft's updatedAt as loaded (null: no draft yet). */
+export const saveDraft = (
+  itemId: string,
+  language: Lang,
+  body: { text: string | null; note: string | null; expectedUpdatedAt: string | null },
+) => call<Revision>('PUT', `admin/units/${enc(itemId)}/revisions/${language}`, body);
+
+export type EditorAction = 'submit' | 'reopen' | 'discard';
+
+export const act = (revisionId: string, action: EditorAction) =>
+  call<Revision>('POST', `admin/revisions/${enc(revisionId)}/${action}`, {});

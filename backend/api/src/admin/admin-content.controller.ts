@@ -52,6 +52,14 @@ export class AdminContentController {
     private readonly reads: AdminReadService,
   ) {}
 
+  @Get('workspace')
+  @ApiOperation({
+    summary: 'The courses, books and sections this person may work on (the admin start screen)',
+  })
+  workspace(@CurrentActor() actor: AdminActor) {
+    return this.reads.workspace(actor);
+  }
+
   @Get('sections/:sectionId')
   @ApiOperation({
     summary: 'A section with its units and, per language, the live and working versions',

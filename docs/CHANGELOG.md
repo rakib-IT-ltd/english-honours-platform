@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 4: admin screens and the editor)
+
+- **Admin area at `/admin`** for signed-in Owner and Editor accounts (a link "Admin" appears in the
+  header only for them). Students and signed-out visitors see a plain "no access" message; the API
+  refuses them regardless.
+- **Start screen:** the courses, books and sections you may work on, including ones not published yet,
+  with a count of versions in progress. Editors see only what is assigned to them. New API route
+  `GET /api/v1/admin/workspace` (covered by the permission matrix and the database workflow tests).
+- **Section screen** (`/admin/section?id=...`): every part of the section (summary, quotation,
+  question and answer, vocabulary ...), per language the live version and the working copy with a
+  status badge. "Add a new part" creates a new part as a draft, hidden from students.
+- **Editor** (`/admin/edit?section=...&item=...&lang=...`): English and Bangla tabs, only the boxes the
+  kind allows (for example a Bangla quotation has only "Bangla meaning"). Save draft, Submit for review,
+  Take back to draft / Edit again, Discard draft. Text is locked while a version waits, is reviewed or
+  is approved. The Owner's reason is shown when a version is sent back. The live version and the full
+  history (who did what, when) are shown for reference. Saving sends the loaded `updatedAt`, so two
+  people cannot overwrite each other; a warning appears before leaving with unsaved changes.
+- **No approve or publish buttons yet**: review, compare, publish and restore screens are Phase 5.
+- Plain textboxes, no new dependencies. The admin interface is in English only.
+- No database change.
+
 ### Added (Academic CMS, Phase 3: the admin API, no screens yet)
 
 - **Routes under `/api/v1/admin/*`**, used by the admin screens of Phase 4. Students and the public API

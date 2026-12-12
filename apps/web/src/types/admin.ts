@@ -1,0 +1,99 @@
+import type { StudyKind } from './study';
+
+export type Lang = 'en' | 'bn';
+
+export type RevisionStatus =
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'IN_REVIEW'
+  | 'APPROVED'
+  | 'PUBLISHED'
+  | 'REJECTED'
+  | 'SUPERSEDED'
+  | 'WITHDRAWN';
+
+/** One version of one language of a study unit, as the admin API returns it. */
+export interface Revision {
+  id: string;
+  itemId: string;
+  language: Lang;
+  versionNumber: number;
+  status: RevisionStatus;
+  text: string | null;
+  note: string | null;
+  origin: 'HUMAN' | 'IMPORT' | 'AI_DRAFT';
+  authorId: string | null;
+  lastEditedById: string | null;
+  reviewComment: string | null;
+  reviewerName: string | null;
+  submittedAt: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RevisionEvent {
+  id: string;
+  action: string;
+  fromStatus: RevisionStatus | null;
+  toStatus: RevisionStatus | null;
+  comment: string | null;
+  actorName: string | null;
+  createdAt: string;
+}
+
+export type HistoryEntry = Revision & { events: RevisionEvent[] };
+
+export interface UnitLanguage {
+  published: Revision | null;
+  working: Revision | null;
+}
+
+export interface AdminUnit {
+  id: string;
+  kind: StudyKind;
+  sequence: number;
+  archivedAt: string | null;
+  supportsItemId: string | null;
+  languages: Record<Lang, UnitLanguage>;
+}
+
+export interface AdminSection {
+  id: string;
+  bookId: string;
+  sequence: number;
+  titleEn: string;
+  titleBn: string | null;
+  publicationStatus: string;
+  contentUpdatedAt: string | null;
+  units: AdminUnit[];
+}
+
+export interface WorkspaceSection {
+  id: string;
+  sequence: number;
+  titleEn: string;
+  titleBn: string | null;
+  publicationStatus: string;
+  /** Versions in progress (draft, submitted, in review, approved, rejected). */
+  waiting: number;
+}
+
+export interface WorkspaceBook {
+  id: string;
+  titleEn: string;
+  titleBn: string | null;
+  publicationStatus: string;
+  sections: WorkspaceSection[];
+}
+
+export interface WorkspaceCourse {
+  id: string;
+  code: string;
+  titleEn: string;
+  books: WorkspaceBook[];
+}
+
+export interface Workspace {
+  courses: WorkspaceCourse[];
+}
