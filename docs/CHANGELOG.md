@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 5: Owner review, compare, publish and restore)
+
+- **Review queue** (`/admin/reviews`, Owner only): versions waiting for a decision, oldest first; tabs for
+  approved-not-yet-live, sent-back and drafts. The Owner's start screen shows counts and recent activity.
+- **Review screen** (`/admin/review?id=...`): the version compared word by word with the version students
+  see now (or with the one before it), added words marked green and removed words red, for English and
+  Bangla alike. Decisions: **Approve and publish** (the default; asks for confirmation), Approve only,
+  Start reviewing, Send back (a reason is required and the editor sees it), Publish (for approved
+  versions), Take offline (the live version; the other language is not touched) and **Restore** for an
+  earlier live version, which becomes a new published version (history is never rewritten).
+- Each decision shows only the buttons that fit the version's status; the server checks everything again,
+  and a refused decision shows the server's explanation.
+- **Hide from students / Bring back** (archive) on the section screen, Owner only. Nothing is deleted.
+- Owner links from each version in the editor's history to its review screen.
+- Only the Owner reaches these screens; editors get a plain message and the API refuses them anyway.
+- No API or database change (the Phase 3 routes were already complete). No new dependencies.
+
 ### Added (Academic CMS, Phase 4: admin screens and the editor)
 
 - **Admin area at `/admin`** for signed-in Owner and Editor accounts (a link "Admin" appears in the

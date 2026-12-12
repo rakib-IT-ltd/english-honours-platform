@@ -144,3 +144,11 @@ Built as designed, with these deliberate details:
   boxes; the server validates everything again.
 - Editors can act only through the editor routes; the screens contain no approve/publish control.
   The Owner uses the same editor in Phase 4; review tools are Phase 5.
+
+## Phase 5 implementation notes (2026-12-12)
+
+- Screens only; they call the Phase 3 Owner routes. The comparison is `lib/textDiff.ts` (word-level
+  longest-common-subsequence, no dependency; very long texts fall back to "all replaced").
+- Which buttons show is `ownerActions(status, hasBeenLive)`; a discarded draft (never live) cannot be
+  restored, matching the server's `canRestore`.
+- Approve-and-publish and publish ask for confirmation because students see the change immediately.

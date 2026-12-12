@@ -2,9 +2,62 @@
 
 import Link from 'next/link';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
-import { getWorkspace } from '../../lib/adminApi';
+import { getDashboard, getWorkspace } from '../../lib/adminApi';
 import { AdminGate } from './AdminGate';
 import { useAuth } from '../providers/AppProviders';
+
+function OwnerPanel() {
+  const { state } = useAdminLoad('dashboard', getDashboard);
+  if (state.status !== 'ok') {
+    return state.status === 'error' ? <p role="alert">{state.error.message}</p> : null;
+  }
+  const { revisions, editors, recentActivity } = state.data;
+  const waiting = revisions.SUBMITTED + revisions.IN_REVIEW;
+  return (
+    <section aria-labelledby="owner-panel">
+      <h2 id="owner-panel">For the Owner</h2>
+      <div className="admin-dash">
+        <div>
+          <strong>{waiting}</strong>
+          waiting for a decision
+        </div>
+        <div>
+          <strong>{revisions.APPROVED}</strong>
+          approved, not yet live
+        </div>
+        <div>
+          <strong>{revisions.REJECTED}</strong>
+          sent back
+        </div>
+        <div>
+          <strong>{revisions.PUBLISHED}</strong>
+          live versions
+        </div>
+        <div>
+          <strong>{editors}</strong>
+          editors
+        </div>
+      </div>
+      <p>
+        <Link href="/admin/reviews">Open the review queue</Link>
+      </p>
+      {recentActivity.length > 0 ? (
+        <details>
+          <summary>Recent activity</summary>
+          <ul>
+            {recentActivity.map((event) => (
+              <li key={event.id}>
+                {new Date(event.createdAt).toLocaleString()} —{' '}
+                {event.action.toLowerCase().replace(/_/g, ' ')}
+                {event.actorName ? ` by ${event.actorName}` : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}
 
 function Courses() {
   const { state, reload } = useAdminLoad('workspace', getWorkspace);
@@ -67,6 +120,7 @@ export function AdminHome() {
           ? 'Choose a section to edit its study material.'
           : 'Choose a section to write or improve its study material. Nothing you save goes live until the Owner approves it.'}
       </p>
+      {me?.role === 'OWNER' ? <OwnerPanel /> : null}
       <Courses />
     </AdminGate>
   );

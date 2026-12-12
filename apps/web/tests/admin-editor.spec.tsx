@@ -17,6 +17,9 @@ vi.mock('../src/lib/adminApi', async () => {
 vi.mock('../src/components/admin/AdminGate', () => ({
   AdminGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
+vi.mock('../src/components/providers/AppProviders', () => ({
+  useAuth: () => ({ me: { role: 'EDITOR' } }),
+}));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('section=s1&item=u1&lang=en'),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

@@ -133,3 +133,28 @@ export function submissionProblems(
   }
   return problems;
 }
+
+/** The Owner's decisions the status allows (the server enforces it again). */
+export function ownerActions(
+  status: RevisionStatus,
+  hasBeenLive: boolean,
+): {
+  open: boolean;
+  approveAndPublish: boolean;
+  approve: boolean;
+  reject: boolean;
+  publish: boolean;
+  withdraw: boolean;
+  restore: boolean;
+} {
+  const waiting = status === 'SUBMITTED' || status === 'IN_REVIEW';
+  return {
+    open: status === 'SUBMITTED',
+    approveAndPublish: waiting,
+    approve: waiting,
+    reject: waiting,
+    publish: status === 'APPROVED',
+    withdraw: status === 'PUBLISHED',
+    restore: (status === 'SUPERSEDED' || status === 'WITHDRAWN') && hasBeenLive,
+  };
+}

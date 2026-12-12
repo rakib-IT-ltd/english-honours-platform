@@ -97,3 +97,41 @@ export interface WorkspaceCourse {
 export interface Workspace {
   courses: WorkspaceCourse[];
 }
+
+/** One line of the Owner's review queue. */
+export interface QueueEntry {
+  id: string;
+  itemId: string;
+  language: Lang;
+  versionNumber: number;
+  status: RevisionStatus;
+  origin: Revision['origin'];
+  submittedAt: string | null;
+  updatedAt: string;
+  reviewComment: string | null;
+  authorName: string | null;
+  kind: StudyKind;
+  sectionId: string;
+  sectionTitle: string;
+  bookId: string;
+  bookTitle: string;
+}
+
+export type RevisionDetail = Revision & {
+  kind: StudyKind;
+  sectionId: string;
+  events: RevisionEvent[];
+};
+
+export interface Comparison {
+  from: Revision;
+  /** The version being compared with, or null when there is none (for example nothing is live yet). */
+  to: Revision | null;
+}
+
+export interface Dashboard {
+  revisions: Record<RevisionStatus, number>;
+  books: Record<string, number>;
+  editors: number;
+  recentActivity: (RevisionEvent & { entityType: string; entityId: string })[];
+}

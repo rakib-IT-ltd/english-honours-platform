@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
-import { AdminApiError, createUnit, getSection } from '../../lib/adminApi';
+import { AdminApiError, createUnit, getSection, setArchived } from '../../lib/adminApi';
+import { useAuth } from '../providers/AppProviders';
 import {
   KINDS_IN_ORDER,
   KIND_LABELS,
@@ -132,7 +133,45 @@ function AddUnit({ sectionId }: { sectionId: string }) {
   );
 }
 
+function ArchiveButton({ unit, onDone }: { unit: AdminUnit; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const archived = unit.archivedAt !== null;
+  return (
+    <>
+      <button
+        type="button"
+        className="admin-link-button"
+        disabled={busy}
+        onClick={() => {
+          const question = archived
+            ? 'Bring this part back? Its live versions become visible to students again.'
+            : 'Hide this part from students? Nothing is deleted and you can bring it back.';
+          if (!window.confirm(question)) return;
+          setBusy(true);
+          setError(null);
+          setArchived(unit.id, !archived, null)
+            .then(onDone)
+            .catch((failure: unknown) =>
+              setError(failure instanceof AdminApiError ? failure.message : 'Something went wrong'),
+            )
+            .finally(() => setBusy(false));
+        }}
+      >
+        {archived ? 'Bring back' : 'Hide from students'}
+      </button>
+      {error ? (
+        <span role="alert" className="admin-error">
+          {' '}
+          {error}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 function Units({ sectionId }: { sectionId: string }) {
+  const { me } = useAuth();
   const { state, reload } = useAdminLoad(`section:${sectionId}`, () => getSection(sectionId));
   if (state.status === 'loading' || state.status === 'idle') return <p role="status">Loading…</p>;
   if (state.status === 'error') {
@@ -187,6 +226,7 @@ function Units({ sectionId }: { sectionId: string }) {
                 );
               })}
             </ul>
+            {me?.role === 'OWNER' ? <ArchiveButton unit={unit} onDone={reload} /> : null}
           </li>
         ))}
       </ul>

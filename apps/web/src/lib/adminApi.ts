@@ -1,6 +1,17 @@
 import { buildApiUrl, getApiBaseUrl } from './api';
 import { getIdToken } from './auth/authClient';
-import type { AdminSection, HistoryEntry, Lang, Revision, Workspace } from '../types/admin';
+import type {
+  AdminSection,
+  Comparison,
+  Dashboard,
+  HistoryEntry,
+  Lang,
+  QueueEntry,
+  Revision,
+  RevisionDetail,
+  RevisionStatus,
+  Workspace,
+} from '../types/admin';
 import type { StudyKind } from '../types/study';
 
 /** A failed admin request: the HTTP status and the server's own explanation (when it gave one). */
@@ -84,3 +95,33 @@ export type EditorAction = 'submit' | 'reopen' | 'discard';
 
 export const act = (revisionId: string, action: EditorAction) =>
   call<Revision>('POST', `admin/revisions/${enc(revisionId)}/${action}`, {});
+
+// ---------- Owner only (the server refuses everyone else) ----------
+
+export const getDashboard = () => call<Dashboard>('GET', 'admin/dashboard');
+
+export const getQueue = (statuses?: readonly RevisionStatus[]) =>
+  call<QueueEntry[]>(
+    'GET',
+    `admin/reviews${statuses && statuses.length > 0 ? `?status=${statuses.join(',')}` : ''}`,
+  );
+
+export const getRevision = (revisionId: string) =>
+  call<RevisionDetail>('GET', `admin/revisions/${enc(revisionId)}`);
+
+/** `to` is "published", "previous" or the id of another version of the same part and language. */
+export const compareRevision = (revisionId: string, to: string) =>
+  call<Comparison>('GET', `admin/revisions/${enc(revisionId)}/compare?to=${enc(to)}`);
+
+export type OwnerAction =
+  'open' | 'approve' | 'reject' | 'publish' | 'approve-and-publish' | 'withdraw' | 'restore';
+
+export const decide = (revisionId: string, action: OwnerAction, comment: string | null) =>
+  call<Revision>('POST', `admin/revisions/${enc(revisionId)}/${action}`, {
+    ...(comment ? { comment } : {}),
+  });
+
+export const setArchived = (itemId: string, archived: boolean, comment: string | null) =>
+  call<unknown>('POST', `admin/units/${enc(itemId)}/${archived ? 'archive' : 'unarchive'}`, {
+    ...(comment ? { comment } : {}),
+  });

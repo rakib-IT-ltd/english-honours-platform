@@ -23,6 +23,7 @@ import {
 } from '../../lib/adminRules';
 import type { AdminUnit, HistoryEntry, Lang, Revision } from '../../types/admin';
 import { AdminGate } from './AdminGate';
+import { useAuth } from '../providers/AppProviders';
 import { ContentFields, type FieldValues } from './ContentFields';
 import { StatusBadge } from './StatusBadge';
 
@@ -34,6 +35,7 @@ const toValues = (revision: Revision | null): FieldValues => ({
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
 
 function History({ itemId, language, round }: { itemId: string; language: Lang; round: number }) {
+  const { me } = useAuth();
   const { state } = useAdminLoad(`history:${itemId}:${language}:${round}`, () =>
     getHistory(itemId, language),
   );
@@ -43,12 +45,24 @@ function History({ itemId, language, round }: { itemId: string; language: Lang; 
     );
   }
   const entries: HistoryEntry[] = state.data;
+  const isOwner = me?.role === 'OWNER';
   if (entries.length === 0) return <p className="admin-note">No versions yet.</p>;
   return (
     <ol className="admin-history">
       {entries.map((entry) => (
         <li key={entry.id}>
           <strong>Version {entry.versionNumber}</strong> <StatusBadge status={entry.status} />
+          {isOwner ? (
+            <>
+              {' '}
+              <Link href={`/admin/review?id=${encodeURIComponent(entry.id)}`}>
+                {entry.publishedAt &&
+                (entry.status === 'SUPERSEDED' || entry.status === 'WITHDRAWN')
+                  ? 'Open or restore'
+                  : 'Open'}
+              </Link>
+            </>
+          ) : null}
           <ul>
             {entry.events.map((event) => (
               <li key={event.id}>
