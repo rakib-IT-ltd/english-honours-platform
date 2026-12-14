@@ -16,6 +16,8 @@ export interface Me {
   preferredLanguage: 'en' | 'bn';
   /** Academic content language: the language study material opens in. */
   contentLanguage: 'en' | 'bn';
+  /** Whether the sign-in provider has confirmed this e-mail address. */
+  emailVerified?: boolean;
   profile: MeProfile | null;
 }
 

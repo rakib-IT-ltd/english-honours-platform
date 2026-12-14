@@ -2003,3 +2003,39 @@ a.link-button {
   display: block;
   font-size: 1.5rem;
 }
+
+.admin-scopes {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.9rem;
+}
+.admin-scopes details {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--band);
+}
+.admin-check {
+  display: block;
+  padding: 0.3rem 0 0.3rem 1rem;
+}
+.admin-field input[type='email'],
+.admin-field input[type='search'] {
+  font: inherit;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  width: 100%;
+}
+.admin-staff-active {
+  background: var(--green-tint);
+  color: var(--ok);
+}
+.admin-staff-pending {
+  background: #fff4d6;
+  color: var(--warn);
+}
+.admin-staff-disabled,
+.admin-staff-revoked {
+  background: #fdecea;
+  color: #8c1d18;
+}

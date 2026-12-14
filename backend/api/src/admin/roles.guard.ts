@@ -42,7 +42,9 @@ export class RolesGuard implements CanActivate {
     if (!request.auth) throw new UnauthorizedException('Sign-in required');
 
     // Throws 403 for a disabled account.
-    const user = await this.users.findOrCreate(request.auth);
+    let user = await this.users.findOrCreate(request.auth);
+    // Someone invited as an editor whose first request is an admin one is accepted here.
+    if (user.role === 'STUDENT') user = await this.users.claimInvitation(user, request.auth);
     if (user.role !== 'OWNER' && user.role !== 'EDITOR') {
       throw new ForbiddenException('Staff access required');
     }

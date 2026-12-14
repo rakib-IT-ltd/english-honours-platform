@@ -49,6 +49,40 @@ export class UsersService {
     return user;
   }
 
+  /**
+   * Turns a pending staff invitation into an editor account. Only when the sign-in provider says the
+   * person controls the invited e-mail address: otherwise anyone could register with a professor's
+   * address first and receive the access. Does nothing for anyone who is not a plain student.
+   */
+  async claimInvitation(user: UserWithProfile, identity: VerifiedIdToken) {
+    if (user.role !== 'STUDENT' || !identity.emailVerified || !identity.email) return user;
+    const email = identity.email.toLowerCase();
+    if (user.email.toLowerCase() !== email) return user;
+    const grant = await this.prisma.staffGrant.findFirst({
+      where: { email, revokedAt: null, userId: null },
+      select: { id: true },
+    });
+    if (!grant) return user;
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.staffGrant.updateMany({
+        where: { id: grant.id, revokedAt: null, userId: null },
+        data: { userId: user.id, acceptedAt: new Date() },
+      });
+      if (claimed.count !== 1) return; // revoked or claimed at the same moment
+      await tx.user.update({ where: { id: user.id }, data: { role: 'EDITOR' } });
+      await tx.contentEvent.create({
+        data: {
+          entityType: 'GRANT',
+          entityId: grant.id,
+          action: 'GRANT_ACCEPTED',
+          actorId: user.id,
+          comment: email,
+        },
+      });
+    });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, include: WITH_PROFILE });
+  }
+
   async updateAccount(userId: string, input: UpdateMeInput) {
     return this.prisma.user.update({
       where: { id: userId },
@@ -111,7 +145,7 @@ export class UsersService {
 export type UserWithProfile = Awaited<ReturnType<UsersService['findOrCreate']>>;
 
 /** Public shape of the current user (never exposes the Firebase uid). */
-export function toMe(user: UserWithProfile) {
+export function toMe(user: UserWithProfile, emailVerified = false) {
   return {
     id: user.id,
     email: user.email,
@@ -119,6 +153,8 @@ export function toMe(user: UserWithProfile) {
     role: user.role,
     preferredLanguage: user.preferredLanguage,
     contentLanguage: user.contentLanguage,
+    /** Whether the sign-in provider has confirmed the e-mail address (needed to activate a staff invitation). */
+    emailVerified,
     profile: user.profile
       ? {
           universityId: user.profile.universityId,

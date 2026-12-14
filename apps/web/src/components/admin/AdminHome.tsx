@@ -39,7 +39,8 @@ function OwnerPanel() {
         </div>
       </div>
       <p>
-        <Link href="/admin/reviews">Open the review queue</Link>
+        <Link href="/admin/reviews">Open the review queue</Link> ·{' '}
+        <Link href="/admin/staff">Manage the editorial team</Link>
       </p>
       {recentActivity.length > 0 ? (
         <details>

@@ -20,6 +20,11 @@ export class MeDto {
     description: 'Academic content language: the language study material opens in.',
   })
   contentLanguage!: string;
+  @ApiProperty({
+    type: Boolean,
+    description: 'Whether the sign-in provider has confirmed this e-mail address.',
+  })
+  emailVerified!: boolean;
   @ApiProperty({ type: StudentProfileDto, nullable: true }) profile!: StudentProfileDto | null;
 }
 

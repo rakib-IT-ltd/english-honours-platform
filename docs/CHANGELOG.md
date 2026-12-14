@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 6: the editorial team)
+
+- **Team screen** (`/admin/staff`, Owner only): invite an editor by e-mail and choose what they may edit
+  (whole courses or single books), change those places later, cancel an invitation, remove an editor, or
+  switch a person's whole account off and on. Each person shows as Invited, Active, Switched off or Removed.
+- **Safe activation.** An invitation changes nothing by itself. The person becomes an editor only when they
+  sign in with the invited address AND the sign-in provider (Firebase) has confirmed that address, so
+  nobody can claim an invitation by registering someone else's address first. Until then they can use the
+  site as a student.
+- **Immediate removal.** Removing an editor returns them to a plain student account at once and ends all
+  their access; their past work stays in the history. The Owner account can never be changed, switched off
+  or removed this way, and nobody can switch themselves off.
+- Staff who are not yet active get a short "how to activate" page at `/admin`: send the confirmation
+  e-mail, confirm it, then "Check my access again".
+- New API routes (Owner only): `GET/POST /api/v1/admin/staff`, `GET .../staff/options`,
+  `PUT .../staff/:id/scopes`, `POST .../staff/:id/revoke|disable|enable`. `GET /me` now also returns
+  `emailVerified`. Every change is written to the audit trail (invited, accepted, places changed,
+  removed, account switched off or on).
+- The sign-in check now reads Firebase's `email_verified` flag.
+- No database migration. No new dependencies.
+- Tests: permission matrix extended to the 7 new routes; database tests for the whole life of an
+  invitation (pending, unverified, wrong person, accepted, places changed, switched off and on, removed,
+  invited again, Owner never touched); screen tests.
+
 ### Added (Academic CMS, Phase 5: Owner review, compare, publish and restore)
 
 - **Review queue** (`/admin/reviews`, Owner only): versions waiting for a decision, oldest first; tabs for

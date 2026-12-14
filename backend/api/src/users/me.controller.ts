@@ -30,7 +30,9 @@ export class MeController {
   @ApiOperation({ summary: 'The signed-in student (created on first sign-in)' })
   @ApiOkResponse({ type: MeDto })
   async getMe(@CurrentAuth() auth: VerifiedIdToken) {
-    return toMe(await this.users.findOrCreate(auth));
+    const user = await this.users.findOrCreate(auth);
+    // A staff invitation waiting for this (verified) e-mail address is accepted here.
+    return toMe(await this.users.claimInvitation(user, auth), auth.emailVerified);
   }
 
   @Patch()
@@ -43,7 +45,7 @@ export class MeController {
   async updateMe(@CurrentAuth() auth: VerifiedIdToken, @Body() body: unknown) {
     const input = parseUpdateMe(body);
     const user = await this.users.findOrCreate(auth);
-    return toMe(await this.users.updateAccount(user.id, input));
+    return toMe(await this.users.updateAccount(user.id, input), auth.emailVerified);
   }
 
   @Put('profile')
@@ -59,6 +61,6 @@ export class MeController {
   async saveProfile(@CurrentAuth() auth: VerifiedIdToken, @Body() body: unknown) {
     const input = parseSaveProfile(body);
     const user = await this.users.findOrCreate(auth);
-    return toMe(await this.users.saveProfile(user.id, input));
+    return toMe(await this.users.saveProfile(user.id, input), auth.emailVerified);
   }
 }

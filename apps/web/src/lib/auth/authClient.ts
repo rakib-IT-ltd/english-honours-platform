@@ -4,6 +4,7 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
@@ -76,6 +77,24 @@ export function subscribeToAuth(callback: (user: SignedInUser | null) => void): 
   return onAuthStateChanged(auth(), (user) =>
     callback(user ? { email: user.email, displayName: user.displayName } : null),
   );
+}
+
+/** Sends the "confirm your e-mail address" message to the signed-in person. */
+export async function sendVerificationEmail(): Promise<void> {
+  const user = auth().currentUser;
+  if (!user) throw new Error('Not signed in');
+  await sendEmailVerification(user);
+}
+
+/**
+ * Re-reads the account from Firebase and returns a fresh ID token, so a just-confirmed e-mail
+ * address is reflected in the token the API sees. Null when nobody is signed in.
+ */
+export async function refreshIdToken(): Promise<string | null> {
+  const user = auth().currentUser;
+  if (!user) return null;
+  await user.reload();
+  return user.getIdToken(true);
 }
 
 /** A fresh ID token for calling the API, or null when nobody is signed in. */

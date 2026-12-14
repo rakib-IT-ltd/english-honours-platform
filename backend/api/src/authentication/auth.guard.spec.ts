@@ -19,7 +19,7 @@ const guardWith = (verify: IdTokenVerifier['verify']) => new AuthGuard({ verify 
 
 describe('AuthGuard', () => {
   it('attaches the verified identity for a valid bearer token', async () => {
-    const identity = { uid: 'f1', email: 'a@b.test', name: null };
+    const identity = { uid: 'f1', email: 'a@b.test', name: null, emailVerified: false };
     const verify = vi.fn().mockResolvedValue(identity);
     const { ctx, request } = context({ authorization: 'Bearer abc.def' });
     await expect(guardWith(verify).canActivate(ctx)).resolves.toBe(true);

@@ -135,3 +135,38 @@ export interface Dashboard {
   editors: number;
   recentActivity: (RevisionEvent & { entityType: string; entityId: string })[];
 }
+
+export type StaffStatus = 'PENDING' | 'ACTIVE' | 'DISABLED' | 'REVOKED';
+
+export interface StaffScopeInfo {
+  courseId: string;
+  courseCode: string;
+  courseTitle: string;
+  bookId: string | null;
+  bookTitle: string | null;
+}
+
+export interface StaffMember {
+  id: string;
+  email: string;
+  displayName: string | null;
+  status: StaffStatus;
+  createdAt: string;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+  scopes: StaffScopeInfo[];
+}
+
+export interface ScopeChoice {
+  courseId: string;
+  bookId: string | null;
+}
+
+export interface StaffOptions {
+  courses: {
+    id: string;
+    code: string;
+    titleEn: string;
+    books: { id: string; titleEn: string }[];
+  }[];
+}

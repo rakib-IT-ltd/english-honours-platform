@@ -152,3 +152,15 @@ Built as designed, with these deliberate details:
 - Which buttons show is `ownerActions(status, hasBeenLive)`; a discarded draft (never live) cannot be
   restored, matching the server's `canRestore`.
 - Approve-and-publish and publish ask for confirmation because students see the change immediately.
+
+## Phase 6 implementation notes (2026-12-14)
+
+- `StaffGrant` + `StaffScope` (Phase 1 tables) are now managed through `StaffService`. Grants are stored
+  with a lower-cased e-mail; one active grant per address is enforced by the existing partial unique index.
+- Activation lives in one place, `UsersService.claimInvitation`, called from `GET /me` and from the roles
+  guard. It requires `email_verified` from the token, an exact (case-insensitive) address match, and a
+  plain student account; it never touches an Owner. A revoked grant is never claimed.
+- Revoking sets `revokedAt` and returns the user to STUDENT in one transaction (unless another active
+  grant exists). Scope checks already ignore revoked grants, so access ends on the next request.
+- Open point: the e-mail confirmation message is sent by Firebase's default template; wording and
+  sender can be customised in the Firebase console later.

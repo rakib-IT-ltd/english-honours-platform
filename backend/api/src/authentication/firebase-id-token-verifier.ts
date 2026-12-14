@@ -31,6 +31,7 @@ export class FirebaseIdTokenVerifier extends IdTokenVerifier {
       uid: decoded.uid,
       email: decoded.email ?? null,
       name: typeof decoded['name'] === 'string' ? decoded['name'] : null,
+      emailVerified: decoded.email_verified === true,
     };
   }
 }

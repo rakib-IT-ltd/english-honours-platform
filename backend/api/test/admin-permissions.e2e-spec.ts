@@ -11,6 +11,8 @@ import { configureApp } from '../src/app.setup.js';
 import { AdminContentController } from '../src/admin/admin-content.controller.js';
 import { AdminReadService } from '../src/admin/admin-read.service.js';
 import { AdminReviewController } from '../src/admin/admin-review.controller.js';
+import { AdminStaffController } from '../src/admin/admin-staff.controller.js';
+import { StaffService } from '../src/admin/staff.service.js';
 import { RevisionsService } from '../src/admin/revisions.service.js';
 import { IdTokenVerifier } from '../src/authentication/id-token-verifier.js';
 import { PrismaService } from '../src/database/prisma.service.js';
@@ -28,7 +30,7 @@ const fakeVerifier: IdTokenVerifier = {
   verify: (token) => {
     const [prefix, uid, email] = token.split(':');
     if (prefix !== 'test' || !uid) return Promise.reject(new Error('bad token'));
-    return Promise.resolve({ uid, email: email ?? null, name: null });
+    return Promise.resolve({ uid, email: email ?? null, name: null, emailVerified: false });
   },
 };
 
@@ -70,12 +72,12 @@ interface Route {
   body?: unknown;
 }
 
-const OWNER_ONLY_CONTROLLER = AdminReviewController;
+const OWNER_ONLY_CONTROLLERS: unknown[] = [AdminReviewController, AdminStaffController];
 
 /** Every route of the admin controllers, found by reading their decorators (not a hand-kept list). */
 function discoverRoutes(): Route[] {
   const routes: Route[] = [];
-  for (const controller of [AdminContentController, AdminReviewController]) {
+  for (const controller of [AdminContentController, AdminReviewController, AdminStaffController]) {
     const base = (Reflect.getMetadata(PATH_METADATA, controller) as string).replace(/^\/|\/$/g, '');
     for (const name of Object.getOwnPropertyNames(controller.prototype)) {
       const handler = (controller.prototype as unknown as Record<string, unknown>)[name];
@@ -84,12 +86,13 @@ function discoverRoutes(): Route[] {
       const method = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;
       if (path === undefined || method === undefined) continue;
       const httpMethod = RequestMethod[method] as string;
-      const concrete = `/${base}/${path}`.replace(/:language/g, 'en').replace(/:\w+/g, 'x');
+      const joined = `${base}/${path.replace(/^\/+/, '')}`.replace(/\/+$/, '');
+      const concrete = `/${joined}`.replace(/:language/g, 'en').replace(/:\w+/g, 'x');
       routes.push({
-        key: `${httpMethod} ${base}/${path}`,
+        key: `${httpMethod} ${joined}`,
         httpMethod,
         path: concrete,
-        ownerOnly: controller === OWNER_ONLY_CONTROLLER,
+        ownerOnly: OWNER_ONLY_CONTROLLERS.includes(controller),
       });
     }
   }
@@ -101,6 +104,10 @@ function bodyFor(route: Route): string | undefined {
   if (route.httpMethod === 'GET') return undefined;
   if (route.key.endsWith('/units'))
     return JSON.stringify({ kind: 'SUMMARY', language: 'en', text: 'x' });
+  if (route.key === 'POST admin/staff') {
+    return JSON.stringify({ email: 'a@example.test', scopes: [{ courseId: 'c1' }] });
+  }
+  if (route.key.endsWith('/scopes')) return JSON.stringify({ scopes: [{ courseId: 'c1' }] });
   if (route.httpMethod === 'PUT') return JSON.stringify({ text: 'x' });
   return JSON.stringify({});
 }
@@ -120,6 +127,8 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
       .useValue(recorder(RevisionsService, 'revisions'))
       .overrideProvider(AdminReadService)
       .useValue(recorder(AdminReadService, 'reads'))
+      .overrideProvider(StaffService)
+      .useValue(recorder(StaffService, 'staff'))
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app, { corsOrigins: [], enableSwagger: false });
@@ -169,6 +178,13 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
         'POST admin/revisions/:id/restore',
         'POST admin/units/:itemId/archive',
         'POST admin/units/:itemId/unarchive',
+        'GET admin/staff',
+        'GET admin/staff/options',
+        'POST admin/staff',
+        'PUT admin/staff/:grantId/scopes',
+        'POST admin/staff/:grantId/revoke',
+        'POST admin/staff/:grantId/disable',
+        'POST admin/staff/:grantId/enable',
       ].sort(),
     );
     // Owner-only routes: everything that reviews, publishes, withdraws, restores or archives.

@@ -97,3 +97,30 @@ export function parseStatuses(value: unknown): RevisionStatus[] | undefined {
   }
   return statuses as RevisionStatus[];
 }
+
+// ---------- staff management ----------
+
+function parseScopes(value: unknown): { courseId: string; bookId: string | null }[] {
+  if (!Array.isArray(value)) throw new BadRequestException('scopes must be a list');
+  return value.map((entry) => {
+    const object = asObject(entry);
+    const bookId = object['bookId'];
+    return {
+      courseId: parseId(object['courseId'], 'courseId'),
+      bookId: bookId === undefined || bookId === null ? null : parseId(bookId, 'bookId'),
+    };
+  });
+}
+
+export function parseInviteBody(body: unknown) {
+  const object = asObject(body);
+  for (const field of ['role', 'userId', 'status', 'grantedById', 'acceptedAt', 'revokedAt']) {
+    if (field in object) throw new BadRequestException(`${field} cannot be set by a request`);
+  }
+  if (typeof object['email'] !== 'string') throw new BadRequestException('email is required');
+  return { email: object['email'], scopes: parseScopes(object['scopes']) };
+}
+
+export function parseScopesBody(body: unknown) {
+  return parseScopes(asObject(body)['scopes']);
+}

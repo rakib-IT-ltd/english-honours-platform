@@ -7,7 +7,12 @@ import {
 import type { PrismaService } from '../database/prisma.service.js';
 import { toMe, UsersService } from './users.service.js';
 
-const identity = { uid: 'f1', email: 'student@example.test', name: 'Test Student' };
+const identity = {
+  uid: 'f1',
+  email: 'student@example.test',
+  name: 'Test Student',
+  emailVerified: false,
+};
 
 function setup(overrides: Record<string, unknown> = {}) {
   const prisma = {

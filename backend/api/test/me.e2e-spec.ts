@@ -69,7 +69,12 @@ const fakeVerifier: IdTokenVerifier = {
   verify: (token) => {
     const [prefix, uid, email] = token.split(':');
     if (prefix !== 'test' || !uid) return Promise.reject(new Error('bad token'));
-    return Promise.resolve({ uid, email: email ?? null, name: 'Test Student' });
+    return Promise.resolve({
+      uid,
+      email: email ?? null,
+      name: 'Test Student',
+      emailVerified: false,
+    });
   },
 };
 

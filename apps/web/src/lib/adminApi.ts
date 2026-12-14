@@ -10,6 +10,9 @@ import type {
   Revision,
   RevisionDetail,
   RevisionStatus,
+  ScopeChoice,
+  StaffMember,
+  StaffOptions,
   Workspace,
 } from '../types/admin';
 import type { StudyKind } from '../types/study';
@@ -125,3 +128,18 @@ export const setArchived = (itemId: string, archived: boolean, comment: string |
   call<unknown>('POST', `admin/units/${enc(itemId)}/${archived ? 'archive' : 'unarchive'}`, {
     ...(comment ? { comment } : {}),
   });
+
+// ---------- the editorial team (Owner only) ----------
+
+export const getStaff = () => call<StaffMember[]>('GET', 'admin/staff');
+
+export const getStaffOptions = () => call<StaffOptions>('GET', 'admin/staff/options');
+
+export const inviteEditor = (email: string, scopes: ScopeChoice[]) =>
+  call<{ id: string; email: string; status: 'PENDING' }>('POST', 'admin/staff', { email, scopes });
+
+export const changeScopes = (grantId: string, scopes: ScopeChoice[]) =>
+  call<unknown>('PUT', `admin/staff/${enc(grantId)}/scopes`, { scopes });
+
+export const staffAction = (grantId: string, action: 'revoke' | 'disable' | 'enable') =>
+  call<unknown>('POST', `admin/staff/${enc(grantId)}/${action}`, {});
