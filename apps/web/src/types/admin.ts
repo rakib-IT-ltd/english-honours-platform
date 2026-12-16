@@ -170,3 +170,60 @@ export interface StaffOptions {
     books: { id: string; titleEn: string }[];
   }[];
 }
+
+export type PublicationStatus = 'DRAFT' | 'IN_REVIEW' | 'APPROVED' | 'PUBLISHED';
+
+export interface StructureTree {
+  courses: {
+    id: string;
+    code: string;
+    titleEn: string;
+    publicationStatus: PublicationStatus;
+    books: {
+      id: string;
+      titleEn: string;
+      publicationStatus: PublicationStatus;
+      sectionCount: number;
+    }[];
+  }[];
+}
+
+export interface BookDetails {
+  titleEn: string;
+  titleBn: string | null;
+  author: string | null;
+  publisher: string | null;
+  edition: string | null;
+  publicationYear: number | null;
+  description: string | null;
+  genre: string | null;
+}
+
+export interface StructureSection {
+  id: string;
+  sequence: number;
+  titleEn: string;
+  titleBn: string | null;
+  subtitleEn: string | null;
+  subtitleBn: string | null;
+  publicationStatus: PublicationStatus;
+  isSample: boolean;
+  updatedAt: string;
+  unitCount: number;
+}
+
+export type StructureBook = BookDetails & {
+  id: string;
+  courseId: string;
+  publicationStatus: PublicationStatus;
+  updatedAt: string;
+  course: { id: string; code: string; titleEn: string; publicationStatus: PublicationStatus };
+  sections: StructureSection[];
+};
+
+export interface SectionDetails {
+  titleEn: string;
+  titleBn: string | null;
+  subtitleEn: string | null;
+  subtitleBn: string | null;
+}

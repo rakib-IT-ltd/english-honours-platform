@@ -13,6 +13,8 @@ import { AdminReadService } from '../src/admin/admin-read.service.js';
 import { AdminReviewController } from '../src/admin/admin-review.controller.js';
 import { AdminStaffController } from '../src/admin/admin-staff.controller.js';
 import { StaffService } from '../src/admin/staff.service.js';
+import { AdminStructureController } from '../src/admin/admin-structure.controller.js';
+import { StructureService } from '../src/admin/structure.service.js';
 import { RevisionsService } from '../src/admin/revisions.service.js';
 import { IdTokenVerifier } from '../src/authentication/id-token-verifier.js';
 import { PrismaService } from '../src/database/prisma.service.js';
@@ -72,12 +74,21 @@ interface Route {
   body?: unknown;
 }
 
-const OWNER_ONLY_CONTROLLERS: unknown[] = [AdminReviewController, AdminStaffController];
+const OWNER_ONLY_CONTROLLERS: unknown[] = [
+  AdminReviewController,
+  AdminStaffController,
+  AdminStructureController,
+];
 
 /** Every route of the admin controllers, found by reading their decorators (not a hand-kept list). */
 function discoverRoutes(): Route[] {
   const routes: Route[] = [];
-  for (const controller of [AdminContentController, AdminReviewController, AdminStaffController]) {
+  for (const controller of [
+    AdminContentController,
+    AdminReviewController,
+    AdminStaffController,
+    AdminStructureController,
+  ]) {
     const base = (Reflect.getMetadata(PATH_METADATA, controller) as string).replace(/^\/|\/$/g, '');
     for (const name of Object.getOwnPropertyNames(controller.prototype)) {
       const handler = (controller.prototype as unknown as Record<string, unknown>)[name];
@@ -107,6 +118,17 @@ function bodyFor(route: Route): string | undefined {
   if (route.key === 'POST admin/staff') {
     return JSON.stringify({ email: 'a@example.test', scopes: [{ courseId: 'c1' }] });
   }
+  if (
+    route.key === 'PATCH admin/structure/books/:bookId' ||
+    route.key === 'PATCH admin/structure/sections/:sectionId'
+  ) {
+    return JSON.stringify({ titleEn: 'x', expectedUpdatedAt: '2026-01-01T00:00:00.000Z' });
+  }
+  if (route.key.endsWith('/status')) return JSON.stringify({ status: 'DRAFT' });
+  if (route.key.endsWith('/move')) return JSON.stringify({ direction: 'up' });
+  if (route.key.endsWith('/books') || route.key.endsWith('/sections')) {
+    return JSON.stringify({ titleEn: 'x' });
+  }
   if (route.key.endsWith('/scopes')) return JSON.stringify({ scopes: [{ courseId: 'c1' }] });
   if (route.httpMethod === 'PUT') return JSON.stringify({ text: 'x' });
   return JSON.stringify({});
@@ -129,6 +151,8 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
       .useValue(recorder(AdminReadService, 'reads'))
       .overrideProvider(StaffService)
       .useValue(recorder(StaffService, 'staff'))
+      .overrideProvider(StructureService)
+      .useValue(recorder(StructureService, 'structure'))
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app, { corsOrigins: [], enableSwagger: false });
@@ -185,10 +209,22 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
         'POST admin/staff/:grantId/revoke',
         'POST admin/staff/:grantId/disable',
         'POST admin/staff/:grantId/enable',
+        'GET admin/structure',
+        'GET admin/structure/books/:bookId',
+        'POST admin/structure/courses/:courseId/books',
+        'PATCH admin/structure/books/:bookId',
+        'POST admin/structure/books/:bookId/status',
+        'POST admin/structure/books/:bookId/sections',
+        'PATCH admin/structure/sections/:sectionId',
+        'POST admin/structure/sections/:sectionId/status',
+        'POST admin/structure/sections/:sectionId/move',
       ].sort(),
     );
     // Owner-only routes: everything that reviews, publishes, withdraws, restores or archives.
-    const ownerOnly = routes.filter((r) => r.ownerOnly).map((r) => r.key.split(' ')[1]);
+    const ownerOnly = routes
+      .filter((r) => r.ownerOnly)
+      .map((r) => r.key.split(' ')[1])
+      .filter((p) => !p?.startsWith('admin/structure'));
     expect(ownerOnly.every((p) => !/submit|reopen|discard|sections|history/.test(p ?? ''))).toBe(
       true,
     );

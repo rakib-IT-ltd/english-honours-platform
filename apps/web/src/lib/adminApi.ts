@@ -7,8 +7,13 @@ import type {
   HistoryEntry,
   Lang,
   QueueEntry,
+  BookDetails,
+  PublicationStatus,
   Revision,
   RevisionDetail,
+  SectionDetails,
+  StructureBook,
+  StructureTree,
   RevisionStatus,
   ScopeChoice,
   StaffMember,
@@ -143,3 +148,42 @@ export const changeScopes = (grantId: string, scopes: ScopeChoice[]) =>
 
 export const staffAction = (grantId: string, action: 'revoke' | 'disable' | 'enable') =>
   call<unknown>('POST', `admin/staff/${enc(grantId)}/${action}`, {});
+
+// ---------- structure: books and sections (Owner only) ----------
+
+export const getStructure = () => call<StructureTree>('GET', 'admin/structure');
+
+export const getStructureBook = (bookId: string) =>
+  call<StructureBook>('GET', `admin/structure/books/${enc(bookId)}`);
+
+export const addBook = (courseId: string, fields: Partial<BookDetails>) =>
+  call<{ id: string }>('POST', `admin/structure/courses/${enc(courseId)}/books`, fields);
+
+export const changeBook = (
+  bookId: string,
+  fields: Partial<BookDetails>,
+  expectedUpdatedAt: string,
+) =>
+  call<unknown>('PATCH', `admin/structure/books/${enc(bookId)}`, { ...fields, expectedUpdatedAt });
+
+export const setBookStatus = (bookId: string, status: PublicationStatus) =>
+  call<unknown>('POST', `admin/structure/books/${enc(bookId)}/status`, { status });
+
+export const addSection = (bookId: string, fields: Partial<SectionDetails>) =>
+  call<{ id: string }>('POST', `admin/structure/books/${enc(bookId)}/sections`, fields);
+
+export const changeSection = (
+  sectionId: string,
+  fields: Partial<SectionDetails>,
+  expectedUpdatedAt: string,
+) =>
+  call<unknown>('PATCH', `admin/structure/sections/${enc(sectionId)}`, {
+    ...fields,
+    expectedUpdatedAt,
+  });
+
+export const setSectionStatus = (sectionId: string, status: PublicationStatus) =>
+  call<unknown>('POST', `admin/structure/sections/${enc(sectionId)}/status`, { status });
+
+export const moveSection = (sectionId: string, direction: 'up' | 'down') =>
+  call<unknown>('POST', `admin/structure/sections/${enc(sectionId)}/move`, { direction });

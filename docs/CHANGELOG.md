@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 7: books and sections)
+
+- **Structure screens** (Owner only): `/admin/structure` lists every course with its books; each book opens
+  at `/admin/structure/book?id=`. The Owner can add a book (as a draft), edit its titles and details
+  (author, publisher, edition, year, kind, description), add sections, edit section titles and subtitles,
+  reorder sections with Up/Down, and change the publication status of a book or a section
+  (Draft, In review, Approved, Published). Status changes ask for confirmation.
+- **Courses, syllabus, universities and programs stay read-only** (verified official data). Nothing can be
+  deleted; hiding something means setting it back to a non-published status. Editors get no structure editing.
+- Stale-save protection: saving a book or section uses the version that was loaded; if someone else changed
+  it meanwhile the save is refused with a clear message. Only changed fields are sent.
+- Changing a book's or section's status also refreshes the "changed" marker students' apps use to notice updates.
+- New API routes (Owner only) under `/api/v1/admin/structure`: `GET ""`, `GET books/:id`,
+  `POST courses/:id/books`, `PATCH books/:id`, `POST books/:id/status`, `POST books/:id/sections`,
+  `PATCH sections/:id`, `POST sections/:id/status`, `POST sections/:id/move`. Every change is written to the audit trail.
+- No database migration. No new dependencies.
+- Tests: permission matrix extended to the 9 new routes; database tests for create/edit/reorder, stale saves,
+  audit events and what students can see; web tests for the two screens.
+
 ### Added (Academic CMS, Phase 6: the editorial team)
 
 - **Team screen** (`/admin/staff`, Owner only): invite an editor by e-mail and choose what they may edit

@@ -7,6 +7,11 @@ import {
   type RevisionStatus,
 } from '../revision-rules.js';
 import type { DraftInput, NewUnitInput } from '../revisions.service.js';
+import {
+  PUBLICATION_STATUSES,
+  isPublicationStatus,
+  type PublicationStatus,
+} from '../structure.service.js';
 
 function asObject(body: unknown): Record<string, unknown> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -123,4 +128,86 @@ export function parseInviteBody(body: unknown) {
 
 export function parseScopesBody(body: unknown) {
   return parseScopes(asObject(body)['scopes']);
+}
+
+// ---------- structure editing ----------
+
+const BOOK_TEXT_FIELDS = [
+  'titleEn',
+  'titleBn',
+  'author',
+  'publisher',
+  'edition',
+  'description',
+  'genre',
+] as const;
+const SECTION_TEXT_FIELDS = ['titleEn', 'titleBn', 'subtitleEn', 'subtitleBn'] as const;
+
+function textFields(
+  object: Record<string, unknown>,
+  allowed: readonly string[],
+  extra: readonly string[],
+): Record<string, string | null> {
+  for (const key of Object.keys(object)) {
+    if (!allowed.includes(key) && !extra.includes(key)) {
+      throw new BadRequestException(`${key} cannot be set here`);
+    }
+  }
+  const out: Record<string, string | null> = {};
+  for (const key of allowed) {
+    if (!(key in object)) continue;
+    const value = object[key];
+    if (value !== null && typeof value !== 'string') {
+      throw new BadRequestException(`${key} must be text or null`);
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
+function parseExpected(object: Record<string, unknown>): string {
+  const value = object['expectedUpdatedAt'];
+  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
+    throw new BadRequestException('expectedUpdatedAt is required');
+  }
+  return value;
+}
+
+export function parseBookFields(body: unknown, forCreate: boolean) {
+  const object = asObject(body);
+  const fields: Record<string, string | number | null> = textFields(
+    object,
+    BOOK_TEXT_FIELDS,
+    forCreate ? ['publicationYear'] : ['publicationYear', 'expectedUpdatedAt'],
+  );
+  if ('publicationYear' in object) {
+    const year = object['publicationYear'];
+    if (year !== null && typeof year !== 'number') {
+      throw new BadRequestException('publicationYear must be a number or null');
+    }
+    fields['publicationYear'] = year;
+  }
+  return { fields, expectedUpdatedAt: forCreate ? '' : parseExpected(object) };
+}
+
+export function parseSectionFields(body: unknown, forCreate: boolean) {
+  const object = asObject(body);
+  const fields = textFields(object, SECTION_TEXT_FIELDS, forCreate ? [] : ['expectedUpdatedAt']);
+  return { fields, expectedUpdatedAt: forCreate ? '' : parseExpected(object) };
+}
+
+export function parseStatusBody(body: unknown): PublicationStatus {
+  const status = asObject(body)['status'];
+  if (!isPublicationStatus(status)) {
+    throw new BadRequestException(`status must be one of ${PUBLICATION_STATUSES.join(', ')}`);
+  }
+  return status;
+}
+
+export function parseMoveBody(body: unknown): 'up' | 'down' {
+  const direction = asObject(body)['direction'];
+  if (direction !== 'up' && direction !== 'down') {
+    throw new BadRequestException("direction must be 'up' or 'down'");
+  }
+  return direction;
 }

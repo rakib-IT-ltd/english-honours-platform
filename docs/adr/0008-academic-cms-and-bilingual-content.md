@@ -164,3 +164,15 @@ Built as designed, with these deliberate details:
   grant exists). Scope checks already ignore revoked grants, so access ends on the next request.
 - Open point: the e-mail confirmation message is sent by Firebase's default template; wording and
   sender can be customised in the Firebase console later.
+
+## Phase 7 implementation notes (2026-12-16)
+
+- `StructureService` edits `Book` and `BookSection` only, Owner only (`assertOwner` in every method, plus
+  `@Roles('OWNER')` on the controller). Courses and everything above them are not writable through the API.
+- Clients can never set `status`, `sequence`, `courseId` or `isSample` through PATCH (unknown fields are
+  rejected); status changes use their own route, ordering uses `move`.
+- Reordering swaps the two neighbours' sequence numbers via a temporary large number, because of the
+  `BookSection_sequence_positive` CHECK and the unique (book, sequence) index.
+- Status changes and edits bump `contentUpdatedAt` so the later sync phase (8) can detect them.
+- Students still see a section only when the section, its book and its course are all PUBLISHED.
+- No migration was needed. Deleting is intentionally not offered.
