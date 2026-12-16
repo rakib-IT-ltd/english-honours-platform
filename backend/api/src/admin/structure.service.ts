@@ -340,7 +340,7 @@ export class StructureService {
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.bookSection.findUnique({
         where: { id: sectionId },
-        select: { publicationStatus: true },
+        select: { publicationStatus: true, bookId: true },
       });
       if (!current) throw new NotFoundException('Section not found');
       if (current.publicationStatus === status)
@@ -352,6 +352,12 @@ export class StructureService {
       if (done.count !== 1) {
         throw new ConflictException('This section was changed meanwhile. Reload.');
       }
+      // The "previous/next section" links of the other sections of the book change too, so
+      // devices must refresh them all.
+      await tx.bookSection.updateMany({
+        where: { bookId: current.bookId },
+        data: { contentUpdatedAt: new Date() },
+      });
       await this.event(
         tx,
         'SECTION',

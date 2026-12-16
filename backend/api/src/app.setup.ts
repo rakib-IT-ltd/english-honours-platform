@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { cacheHeaders } from './common/cache-headers.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export interface AppSetupOptions {
@@ -15,8 +16,10 @@ export function configureApp(app: INestApplication, options: AppSetupOptions): v
   app.enableCors({
     origin: options.corsOrigins,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'If-None-Match'],
+    exposedHeaders: ['ETag'],
   });
+  app.use(cacheHeaders);
 
   if (options.enableSwagger) {
     const document = SwaggerModule.createDocument(

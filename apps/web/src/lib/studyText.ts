@@ -49,6 +49,7 @@ interface StudyStrings {
   englishMeaning: string;
   loading: string;
   loadError: string;
+  savedCopy: string;
   notConnected: string;
   sectionWord: string;
   contentLanguage: string;
@@ -128,6 +129,7 @@ const en: StudyStrings = {
   englishMeaning: 'English',
   loading: 'Loading…',
   loadError: 'Could not load this page.',
+  savedCopy: 'You are offline. This is the copy saved on this device; it may be out of date.',
   notConnected: 'The website is not connected to the server yet.',
   sectionWord: 'Section',
   contentLanguage: 'Study material language',
@@ -209,6 +211,7 @@ const bn: StudyStrings = {
   englishMeaning: 'ইংরেজি',
   loading: 'লোড হচ্ছে…',
   loadError: 'পাতাটি লোড করা যায়নি।',
+  savedCopy: 'আপনি অফলাইনে আছেন। এটি এই ডিভাইসে সংরক্ষিত কপি; এটি পুরোনো হতে পারে।',
   notConnected: 'ওয়েবসাইট এখনো সার্ভারের সাথে যুক্ত নয়।',
   sectionWord: 'অংশ',
   contentLanguage: 'পাঠ-উপকরণের ভাষা',

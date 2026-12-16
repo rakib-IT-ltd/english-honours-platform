@@ -47,6 +47,7 @@ export interface SectionSummary {
 export interface SectionDetail extends Omit<SectionSummary, 'availableKinds'> {
   items: StudyItem[];
   previousSectionId: string | null;
+  contentUpdatedAt?: string;
   nextSectionId: string | null;
 }
 

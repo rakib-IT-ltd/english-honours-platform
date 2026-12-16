@@ -176,3 +176,20 @@ Built as designed, with these deliberate details:
 - Status changes and edits bump `contentUpdatedAt` so the later sync phase (8) can detect them.
 - Students still see a section only when the section, its book and its course are all PUBLISHED.
 - No migration was needed. Deleting is intentionally not offered.
+
+## Phase 8 implementation notes (2026-12-16)
+
+- `cacheHeaders` (global middleware): public GET/HEAD get `Cache-Control: public, no-cache`; `/me`, `/admin`,
+  any request with an `Authorization` header and every non-read get `private, no-store`. Express already adds
+  weak ETags and answers `If-None-Match` with 304; there is a test for it. Note: `fetch()` adds
+  `Cache-Control: no-cache` itself when a script sets `If-None-Match` by hand, which disables 304; browsers'
+  own revalidation does not, and the site does not set that header by hand.
+- The manifest takes the device's own ids (`known`, at most 500) and returns the ones no longer public, instead
+  of a server-side list of withdrawn ids. This keeps unpublished section ids private and needs no tombstone
+  table. Archived units and withdrawn revisions already bump the section's `contentUpdatedAt` (Phase 3/5), so
+  they show as a changed section.
+- Web storage is `localStorage` (no dependency, up to 12 sections), not a service worker or IndexedDB. It
+  covers "open the last sections without a connection". A real offline book download (all sections, both
+  languages, images later) belongs with the Android app's local database and can use the same manifest.
+- Honest limit: content withdrawn while a device is offline cannot be recalled from it until the device next
+  reaches the server.

@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 8: keeping devices up to date)
+
+- **Fresh content on the next open.** Public reads (syllabus, study material) now tell browsers and apps to
+  re-check with the server every time. An unchanged page costs only a tiny "304 not modified" answer, and a
+  newly published edit shows on the next open without a new app release. Everything signed-in (`/me`,
+  `/admin`, any request with a token) is marked "never store".
+- **Sync manifest** (public): `GET /api/v1/sync/books/:id/manifest?known=id1,id2` lists the published sections
+  of a book with the time each last changed. `known` is the list of section ids a device holds; the reply's
+  `removed` names those that are no longer public (the "tombstones"). Only ids the device named are ever
+  reported, so nothing about unpublished sections is revealed. Unknown or unpublished book: 404.
+- Changing a section's publication status now also refreshes the "changed" time of the book's other
+  sections, because their previous/next links change.
+- **Website: last-read sections are saved on the device** (up to 12, public study text only; notes,
+  bookmarks and progress are never saved). A saved copy opens at once; the server is always asked as well and
+  its answer replaces the copy. Offline, the saved copy stays on screen with a notice ("You are offline… may be
+  out of date", in English and Bangla). When the study centre of a book opens, saved sections that were
+  withdrawn are removed from the device. A section that is no longer published is deleted from the device
+  and not shown.
+- No database migration. No new dependencies. The Android app is not built yet; it will use the same
+  manifest.
+- Tests: API checks for the manifest, 304, and cache headers; database test for the manifest and neighbour
+  refresh; web tests for saving, offline reading, withdrawn sections and book checks.
+
 ### Added (Academic CMS, Phase 7: books and sections)
 
 - **Structure screens** (Owner only): `/admin/structure` lists every course with its books; each book opens

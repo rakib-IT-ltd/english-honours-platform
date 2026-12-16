@@ -15,6 +15,7 @@ import type { AdminActor } from './admin/actor.js';
 import { StructureService, checkBookPatch, checkSectionPatch } from './admin/structure.service.js';
 import { PrismaService } from './database/prisma.service.js';
 import { StudyService } from './study/study.service.js';
+import { SyncService } from './sync/sync.service.js';
 
 describe('checking edited details (no database)', () => {
   it('trims, turns empty optional fields into none, and keeps the English title required', () => {
@@ -245,6 +246,35 @@ describe.skipIf(!url)('structure editing (real database)', () => {
       'DRAFT>PUBLISHED',
       'PUBLISHED>IN_REVIEW',
     ]);
+  });
+
+  it('the sync manifest lists only public sections, refreshes neighbours, and names removed ids', async () => {
+    const sync = new SyncService(prisma);
+    const book = await structure.createBook(owner, course, { titleEn: 'Sync book' });
+    const a = await structure.createSection(owner, book.id, { titleEn: 'Sync A' });
+    const b = await structure.createSection(owner, book.id, { titleEn: 'Sync B' });
+    await structure.setSectionStatus(owner, a.id, 'PUBLISHED');
+    await expect(sync.manifest(book.id, [])).rejects.toBeInstanceOf(NotFoundException); // book is a draft
+    await structure.setBookStatus(owner, book.id, 'PUBLISHED');
+
+    let manifest = await sync.manifest(book.id, [a.id, b.id, 'unknown-id']);
+    expect(manifest.sections.map((section) => section.id)).toEqual([a.id]);
+    // b is a draft: it is reported removed only because the device named it, and is never listed
+    expect(manifest.removed.sort()).toEqual([b.id, 'unknown-id'].sort());
+    expect((await sync.manifest(book.id, [])).removed).toEqual([]);
+
+    // publishing B changes A's "next section" link, so A must show as changed too
+    const aBefore = manifest.sections[0]!.contentUpdatedAt;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await structure.setSectionStatus(owner, b.id, 'PUBLISHED');
+    manifest = await sync.manifest(book.id, [a.id, b.id]);
+    expect(manifest.sections).toHaveLength(2);
+    expect(manifest.sections[0]!.contentUpdatedAt > aBefore).toBe(true);
+    expect(manifest.removed).toEqual([]);
+
+    // hiding B again makes it a tombstone for devices that hold it
+    await structure.setSectionStatus(owner, b.id, 'DRAFT');
+    expect((await sync.manifest(book.id, [a.id, b.id])).removed).toEqual([b.id]);
   });
 
   it('lists every course with its books for the structure screen', async () => {

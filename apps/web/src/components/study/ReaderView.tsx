@@ -3,20 +3,13 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useApiItem } from '../../hooks/useApiItem';
+import { useCachedSection } from '../../hooks/useCachedSection';
 import { useMyStudy } from '../../hooks/useMyStudy';
 import { useStudyBook } from '../../hooks/useStudyBook';
-import { buildApiUrl, getApiBaseUrl } from '../../lib/api';
 import { studyHref, studyReadHref } from '../../lib/routes';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
-import {
-  CENTRAL_IDEA_COLOUR,
-  RESOURCES,
-  resourceBySlug,
-  type SectionDetail,
-  type StudyKind,
-} from '../../types/study';
+import { CENTRAL_IDEA_COLOUR, RESOURCES, resourceBySlug, type StudyKind } from '../../types/study';
 import { useLanguage } from '../providers/AppProviders';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
@@ -36,10 +29,7 @@ export function ReaderView() {
   const view = params.get('view');
   const { connected, book } = useStudyBook(bookId);
   const mine = useMyStudy(bookId);
-  const base = getApiBaseUrl();
-  const section = useApiItem<SectionDetail>(
-    base && sectionId ? buildApiUrl(base, `sections/${encodeURIComponent(sectionId)}`) : null,
-  );
+  const { state: section, offline } = useCachedSection(sectionId);
 
   // Opening a section counts as progress (when signed in).
   const { markOpened, canSave } = mine;
@@ -152,6 +142,11 @@ export function ReaderView() {
       {message ? (
         <p role="status" className="notice">
           {message}
+        </p>
+      ) : null}
+      {offline ? (
+        <p role="status" className="notice">
+          {t.savedCopy}
         </p>
       ) : null}
       {section.status === 'ok' ? (
