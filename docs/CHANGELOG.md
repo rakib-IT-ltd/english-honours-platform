@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added (Google sign-in)
+
+- **"Continue with Google"** on the sign-in and register pages (Firebase Authentication, Google provider, pop-up).
+  A first-time Google account is sent to the profile page to choose university and level; a returning one goes
+  home. Messages (English and Bangla) for a cancelled window, a blocked pop-up and an e-mail that already has a
+  password account; a hint to open the page in Chrome/Safari when an in-app browser (Facebook, Messenger) refuses.
+- Google confirms e-mail addresses, so staff invitations can be accepted with Google sign-in.
+- **Needs a one-time setup in the Firebase console** (enable the Google provider, add the website address to the
+  authorised domains): see `docs/GOOGLE_SIGN_IN.md`. No API, database, Render or dependency change.
+- Tests: button flow for new and returning accounts, error messages, hidden when sign-in is not configured.
+
 ### Added (Academic CMS, Phase 9: hardening)
 
 - **Request limits** (in the API, no new package): visitors who are not signed in are counted by network

@@ -69,6 +69,12 @@ export interface Strings {
   errWeakPassword: string;
   errNetwork: string;
   errUnknown: string;
+  errCancelled: string;
+  errPopupBlocked: string;
+  errAccountExists: string;
+  continueWithGoogle: string;
+  orDivider: string;
+  googleHint: string;
   profileTitle: string;
   profileIntro: string;
   profileSave: string;
@@ -203,6 +209,14 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     errWeakPassword: 'Please choose a stronger password (at least 6 characters).',
     errNetwork: 'Could not reach the sign-in service. Please check your connection.',
     errUnknown: 'Something went wrong. Please try again.',
+    errCancelled: 'Google sign-in was cancelled. You can try again.',
+    errPopupBlocked:
+      'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+    errAccountExists:
+      'This e-mail address already has an account that uses a password. Please sign in with your password.',
+    continueWithGoogle: 'Continue with Google',
+    orDivider: 'or',
+    googleHint: 'If the Google window does not open, open this page in Chrome or Safari.',
     profileTitle: 'Your academic identity',
     profileIntro: 'Tell us where you study, so you always see the right syllabus.',
     profileSave: 'Save my profile',
@@ -335,6 +349,14 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     errWeakPassword: 'আরও শক্তিশালী পাসওয়ার্ড দিন (কমপক্ষে ৬টি অক্ষর)।',
     errNetwork: 'সাইন ইন সেবায় যোগাযোগ করা যায়নি। আপনার সংযোগ পরীক্ষা করুন।',
     errUnknown: 'কিছু একটা ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    errCancelled: 'গুগল সাইন ইন বাতিল হয়েছে। আপনি আবার চেষ্টা করতে পারেন।',
+    errPopupBlocked:
+      'আপনার ব্রাউজার গুগলের উইন্ডোটি আটকে দিয়েছে। এই সাইটের জন্য পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।',
+    errAccountExists:
+      'এই ইমেইল ঠিকানায় আগে থেকেই পাসওয়ার্ড দিয়ে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে পাসওয়ার্ড দিয়ে সাইন ইন করুন।',
+    continueWithGoogle: 'গুগল দিয়ে চালিয়ে যান',
+    orDivider: 'অথবা',
+    googleHint: 'গুগলের উইন্ডো না খুললে এই পাতাটি ক্রোম বা সাফারিতে খুলুন।',
     profileTitle: 'আপনার একাডেমিক পরিচয়',
     profileIntro: 'আপনি কোথায় পড়েন তা জানান, যাতে সবসময় সঠিক সিলেবাস দেখতে পান।',
     profileSave: 'আমার প্রোফাইল সংরক্ষণ করুন',

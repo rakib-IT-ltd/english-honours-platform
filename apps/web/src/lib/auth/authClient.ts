@@ -2,10 +2,13 @@ import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendEmailVerification,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
   type Auth,
@@ -25,7 +28,14 @@ export interface SignedInUser {
 }
 
 export type AuthErrorKind =
-  'invalidCredentials' | 'emailInUse' | 'weakPassword' | 'network' | 'unknown';
+  | 'invalidCredentials'
+  | 'emailInUse'
+  | 'weakPassword'
+  | 'network'
+  | 'cancelled'
+  | 'popupBlocked'
+  | 'accountExists'
+  | 'unknown';
 
 const apiKey = process.env['NEXT_PUBLIC_FIREBASE_API_KEY'];
 const projectId = process.env['NEXT_PUBLIC_FIREBASE_PROJECT_ID'];
@@ -66,6 +76,19 @@ export async function signUpWithEmail(
 
 export async function signInWithEmail(email: string, password: string): Promise<void> {
   await signInWithEmailAndPassword(auth(), email, password);
+}
+
+/**
+ * Signs in with a Google account in a small pop-up window. Google confirms the e-mail address, so
+ * the account counts as verified (a staff invitation sent to that address can then be accepted).
+ * `isNewUser` is true the first time this Google account is used here, so the caller can send the
+ * person to choose their university and level.
+ */
+export async function signInWithGoogle(): Promise<{ isNewUser: boolean }> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth(), provider);
+  return { isNewUser: getAdditionalUserInfo(result)?.isNewUser === true };
 }
 
 export async function signOutUser(): Promise<void> {
@@ -120,6 +143,14 @@ export function authErrorKind(error: unknown): AuthErrorKind {
       return 'weakPassword';
     case 'auth/network-request-failed':
       return 'network';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+    case 'auth/user-cancelled':
+      return 'cancelled';
+    case 'auth/popup-blocked':
+      return 'popupBlocked';
+    case 'auth/account-exists-with-different-credential':
+      return 'accountExists';
     default:
       return 'unknown';
   }
