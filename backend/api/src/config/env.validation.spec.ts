@@ -22,4 +22,20 @@ describe('validateEnv', () => {
     );
     expect(() => validateEnv({ ...valid, PORT: '70000' })).toThrow(/PORT/);
   });
+
+  it('has safe request-limit defaults and rejects bad values', () => {
+    const env = validateEnv(valid);
+    expect(env.RATE_LIMIT_ANONYMOUS_PER_MINUTE).toBe(3000);
+    expect(env.RATE_LIMIT_SIGNED_IN_PER_MINUTE).toBe(600);
+    expect(env.RATE_LIMIT_WRITES_PER_MINUTE).toBe(120);
+    expect(env.RATE_LIMIT_PROXY_HOPS).toBe(1);
+    expect(
+      validateEnv({ ...valid, RATE_LIMIT_ANONYMOUS_PER_MINUTE: '0' })
+        .RATE_LIMIT_ANONYMOUS_PER_MINUTE,
+    ).toBe(0);
+    expect(() => validateEnv({ ...valid, RATE_LIMIT_WRITES_PER_MINUTE: '-1' })).toThrow(
+      /RATE_LIMIT_WRITES/,
+    );
+    expect(() => validateEnv({ ...valid, RATE_LIMIT_PROXY_HOPS: 'two' })).toThrow(/PROXY_HOPS/);
+  });
 });

@@ -6,6 +6,12 @@ export interface EnvironmentVariables {
   DATABASE_URL: string;
   /** Comma-separated list in the environment; parsed to an array of allowed origins. */
   CORS_ORIGINS: string[];
+  /** Request limits per minute; 0 turns that limit off. */
+  RATE_LIMIT_ANONYMOUS_PER_MINUTE: number;
+  RATE_LIMIT_SIGNED_IN_PER_MINUTE: number;
+  RATE_LIMIT_WRITES_PER_MINUTE: number;
+  /** Number of reverse proxies in front of the API (1 on Render unless told otherwise). */
+  RATE_LIMIT_PROXY_HOPS: number;
 }
 
 const NODE_ENVS: readonly NodeEnv[] = ['development', 'test', 'production'];
@@ -40,6 +46,18 @@ export function validateEnv(
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  const number = (name: string, fallback: number, max: number): number => {
+    const value = Number(raw[name] ?? fallback);
+    if (!Number.isInteger(value) || value < 0 || value > max) {
+      errors.push(`${name} must be a whole number from 0 to ${max}`);
+    }
+    return value;
+  };
+  const anonymous = number('RATE_LIMIT_ANONYMOUS_PER_MINUTE', 3000, 1_000_000);
+  const signedIn = number('RATE_LIMIT_SIGNED_IN_PER_MINUTE', 600, 1_000_000);
+  const writes = number('RATE_LIMIT_WRITES_PER_MINUTE', 120, 1_000_000);
+  const hops = number('RATE_LIMIT_PROXY_HOPS', 1, 5);
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n - ${errors.join('\n - ')}`);
   }
@@ -50,5 +68,9 @@ export function validateEnv(
     PORT: port,
     DATABASE_URL: databaseUrl as string,
     CORS_ORIGINS: corsOrigins,
+    RATE_LIMIT_ANONYMOUS_PER_MINUTE: anonymous,
+    RATE_LIMIT_SIGNED_IN_PER_MINUTE: signedIn,
+    RATE_LIMIT_WRITES_PER_MINUTE: writes,
+    RATE_LIMIT_PROXY_HOPS: hops,
   };
 }

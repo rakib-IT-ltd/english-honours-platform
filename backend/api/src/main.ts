@@ -10,6 +10,12 @@ async function bootstrap(): Promise<void> {
   configureApp(app, {
     corsOrigins: config.getOrThrow<string[]>('CORS_ORIGINS'),
     enableSwagger: config.getOrThrow<string>('NODE_ENV') !== 'production',
+    rateLimit: {
+      anonymousPerMinute: config.getOrThrow<number>('RATE_LIMIT_ANONYMOUS_PER_MINUTE'),
+      signedInPerMinute: config.getOrThrow<number>('RATE_LIMIT_SIGNED_IN_PER_MINUTE'),
+      writesPerMinute: config.getOrThrow<number>('RATE_LIMIT_WRITES_PER_MINUTE'),
+      proxyHops: config.getOrThrow<number>('RATE_LIMIT_PROXY_HOPS'),
+    },
   });
   app.enableShutdownHooks();
 

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added (Academic CMS, Phase 9: hardening)
+
+- **Request limits** (in the API, no new package): visitors who are not signed in are counted by network
+  address (default 3000 reads/minute, a flood brake), signed-in users by their token (600 reads/minute), and
+  changes (save, submit, publish, ...) 120/minute per user. Too many requests get a `429` with `Retry-After`.
+  Reading never uses up the allowance for saving. Health checks and browser preflight are never limited.
+  Tunable without code via `RATE_LIMIT_ANONYMOUS_PER_MINUTE`, `RATE_LIMIT_SIGNED_IN_PER_MINUTE`,
+  `RATE_LIMIT_WRITES_PER_MINUTE` (0 = off) and `RATE_LIMIT_PROXY_HOPS` (default 1).
+- **Protective response headers** on every API reply: `X-Content-Type-Options`, `X-Frame-Options: DENY`,
+  `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Resource-Policy`, a strict `Content-Security-Policy`
+  (not on the development docs page), `Strict-Transport-Security` over https; the framework name header is removed.
+- **Restore drill done** (2026-12-16, scratch PostgreSQL with all CMS tables, 230 study items, 284 revisions,
+  287 audit events): full export -> restore into an empty migrated database -> export again, and `pg_dump` ->
+  restore -> export: all three have the identical checksum. Written up with the exact commands, a weekly routine
+  for now, and what is still missing, in `docs/BACKUP_AND_RESTORE.md`.
+- `docs/SECURITY_POLICY.md` now lists what is enforced and what is not yet.
+- No database migration. No new dependencies. Nothing in Google Cloud was touched.
+- Tests: limiter and headers (unit), real-app 429 and header tests, plus the existing append-only audit-trail test.
+
 ### Added (Academic CMS, Phase 8: keeping devices up to date)
 
 - **Fresh content on the next open.** Public reads (syllabus, study material) now tell browsers and apps to

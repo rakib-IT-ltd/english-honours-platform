@@ -193,3 +193,19 @@ Built as designed, with these deliberate details:
   languages, images later) belongs with the Android app's local database and can use the same manifest.
 - Honest limit: content withdrawn while a device is offline cannot be recalled from it until the device next
   reaches the server.
+
+## Phase 9 implementation notes (2026-12-16)
+
+- Request limits and protective headers are small hand-written Express middleware (`common/rate-limit.ts`,
+  `common/security-headers.ts`) instead of `@nestjs/throttler` and `helmet`: the behaviour needed is short and
+  fixed, and the plan's "no new dependency unless needed" rule held. The decision can be revisited if the API
+  is scaled to several instances (then a shared store is needed anyway).
+- Client address: taken `RATE_LIMIT_PROXY_HOPS` entries from the right of `X-Forwarded-For`, because Render
+  appends to what the visitor sent and the left side is forgeable. Whether Render adds one or more hops was not
+  verifiable from the sandbox, so anonymous limits are deliberately high and can be switched off by setting 0.
+  Signed-in limits use a hash of the token, not the address.
+- Rate limiting runs before authentication, so a flood of bad tokens is also stopped.
+- Audit-trail review: the append-only trigger and its test already existed (Phase 1). Every Phase 3 to 7
+  mutation writes an event in the same transaction; there is a test for each phase. No change was needed.
+- Backup: restore drill passed (see `docs/BACKUP_AND_RESTORE.md`); the automatic off-site system stays paused
+  on the Google billing account and was not touched.

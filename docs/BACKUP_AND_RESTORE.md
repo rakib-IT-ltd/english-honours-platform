@@ -68,6 +68,33 @@ Source: 2 universities, 55 courses, 8 sections, 230 study items (Bangla included
 
 Not tested: a real Neon database (the same commands apply; Neon's pooled connection string must not be used).
 
+## Restore drill, 2026-12-16 (CMS Phase 9)
+
+Done on a scratch PostgreSQL 16 holding everything the app has now (all CMS tables: 22 tables, 230 study
+items incl. Bangla, 284 revisions, 287 audit events; no student rows). Nothing real was touched.
+
+1. `pnpm db:export-content` (full) -> checksum `637e8a08...487b`.
+2. A new database with the same migrations and no data; `pnpm db:restore-content -- <file> --confirm-database <name>`
+   -> "Restored 22 tables ... verified every table against its checksum".
+3. Exported the restored database again: **every table's row count and checksum identical**.
+4. `bash scripts/backup.sh` (pg_dump) -> `bash scripts/restore.sh` into a new empty database -> exported again:
+   **identical** checksum. The append-only audit trail (database trigger) did not get in the way of either restore.
+
+Not covered, and still required before real users: a restore of the real Neon database into a new Neon branch,
+the time it takes with the owner's own computer, and the off-site automatic copies (next section).
+
+### Routine until the automatic system exists (owner, about 5 minutes)
+
+- **After every session in which anything is approved or published, and at least once a week:**
+  `pnpm db:export-content` and `bash scripts/backup.sh` (Codespace terminal, direct Neon connection string,
+  never pasted into chat), then download both files from `database/backups/`.
+- Keep the last 4 weekly sets and one monthly set in a private place outside GitHub (an encrypted drive or your
+  password manager's file storage). Delete older ones: they hold students' e-mails and notes.
+- **Monthly drill (10 minutes):** make a new empty Neon branch/database, run steps 2 to 3 of the restore
+  procedure above against the newest file, and check one published text on the restored copy. Write the date
+  and result in the changelog. A backup you have never restored is not a backup.
+- Before any database change (a migration, a bulk load): make a fresh set first.
+
 ## Plan: dependable automated backups (designed, NOT implemented)
 
 The owner has decided (2026-11-27): encrypted nightly backups to a private Google Cloud Storage bucket in a

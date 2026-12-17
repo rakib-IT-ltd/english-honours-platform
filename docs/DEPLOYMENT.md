@@ -54,6 +54,8 @@ Owner of the content system (after signing in to the website once): `pnpm db:mak
    - `NEXT_PUBLIC_API_BASE_URL`: `https://ehp-api.onrender.com/api/v1` (if Render gives the API another
      address, use that one).
    - `CORS_ORIGINS`: `https://ehp-web.onrender.com` (the website address, no trailing slash).
+   - Optional request limits (defaults are fine): `RATE_LIMIT_ANONYMOUS_PER_MINUTE`, `RATE_LIMIT_SIGNED_IN_PER_MINUTE`,
+     `RATE_LIMIT_WRITES_PER_MINUTE` (0 = off), `RATE_LIMIT_PROXY_HOPS` (1). See `docs/SECURITY_POLICY.md`.
 3. Deploy. Wait until both show **Live**. Open the website address.
 4. If an address differs from the guesses above, fix `NEXT_PUBLIC_API_BASE_URL` / `CORS_ORIGINS` in the
    service **Environment** tab and redeploy the website (its addresses are baked in at build time).

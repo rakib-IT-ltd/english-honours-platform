@@ -1,10 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import { cacheHeaders } from './common/cache-headers.js';
+import { createRateLimiter, type RateLimitOptions } from './common/rate-limit.js';
+import { securityHeaders } from './common/security-headers.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 export interface AppSetupOptions {
   corsOrigins: string[];
   enableSwagger: boolean;
+  /** Request limits. Left out, no limit is applied (unit tests). */
+  rateLimit?: RateLimitOptions;
 }
 
 export const API_PREFIX = 'api/v1';
@@ -13,6 +17,8 @@ export const SWAGGER_PATH = 'api/docs';
 /** Shared by main.ts and the e2e tests so both exercise the same application configuration. */
 export function configureApp(app: INestApplication, options: AppSetupOptions): void {
   app.setGlobalPrefix(API_PREFIX);
+  app.use(securityHeaders(options.enableSwagger ? SWAGGER_PATH : null));
+  if (options.rateLimit) app.use(createRateLimiter(options.rateLimit));
   app.enableCors({
     origin: options.corsOrigins,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
