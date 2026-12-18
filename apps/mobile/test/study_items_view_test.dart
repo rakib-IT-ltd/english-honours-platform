@@ -1,0 +1,99 @@
+import 'package:english_honours_app/features/literature/study_items_view.dart';
+import 'package:english_honours_app/shared/l10n/strings.dart';
+import 'package:english_honours_app/shared/models/study.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fakes.dart';
+
+Map<String, dynamic> unit(String id, String kind, {String? en, String? bn, String? enNote, String? bnNote}) => {
+      'id': id,
+      'kind': kind,
+      'sequence': 1,
+      'languages': {
+        'en': en == null && enNote == null ? null : {'text': en, 'note': enNote},
+        'bn': bn == null && bnNote == null ? null : {'text': bn, 'note': bnNote},
+      },
+    };
+
+/// Shows the view with its own little state for the per-unit choices, like the reader does.
+class Harness extends StatefulWidget {
+  const Harness({super.key, required this.section, this.contentLanguage = 'en'});
+
+  final SectionDetail section;
+  final String contentLanguage;
+
+  @override
+  State<Harness> createState() => _HarnessState();
+}
+
+class _HarnessState extends State<Harness> {
+  final Map<String, String> choices = {};
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StudyItemsView(
+              section: widget.section,
+              strings: Strings.of('en'),
+              contentLanguage: widget.contentLanguage,
+              unitLanguage: choices,
+              onUnitLanguage: (key, value) => setState(() => choices[key] = value),
+            ),
+          ),
+        ),
+      );
+}
+
+SectionDetail sectionWith(List<Map<String, dynamic>> items) =>
+    SectionDetail.fromJson(testSection('s1', items: items));
+
+void main() {
+  testWidgets('one unit switches on its own, the others stay', (tester) async {
+    final section = sectionWith([
+      unit('a', 'SUMMARY', en: 'Test summary A', bn: 'পরীক্ষা এ'),
+    ]);
+    await tester.pumpWidget(Harness(section: section));
+    expect(find.text('Test summary A'), findsOneWidget);
+    await tester.tap(find.text('বাং'));
+    await tester.pump();
+    expect(find.text('পরীক্ষা এ'), findsOneWidget);
+    expect(find.text('Test summary A'), findsNothing);
+  });
+
+  testWidgets('a missing Bangla version shows English with a notice, never an empty block', (tester) async {
+    final section = sectionWith([unit('a', 'SUMMARY', en: 'Test summary A')]);
+    await tester.pumpWidget(Harness(section: section, contentLanguage: 'bn'));
+    expect(find.text('Test summary A'), findsOneWidget);
+    expect(find.text('The Bangla version is not available yet.'), findsOneWidget);
+    expect(find.text('BN'), findsNothing); // no switch when only one language exists
+  });
+
+  testWidgets('the study material default language decides what opens first', (tester) async {
+    final section = sectionWith([unit('a', 'SUMMARY', en: 'Test summary A', bn: 'পরীক্ষা এ')]);
+    await tester.pumpWidget(Harness(section: section, contentLanguage: 'bn'));
+    expect(find.text('পরীক্ষা এ'), findsOneWidget);
+  });
+
+  testWidgets('original text: Bangla shows the explanation, labelled as not a translation', (tester) async {
+    final section = sectionWith([
+      unit('o', 'ORIGINAL_TEXT', en: 'Test original paragraph.'),
+      unit('x', 'BANGLA_EXPLANATION', bn: 'পরীক্ষামূলক ব্যাখ্যা'),
+    ]);
+    await tester.pumpWidget(Harness(section: section));
+    expect(find.text('Test original paragraph.'), findsOneWidget);
+    await tester.tap(find.text('বাং'));
+    await tester.pump();
+    expect(find.text('Bangla explanation (not a translation)'), findsOneWidget);
+    expect(find.text('পরীক্ষামূলক ব্যাখ্যা'), findsWidgets);
+    expect(find.text('Test original paragraph.'), findsNothing);
+  });
+
+  testWidgets('original text with no Bangla explanation shows English and a notice', (tester) async {
+    final section = sectionWith([unit('o', 'ORIGINAL_TEXT', en: 'Test original paragraph.')]);
+    await tester.pumpWidget(Harness(section: section, contentLanguage: 'bn'));
+    expect(find.text('Test original paragraph.'), findsOneWidget);
+    expect(find.text('The Bangla version is not available yet.'), findsOneWidget);
+  });
+}

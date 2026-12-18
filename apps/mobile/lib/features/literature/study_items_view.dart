@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+
+import '../../shared/l10n/strings.dart';
+import '../../shared/models/study.dart';
+
+/// The study material of one section, one expandable block per kind. Which language each unit shows
+/// is separate from the app language: the study-material setting is the default and each unit has its
+/// own English | বাংলা switch (only when both languages are published). A missing language shows the
+/// other one with a notice, never an empty block and never a machine translation.
+class StudyItemsView extends StatelessWidget {
+  const StudyItemsView({
+    super.key,
+    required this.section,
+    required this.strings,
+    required this.contentLanguage,
+    required this.unitLanguage,
+    required this.onUnitLanguage,
+  });
+
+  final SectionDetail section;
+  final Strings strings;
+
+  /// The study-material default ('en' or 'bn').
+  final String contentLanguage;
+
+  /// This reading's per-unit choices (unit id or switch key -> 'en' | 'bn').
+  final Map<String, String> unitLanguage;
+  final void Function(String key, String language) onUnitLanguage;
+
+  String _requested(String key) => unitLanguage[key] ?? contentLanguage;
+
+  @override
+  Widget build(BuildContext context) {
+    final kinds = section.kindsPresent;
+    return Column(
+      children: [
+        for (var index = 0; index < kinds.length; index++)
+          ExpansionTile(
+            key: PageStorageKey<String>('${section.id}:${kinds[index].apiName}'),
+            initiallyExpanded: index == 0,
+            title: Text(
+              strings.kindName(kinds[index]),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: _body(context, kinds[index]),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _body(BuildContext context, StudyKind kind) {
+    final items = section.ofKind(kind);
+    switch (kind) {
+      case StudyKind.originalText:
+        return _original(context, items);
+      case StudyKind.banglaExplanation:
+        return [
+          for (final item in items)
+            if (item.bn?.text != null) ..._paragraphs(context, item.bn!.text!, 'bn'),
+        ];
+      case StudyKind.vocabulary:
+        return [
+          for (final item in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(item.en?.text ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                [
+                  if (item.bn?.text != null) item.bn!.text!,
+                  if (item.en?.note != null) item.en!.note!,
+                ].join('\n'),
+              ),
+            ),
+        ];
+      case StudyKind.quotation:
+        return [for (final item in items) _quotation(context, item)];
+      case StudyKind.questionAnswer:
+        return [for (final item in items) _questionAnswer(context, item)];
+      case StudyKind.summary:
+      case StudyKind.criticalAnalysis:
+      case StudyKind.centralIdea:
+        return [for (final item in items) ..._unit(context, item)];
+    }
+  }
+
+  List<Widget> _paragraphs(BuildContext context, String text, String language) {
+    return [
+      for (final paragraph in text.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(paragraph, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+    ];
+  }
+
+  Widget _switch(String key, String shown) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SegmentedButton<String>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
+        segments: const [
+          ButtonSegment(value: 'en', label: Text('EN')),
+          ButtonSegment(value: 'bn', label: Text('বাং')),
+        ],
+        selected: {shown},
+        onSelectionChanged: (selection) => onUnitLanguage(key, selection.first),
+      ),
+    );
+  }
+
+  Widget _unavailable(BuildContext context, String requested) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        requested == 'bn'
+            ? strings['reader.banglaUnavailable']
+            : strings['reader.englishUnavailable'],
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
+
+  /// Summary, critical analysis, central idea: one language at a time, each unit with its own switch.
+  List<Widget> _unit(BuildContext context, StudyItem item) {
+    final requested = _requested(item.id);
+    final en = item.en?.text == null ? null : item.en;
+    final bn = item.bn?.text == null ? null : item.bn;
+    final shown = requested == 'bn'
+        ? (bn != null ? 'bn' : (en != null ? 'en' : null))
+        : (en != null ? 'en' : (bn != null ? 'bn' : null));
+    if (shown == null) return const [];
+    final text = (shown == 'bn' ? bn : en)!.text!;
+    return [
+      if (en != null && bn != null) _switch(item.id, shown),
+      ..._paragraphs(context, text, shown),
+      if (shown != requested) _unavailable(context, requested),
+    ];
+  }
+
+  /// The original text of a section. Bangla shows the section's linked Bangla explanation, labelled as
+  /// an explanation and not a translation; the English original stays the authoritative text.
+  List<Widget> _original(BuildContext context, List<StudyItem> items) {
+    final key = 'original:${section.id}';
+    final explanation = section
+        .ofKind(StudyKind.banglaExplanation)
+        .where((item) => item.bn?.text != null)
+        .toList();
+    final requested = _requested(key);
+    final showExplanation = requested == 'bn' && explanation.isNotEmpty;
+    final missing = requested == 'bn' && explanation.isEmpty;
+    return [
+      if (explanation.isNotEmpty) _switch(key, showExplanation ? 'bn' : 'en'),
+      if (showExplanation) ...[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            strings['reader.banglaExplanationLabel'],
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        for (final item in explanation) ..._paragraphs(context, item.bn!.text!, 'bn'),
+      ] else
+        for (final item in items)
+          if (item.en?.text != null) ..._paragraphs(context, item.en!.text!, 'en'),
+      if (missing) _unavailable(context, 'bn'),
+    ];
+  }
+
+  Widget _quotation(BuildContext context, StudyItem item) {
+    // The quotation stays in its original language; only its meaning changes language.
+    final quote = item.en?.text ?? item.bn?.text;
+    if (quote == null) return const SizedBox.shrink();
+    final requested = _requested(item.id);
+    final meanings = {'en': item.en?.note, 'bn': item.bn?.note};
+    final other = requested == 'bn' ? 'en' : 'bn';
+    final shown = meanings[requested] != null
+        ? requested
+        : (meanings[other] != null ? other : null);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.only(left: 12),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: Theme.of(context).colorScheme.primary, width: 3),
+              ),
+            ),
+            child: Text(
+              quote,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (meanings['en'] != null && meanings['bn'] != null) _switch(item.id, shown ?? requested),
+          if (shown != null)
+            Text('${strings['reader.meaning']}: ${meanings[shown]}'),
+          if (shown != null && shown != requested) _unavailable(context, requested),
+        ],
+      ),
+    );
+  }
+
+  Widget _questionAnswer(BuildContext context, StudyItem item) {
+    final requested = _requested(item.id);
+    final first = item.version(requested);
+    final second = item.version(requested == 'bn' ? 'en' : 'bn');
+    final question = first?.text ?? second?.text;
+    if (question == null) return const SizedBox.shrink();
+    final answer = first?.note ?? second?.note;
+    final fellBack = first?.text == null || (answer != null && first?.note == null);
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(bottom: 12),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      title: Text('${strings['reader.question']}: $question'),
+      children: [
+        if (item.en != null && item.bn != null) _switch(item.id, requested),
+        Text(
+          answer == null
+              ? strings['reader.answerNotAdded']
+              : '${strings['reader.answer']}: $answer',
+        ),
+        if (fellBack) _unavailable(context, requested),
+      ],
+    );
+  }
+}

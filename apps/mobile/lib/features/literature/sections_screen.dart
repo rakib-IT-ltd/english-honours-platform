@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+
+import '../../shared/l10n/strings.dart';
+import '../../shared/models/academic.dart';
+import '../../shared/models/study.dart';
+import '../../shared/services/app_services.dart';
+import '../../shared/widgets/async_body.dart';
+import '../../shared/widgets/language_menu.dart';
+import '../../shared/widgets/status_views.dart';
+import 'reader_screen.dart';
+
+class _SectionsData {
+  const _SectionsData(this.sections, this.offline);
+
+  final List<SectionSummary> sections;
+  final bool offline;
+}
+
+/// The published sections of one book.
+class SectionsScreen extends StatelessWidget {
+  const SectionsScreen({super.key, required this.services, required this.book});
+
+  final AppServices services;
+  final Book book;
+
+  Future<_SectionsData> _load() async {
+    final result = await services.repository.sections(book.id);
+    // Saved sections the server no longer publishes are removed from the device (best effort).
+    await services.repository.syncBook(book.id);
+    final sorted = [...result.items]..sort((a, b) => a.sequence.compareTo(b.sequence));
+    return _SectionsData(sorted, result.offline);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = services.settings;
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        final language = settings.interfaceLanguage;
+        final strings = Strings.of(language);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(book.title(language)),
+            actions: [LanguageMenuButton(settings: settings)],
+          ),
+          body: AsyncBody<_SectionsData>(
+            strings: strings,
+            load: _load,
+            builder: (context, data) {
+              if (data.sections.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(strings['sections.none'], textAlign: TextAlign.center),
+                  ),
+                );
+              }
+              return ListView(
+                children: [
+                  if (data.offline) NoticeBanner(strings['common.notConnected']),
+                  if (data.sections.any((section) => section.isSample))
+                    NoticeBanner(strings['sample.banner']),
+                  for (final section in data.sections)
+                    ListTile(
+                      leading: CircleAvatar(child: Text('${section.sequence}')),
+                      title: Text(section.title(language)),
+                      subtitle: section.subtitle(language) == null
+                          ? null
+                          : Text(section.subtitle(language)!),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ReaderScreen(services: services, sectionId: section.id),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}

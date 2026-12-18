@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added (Android app, slice 1: read-only study)
+
+- The Flutter app (`apps/mobile`) now reads the live API: choose university, programme and year, then the
+  current syllabus, its books, sections and study notes. English and Bangla, with separate interface and
+  content language and a per-unit EN | Bangla switch, as on the website. Original-text Bangla is shown as an
+  explanation, not a translation.
+- The last 12 opened sections are kept on the phone and open offline; lists are cached for browsing; withdrawn
+  sections are removed using the sync manifest. A missing language shows the other one with a notice.
+- Two packages added: `http`, `shared_preferences`. No API, database, Render or web change.
+- **Not compiled yet** (no Flutter SDK where it was written): first run is `flutter pub get`, `flutter analyze`,
+  `flutter test` on a machine with Flutter. Bangla lines marked `// to review` need a Bangla speaker.
+- Sign-in, bookmarks, notes and progress are later slices.
+
 ### Added (Google sign-in)
 
 - **"Continue with Google"** on the sign-in and register pages (Firebase Authentication, Google provider, pop-up).

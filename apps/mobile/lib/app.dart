@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
 
-/// Foundation placeholder. No academic content, navigation or authentication exists yet.
+import 'core/theme/app_theme.dart';
+import 'features/home/home_screen.dart';
+import 'shared/l10n/strings.dart';
+import 'shared/services/app_services.dart';
+
+/// The English Honours study app. Slice 1: choose university, program and level, browse the syllabus
+/// and books, and read published study material in English or Bangla (with a saved copy for offline).
 class EnglishHonoursApp extends StatelessWidget {
-  const EnglishHonoursApp({super.key});
+  const EnglishHonoursApp({super.key, required this.services});
+
+  final AppServices services;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'English Honours Learning Platform',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('English Honours Learning Platform'),
-              // Placeholder wording - to be reviewed by an academic/language reviewer.
-              Text('ইংরেজি অনার্স লার্নিং প্ল্যাটফর্ম'),
-              SizedBox(height: 8),
-              Text('Project foundation build'),
-            ],
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: services.settings,
+      builder: (context, _) => MaterialApp(
+        title: Strings.of(services.settings.interfaceLanguage)['app.title'],
+        theme: buildAppTheme(),
+        debugShowCheckedModeBanner: false,
+        home: HomeScreen(services: services),
       ),
     );
   }
