@@ -5,6 +5,7 @@ import '../../shared/l10n/strings.dart';
 import '../../shared/models/study.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/widgets/language_menu.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
 import 'study_items_view.dart';
 
@@ -81,7 +82,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         final section = _section;
         return Scaffold(
           appBar: AppBar(
-            title: Text(section?.summary.title(language) ?? strings['common.loading']),
+            title: Text(strings['app.title']),
             actions: [LanguageMenuButton(settings: settings)],
           ),
           body: _gone
@@ -97,6 +98,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   : ListView(
                       padding: const EdgeInsets.only(bottom: 32),
                       children: [
+                        PageHeader(
+                          title: section.summary.title(language),
+                          subtitle: section.summary.subtitle(language),
+                        ),
+                        const SizedBox(height: 4),
                         if (_offline) NoticeBanner(strings['common.notConnected']),
                         if (section.summary.isSample) NoticeBanner(strings['sample.banner']),
                         StudyItemsView(

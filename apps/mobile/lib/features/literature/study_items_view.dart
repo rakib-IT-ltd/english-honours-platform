@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/study.dart';
 
@@ -32,21 +33,37 @@ class StudyItemsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kinds = section.kindsPresent;
-    return Column(
-      children: [
-        for (var index = 0; index < kinds.length; index++)
-          ExpansionTile(
-            key: PageStorageKey<String>('${section.id}:${kinds[index].apiName}'),
-            initiallyExpanded: index == 0,
-            title: Text(
-              strings.kindName(kinds[index]),
-              style: Theme.of(context).textTheme.titleMedium,
+    final rounded = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          for (var index = 0; index < kinds.length; index++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ExpansionTile(
+                key: PageStorageKey<String>('${section.id}:${kinds[index].apiName}'),
+                initiallyExpanded: index == 0,
+                backgroundColor: kindTint(kinds[index]),
+                collapsedBackgroundColor: kindTint(kinds[index]),
+                shape: rounded,
+                collapsedShape: rounded,
+                clipBehavior: Clip.antiAlias,
+                leading: Icon(kindIcon(kinds[index]), color: AppColors.navy),
+                title: Text(
+                  strings.kindName(kinds[index]),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: _body(context, kinds[index]),
+              ),
             ),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: _body(context, kinds[index]),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -63,14 +80,30 @@ class StudyItemsView extends StatelessWidget {
       case StudyKind.vocabulary:
         return [
           for (final item in items)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(item.en?.text ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                [
-                  if (item.bn?.text != null) item.bn!.text!,
-                  if (item.en?.note != null) item.en!.note!,
-                ].join('\n'),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.en?.text ?? '',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  ),
+                  if (_vocabMeaning(item).isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        _vocabMeaning(item),
+                        style: const TextStyle(color: AppColors.muted, height: 1.5),
+                      ),
+                    ),
+                ],
               ),
             ),
         ];
@@ -85,12 +118,27 @@ class StudyItemsView extends StatelessWidget {
     }
   }
 
-  List<Widget> _paragraphs(BuildContext context, String text, String language) {
+  String _vocabMeaning(StudyItem item) => [
+        if (item.bn?.text != null) item.bn!.text!,
+        if (item.en?.note != null) item.en!.note!,
+      ].join('\n');
+
+  List<Widget> _paragraphs(
+    BuildContext context,
+    String text,
+    String language, {
+    bool serif = false,
+  }) {
+    final base = Theme.of(context).textTheme.bodyLarge;
+    final style = base?.copyWith(
+      fontFamily: serif ? serifFamily : null,
+      height: language == 'bn' ? 1.85 : (serif ? 1.75 : 1.65),
+    );
     return [
       for (final paragraph in text.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty))
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text(paragraph, style: Theme.of(context).textTheme.bodyLarge),
+          child: Text(paragraph, style: style),
         ),
     ];
   }
@@ -164,7 +212,7 @@ class StudyItemsView extends StatelessWidget {
         for (final item in explanation) ..._paragraphs(context, item.bn!.text!, 'bn'),
       ] else
         for (final item in items)
-          if (item.en?.text != null) ..._paragraphs(context, item.en!.text!, 'en'),
+          if (item.en?.text != null) ..._paragraphs(context, item.en!.text!, 'en', serif: true),
       if (missing) _unavailable(context, 'bn'),
     ];
   }
@@ -179,8 +227,14 @@ class StudyItemsView extends StatelessWidget {
     final shown = meanings[requested] != null
         ? requested
         : (meanings[other] != null ? other : null);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -188,12 +242,15 @@ class StudyItemsView extends StatelessWidget {
             padding: const EdgeInsets.only(left: 12),
             decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: Theme.of(context).colorScheme.primary, width: 3),
+                left: BorderSide(color: AppColors.gold, width: 3),
               ),
             ),
             child: Text(
               quote,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontStyle: FontStyle.italic,
+                fontFamily: serifFamily,
+              ),
             ),
           ),
           const SizedBox(height: 8),

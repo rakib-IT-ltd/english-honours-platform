@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/palette.dart';
 import '../l10n/strings.dart';
 
 /// A centered spinner with the word "Loading…".
@@ -58,9 +59,27 @@ class NoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.goldTint,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(Icons.info_outline, size: 18, color: AppColors.goldInk),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 14, color: AppColors.goldInk, height: 1.4),
+              ),
+            ),
+          ],
+        ),
       );
 }

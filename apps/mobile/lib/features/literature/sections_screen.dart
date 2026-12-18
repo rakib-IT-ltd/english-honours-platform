@@ -6,6 +6,7 @@ import '../../shared/models/study.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/widgets/async_body.dart';
 import '../../shared/widgets/language_menu.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
 import 'reader_screen.dart';
 
@@ -41,7 +42,7 @@ class SectionsScreen extends StatelessWidget {
         final strings = Strings.of(language);
         return Scaffold(
           appBar: AppBar(
-            title: Text(book.title(language)),
+            title: Text(strings['app.title']),
             actions: [LanguageMenuButton(settings: settings)],
           ),
           body: AsyncBody<_SectionsData>(
@@ -57,18 +58,21 @@ class SectionsScreen extends StatelessWidget {
                 );
               }
               return ListView(
+                padding: const EdgeInsets.only(bottom: 24),
                 children: [
+                  PageHeader(
+                    eyebrow: book.author,
+                    title: book.title(language),
+                  ),
                   if (data.offline) NoticeBanner(strings['common.notConnected']),
                   if (data.sections.any((section) => section.isSample))
                     NoticeBanner(strings['sample.banner']),
+                  const SizedBox(height: 14),
                   for (final section in data.sections)
-                    ListTile(
-                      leading: CircleAvatar(child: Text('${section.sequence}')),
-                      title: Text(section.title(language)),
-                      subtitle: section.subtitle(language) == null
-                          ? null
-                          : Text(section.subtitle(language)!),
-                      trailing: const Icon(Icons.chevron_right),
+                    ListCard(
+                      leading: LeadingBox(label: '${section.sequence}'),
+                      title: section.title(language),
+                      subtitle: section.subtitle(language),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => ReaderScreen(services: services, sectionId: section.id),

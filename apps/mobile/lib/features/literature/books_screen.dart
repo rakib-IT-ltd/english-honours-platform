@@ -4,7 +4,9 @@ import '../../shared/l10n/strings.dart';
 import '../../shared/models/academic.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/widgets/async_body.dart';
+import '../../core/theme/palette.dart';
 import '../../shared/widgets/language_menu.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
 import 'sections_screen.dart';
 
@@ -82,25 +84,18 @@ class BooksScreen extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
-                  if (data.offline) NoticeBanner(strings['common.notConnected']),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${university.name(language)} · ${program.name(language)} · ${level.name(language)}',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${data.syllabus!.versionLabel} — '
-                          '${data.syllabus!.verified ? strings['books.verified'] : strings['books.unverified']}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                  PageHeader(
+                    eyebrow: '${university.name(language)} · ${program.name(language)}',
+                    title: level.name(language),
+                    subtitle: data.syllabus!.versionLabel,
+                    badge: StatusPill(
+                      text: data.syllabus!.verified
+                          ? strings['books.verified']
+                          : strings['books.unverified'],
+                      good: data.syllabus!.verified,
                     ),
                   ),
+                  if (data.offline) NoticeBanner(strings['common.notConnected']),
                   for (final course in courses) ..._course(context, course, data, strings, language),
                 ],
               );
@@ -122,10 +117,32 @@ class BooksScreen extends StatelessWidget {
       ..sort((a, b) => a.sequence.compareTo(b.sequence));
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(
-          '${course.code} — ${course.title(language)}',
-          style: Theme.of(context).textTheme.titleSmall,
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.blueTint,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                course.code,
+                style: const TextStyle(
+                  color: AppColors.blueInk,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                course.title(language),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ],
         ),
       ),
       if (books.isEmpty)
@@ -134,11 +151,10 @@ class BooksScreen extends StatelessWidget {
           child: Text(strings['books.noBooks'], style: Theme.of(context).textTheme.bodySmall),
         ),
       for (final book in books)
-        ListTile(
-          leading: const Icon(Icons.menu_book_outlined),
-          title: Text(book.title(language)),
-          subtitle: book.author == null ? null : Text(book.author!),
-          trailing: const Icon(Icons.chevron_right),
+        ListCard(
+          leading: const LeadingBox(icon: Icons.menu_book_outlined),
+          title: book.title(language),
+          subtitle: book.author,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => SectionsScreen(services: services, book: book),

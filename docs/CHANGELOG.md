@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (Android app: look and feel)
+
+- The app now looks like the website: navy header band with gold accents, serif headings, a card for the
+  course choice, book and section rows with coloured badges, a verified/not-yet-checked pill, and each kind of
+  study note in its own soft colour with an icon (original text in a serif face, Bangla with roomier lines).
+- No change to what the app reads or stores, no new packages.
+
 ### Added (Android app: platform folder and test APK)
 
 - Android platform folder generated; application ID `bd.mdrakib.englishhonours`.

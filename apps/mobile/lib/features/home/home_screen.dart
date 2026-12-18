@@ -4,6 +4,7 @@ import '../../shared/l10n/strings.dart';
 import '../../shared/models/academic.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/widgets/language_menu.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
 import '../literature/books_screen.dart';
 
@@ -133,59 +134,71 @@ class _HomeScreenState extends State<HomeScreen> {
               : _universities == null
                   ? ErrorView(strings: strings, onRetry: _loadUniversities)
                   : ListView(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.only(bottom: 24),
                       children: [
+                        PageHeader(
+                          eyebrow: strings['app.tagline'],
+                          title: strings['home.choose'],
+                        ),
                         if (_offline) NoticeBanner(strings['common.notConnected']),
-                        const SizedBox(height: 8),
-                        Text(strings['app.tagline'], style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 4),
-                        Text(strings['home.choose'], style: Theme.of(context).textTheme.bodyLarge),
-                        const SizedBox(height: 20),
-                        _menu(
-                          key: const ValueKey('university'),
-                          label: strings['home.university'],
-                          items: _universities,
-                          selected: _university,
-                          language: language,
-                          onSelected: _pickUniversity,
-                        ),
-                        const SizedBox(height: 16),
-                        _menu(
-                          key: ValueKey('program-${_university?.id}'),
-                          label: strings['home.program'],
-                          items: _programs,
-                          selected: _program,
-                          language: language,
-                          onSelected: _pickProgram,
-                        ),
-                        const SizedBox(height: 16),
-                        _menu(
-                          key: ValueKey('level-${_program?.id}'),
-                          label: strings['home.level'],
-                          items: _levels,
-                          selected: _level,
-                          language: language,
-                          onSelected: (level) => setState(() => _level = level),
-                        ),
-                        if (_failed) ...[
-                          const SizedBox(height: 16),
-                          Text(strings['common.loadError']),
-                        ],
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: ready
-                              ? () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => BooksScreen(
-                                        services: widget.services,
-                                        university: _university!,
-                                        program: _program!,
-                                        level: _level!,
-                                      ),
-                                    ),
-                                  )
-                              : null,
-                          child: Text(strings['home.viewSyllabus']),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _menu(
+                                    key: const ValueKey('university'),
+                                    label: strings['home.university'],
+                                    items: _universities,
+                                    selected: _university,
+                                    language: language,
+                                    onSelected: _pickUniversity,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  _menu(
+                                    key: ValueKey('program-${_university?.id}'),
+                                    label: strings['home.program'],
+                                    items: _programs,
+                                    selected: _program,
+                                    language: language,
+                                    onSelected: _pickProgram,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  _menu(
+                                    key: ValueKey('level-${_program?.id}'),
+                                    label: strings['home.level'],
+                                    items: _levels,
+                                    selected: _level,
+                                    language: language,
+                                    onSelected: (level) => setState(() => _level = level),
+                                  ),
+                                  if (_failed) ...[
+                                    const SizedBox(height: 16),
+                                    Text(strings['common.loadError']),
+                                  ],
+                                  const SizedBox(height: 20),
+                                  FilledButton(
+                                    onPressed: ready
+                                        ? () => Navigator.of(context).push(
+                                              MaterialPageRoute<void>(
+                                                builder: (_) => BooksScreen(
+                                                  services: widget.services,
+                                                  university: _university!,
+                                                  program: _program!,
+                                                  level: _level!,
+                                                ),
+                                              ),
+                                            )
+                                        : null,
+                                    child: Text(strings['home.viewSyllabus']),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
