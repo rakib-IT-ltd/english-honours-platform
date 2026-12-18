@@ -43,3 +43,12 @@ flutter run --dart-define=API_BASE_URL=https://ehp-api.onrender.com/api/v1
 ```
 
 The free Render API sleeps when idle, so the first request can take about a minute.
+
+## Test APK without installing anything (GitHub Actions)
+
+On GitHub open **Actions → Android APK → Run workflow** (it also runs when `apps/mobile` changes on main).
+When it finishes, open the run, download **english-honours-test-apk** from *Artifacts*, unzip it, copy
+`app-release.apk` to the phone and open it (allow "install unknown apps" when asked).
+
+The APK talks to the live API and is signed with Flutter's debug key: good for trying the app, not for
+the Play Store (that needs a private release key, kept out of Git, in a later step).

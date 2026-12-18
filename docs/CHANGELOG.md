@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added (Android app: platform folder and test APK)
+
+- Android platform folder generated; application ID `bd.mdrakib.englishhonours`.
+- The release build now has the **internet permission** (Flutter only adds it to debug builds, so without it the
+  installed app could not reach the API) and the app name is "English Honours".
+- GitHub Actions workflow `Android APK`: runs the app tests, builds a test APK against the live API and offers it
+  as a download. Debug-signed, no secrets, not for the Play Store.
+
 ### Added (Android app, slice 1: read-only study)
 
 - The Flutter app (`apps/mobile`) now reads the live API: choose university, programme and year, then the
