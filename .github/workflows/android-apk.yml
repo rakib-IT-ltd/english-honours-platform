@@ -37,10 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Java 21: Android's own code check (lint) used by the Firebase plugin needs it; with Java 17 it
+      # crashes with "NoSuchMethodError: List.removeLast()". The app itself still targets Java 17.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       # Official Flutter SDK straight from Flutter's own repository (full clone, as in the Codespace).
       - name: Install Flutter (stable)

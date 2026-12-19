@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed (Android APK workflow)
+
+- The cloud build uses Java 21: with Java 17 Android's lint check crashed inside the Firebase plugin
+  (`NoSuchMethodError: List.removeLast()`) and no APK was produced.
+
 ### Added (Android app, slice 2: navigation, sign-in, profile)
 
 - **Bottom bar** with Home (choose course), Study (syllabus, books, reading) and Account; a **Home button**
