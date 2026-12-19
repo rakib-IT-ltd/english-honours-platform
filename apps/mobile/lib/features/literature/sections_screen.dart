@@ -5,6 +5,7 @@ import '../../shared/models/academic.dart';
 import '../../shared/models/study.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/widgets/async_body.dart';
+import '../../shared/widgets/home_button.dart';
 import '../../shared/widgets/language_menu.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
@@ -43,7 +44,10 @@ class SectionsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(strings['app.title']),
-            actions: [LanguageMenuButton(settings: settings)],
+            actions: [
+              HomeButton(tooltip: strings['nav.home']),
+              LanguageMenuButton(settings: settings),
+            ],
           ),
           body: AsyncBody<_SectionsData>(
             strings: strings,

@@ -25,6 +25,21 @@ class Named {
   final int? sequence;
 
   String name(String language) => pickTitle(nameEn, nameBn, language);
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'nameEn': nameEn,
+        'nameBn': nameBn,
+        'code': code,
+        'sequence': sequence,
+      };
+
+  /// Two entries are the same when they have the same id (so a drop-down can match a saved choice).
+  @override
+  bool operator ==(Object other) => other is Named && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// Bangla when asked for and available, otherwise English.

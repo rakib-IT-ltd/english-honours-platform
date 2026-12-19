@@ -32,6 +32,9 @@ The last 12 opened sections are saved on the phone and stay readable offline; se
 university has withdrawn are removed on the next online visit. Sign-in, bookmarks, notes and
 progress come in later slices.
 
+Slice 2 adds the bottom bar (Home, Study, Account), sign-in/sign-up (e-mail and Google) and the profile.
+Sign-in needs a one-time setup: `docs/ANDROID_SIGN_IN.md`.
+
 Only two packages were added: `http` and `shared_preferences`. Nothing in the app can be compiled
 in the environment where it was written, so the first run on a machine with Flutter is the first
 real check. Paste any `flutter analyze` / `flutter test` errors back to get them fixed.

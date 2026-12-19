@@ -4,6 +4,7 @@ import '../../core/network/api_client.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/study.dart';
 import '../../shared/services/app_services.dart';
+import '../../shared/widgets/home_button.dart';
 import '../../shared/widgets/language_menu.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
@@ -83,7 +84,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(strings['app.title']),
-            actions: [LanguageMenuButton(settings: settings)],
+            actions: [
+              HomeButton(tooltip: strings['nav.home']),
+              LanguageMenuButton(settings: settings),
+            ],
           ),
           body: _gone
               ? ErrorView(

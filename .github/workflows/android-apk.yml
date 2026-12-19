@@ -5,8 +5,8 @@ name: Android APK
 # or it runs when the mobile app changes on main. Download the file from the run's
 # "Artifacts" section (needs a signed-in GitHub account with access to the repository).
 #
-# The APK is signed with Flutter's DEBUG key: fine for trying the app, NOT for the
-# Play Store. No secrets are used or needed.
+# Without signing secrets the APK is signed with Flutter's DEBUG key: fine for trying the app, NOT
+# for the Play Store. With the optional signing secrets (docs/ANDROID_SIGN_IN.md) it keeps one fixed key.
 
 on:
   workflow_dispatch:
@@ -53,8 +53,43 @@ jobs:
       - run: flutter pub get
       - run: flutter test
 
+      # Optional fixed signing key (needed for Google sign-in). Without the secrets the APK is signed
+      # with the debug key. Set up once: docs/ANDROID_SIGN_IN.md.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=upload-keystore.jks"
+            } > android/key.properties
+            echo "Using the fixed signing key."
+          else
+            echo "No signing key configured: using the debug key."
+          fi
+
+      # Firebase identifiers are public (the website ships the same kind of values), so they are
+      # plain repository variables, not secrets. Empty values simply turn sign-in off.
       - name: Build APK
-        run: flutter build apk --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+        env:
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID"
 
       - uses: actions/upload-artifact@v4
         with:

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Added (Android app, slice 2: navigation, sign-in, profile)
+
+- **Bottom bar** with Home (choose course), Study (syllabus, books, reading) and Account; a **Home button**
+  on the inner reading screens takes you back to the tab's first screen.
+- **Sign in / create account** with e-mail and password or Google (Firebase Authentication, the same project
+  as the website), password reset, sign out. Errors in plain English and Bangla.
+- **Account tab**: name (editable), the saved course (stored in the profile through `PUT /me/profile`, and
+  adopted on another phone), role label; staff see that Admin lives on the website. Reading never needs an
+  account.
+- The app asks the API only with a token for `/me`; public study reads stay token-free.
+- Two packages added: `firebase_core`, `firebase_auth` (no `google-services.json`, no Gradle plugin: the
+  public identifiers are passed with `--dart-define`).
+- The build workflow takes the Firebase identifiers from repository **variables** and an optional fixed
+  signing key from **secrets**; Gradle signs with it when present (`docs/ANDROID_SIGN_IN.md`).
+- **Needs a one-time setup** (Firebase Android app, four GitHub variables, a signing key) before sign-in works
+  in the built APK: see `docs/ANDROID_SIGN_IN.md`. Not compiled where it was written.
+- Not in the app yet: bookmarks, notes, progress, About/Help/Contact (later slices); Admin stays on the website.
+
 ### Changed (Android app: look and feel)
 
 - The app now looks like the website: navy header band with gold accents, serif headings, a card for the

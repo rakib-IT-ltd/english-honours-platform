@@ -62,6 +62,60 @@ class Strings {
     'kind.QUOTATION': 'Important Quotations',
     'kind.QUESTION_ANSWER': 'Questions & Answers',
     'kind.VOCABULARY': 'Vocabulary',
+    'nav.home': 'Home',
+    'nav.study': 'Study',
+    'nav.account': 'Account',
+    'study.empty': 'Choose your course on the Home tab, then your syllabus and books appear here.',
+    'study.goChoose': 'Choose your course',
+    'account.title': 'Account',
+    'account.signedOutTitle': 'Your account',
+    'account.signedOutText': 'Sign in or create a free account to keep your course on your account. You can read all published study material without signing in.',
+    'account.unavailable': 'Sign-in is not set up in this version of the app yet.',
+    'account.signIn': 'Sign in',
+    'account.register': 'Create an account',
+    'account.signOut': 'Sign out',
+    'account.name': 'Name',
+    'account.noName': 'No name added',
+    'account.editName': 'Edit name',
+    'account.save': 'Save',
+    'account.cancel': 'Cancel',
+    'account.saved': 'Saved.',
+    'account.saveError': 'Could not save. Please try again.',
+    'account.course': 'My course',
+    'account.courseNone': 'No course saved yet. Choose your university, program and level.',
+    'account.changeCourse': 'Choose or change my course',
+    'account.saveCourse': 'Save my course',
+    'account.language': 'Language',
+    'account.staffTitle': 'Admin',
+    'account.staffText': 'Editing and approving study material is done on the website, in a browser: ehp-web-hmdi.onrender.com (open Admin after signing in).',
+    'account.role.STUDENT': 'Student',
+    'account.role.EDITOR': 'Editor',
+    'account.role.OWNER': 'Owner',
+    'auth.signInTitle': 'Sign in',
+    'auth.registerTitle': 'Create your account',
+    'auth.email': 'Email address',
+    'auth.password': 'Password',
+    'auth.passwordHint': 'At least 6 characters.',
+    'auth.name': 'Your name',
+    'auth.submitSignIn': 'Sign in',
+    'auth.submitRegister': 'Create account',
+    'auth.google': 'Continue with Google',
+    'auth.or': 'or',
+    'auth.toRegister': 'Create an account',
+    'auth.toSignIn': 'I already have an account',
+    'auth.forgot': 'Forgot password?',
+    'auth.resetSent': 'If an account exists for this address, a password reset e-mail has been sent.',
+    'auth.fillFields': 'Please enter a valid e-mail address and your password.',
+    'auth.working': 'Please wait…',
+    'auth.error.invalidCredentials': 'The email or password is not correct.',
+    'auth.error.emailInUse': 'This e-mail address already has an account.',
+    'auth.error.weakPassword': 'Please choose a stronger password (at least 6 characters).',
+    'auth.error.invalidEmail': 'This e-mail address does not look right.',
+    'auth.error.network': 'Could not reach the sign-in service. Check your connection.',
+    'auth.error.cancelled': 'Google sign-in was cancelled. You can try again.',
+    'auth.error.accountExists': 'This e-mail address already has an account that uses a password. Please sign in with your password.',
+    'auth.error.unavailable': 'Sign-in is not set up in this version of the app yet.',
+    'auth.error.unknown': 'Something went wrong. Please try again.',
   };
 
   static const Map<String, String> _bn = {
@@ -109,5 +163,59 @@ class Strings {
     'kind.QUOTATION': 'গুরুত্বপূর্ণ উদ্ধৃতি',
     'kind.QUESTION_ANSWER': 'প্রশ্ন ও উত্তর',
     'kind.VOCABULARY': 'শব্দভান্ডার',
+    'nav.home': 'হোম',
+    'nav.study': 'পড়াশোনা', // to review
+    'nav.account': 'অ্যাকাউন্ট',
+    'study.empty': 'হোম ট্যাবে আপনার পাঠক্রম বেছে নিন, তারপর সিলেবাস ও বই এখানে দেখা যাবে।', // to review
+    'study.goChoose': 'আপনার পাঠক্রম বেছে নিন',
+    'account.title': 'অ্যাকাউন্ট',
+    'account.signedOutTitle': 'আপনার অ্যাকাউন্ট', // to review
+    'account.signedOutText': 'আপনার পাঠক্রম অ্যাকাউন্টে সংরক্ষণ করতে সাইন ইন করুন বা বিনামূল্যে অ্যাকাউন্ট তৈরি করুন। সাইন ইন না করেও প্রকাশিত সব পাঠ-উপকরণ পড়া যায়।', // to review
+    'account.unavailable': 'অ্যাপের এই সংস্করণে এখনও সাইন ইন চালু নেই।',
+    'account.signIn': 'সাইন ইন',
+    'account.register': 'অ্যাকাউন্ট তৈরি করুন',
+    'account.signOut': 'সাইন আউট',
+    'account.name': 'নাম', // to review
+    'account.noName': 'কোনো নাম যোগ করা হয়নি', // to review
+    'account.editName': 'নাম বদলান', // to review
+    'account.save': 'সংরক্ষণ করুন', // to review
+    'account.cancel': 'বাতিল', // to review
+    'account.saved': 'সংরক্ষণ করা হয়েছে।', // to review
+    'account.saveError': 'সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    'account.course': 'আমার পাঠক্রম', // to review
+    'account.courseNone': 'এখনও কোনো পাঠক্রম সংরক্ষণ করা হয়নি। আপনার বিশ্ববিদ্যালয়, প্রোগ্রাম ও স্তর বেছে নিন।', // to review
+    'account.changeCourse': 'আমার পাঠক্রম বেছে নিন বা বদলান', // to review
+    'account.saveCourse': 'আমার পাঠক্রম সংরক্ষণ করুন', // to review
+    'account.language': 'ভাষা', // to review
+    'account.staffTitle': 'অ্যাডমিন', // to review
+    'account.staffText': 'পাঠ-উপকরণ সম্পাদনা ও অনুমোদন ওয়েবসাইটে ব্রাউজারে করা হয়: ehp-web-hmdi.onrender.com (সাইন ইন করে অ্যাডমিন খুলুন)।', // to review
+    'account.role.STUDENT': 'শিক্ষার্থী', // to review
+    'account.role.EDITOR': 'সম্পাদক', // to review
+    'account.role.OWNER': 'মালিক', // to review
+    'auth.signInTitle': 'সাইন ইন',
+    'auth.registerTitle': 'আপনার অ্যাকাউন্ট তৈরি করুন',
+    'auth.email': 'ইমেইল ঠিকানা',
+    'auth.password': 'পাসওয়ার্ড',
+    'auth.passwordHint': 'কমপক্ষে ৬টি অক্ষর।',
+    'auth.name': 'আপনার নাম',
+    'auth.submitSignIn': 'সাইন ইন',
+    'auth.submitRegister': 'অ্যাকাউন্ট তৈরি করুন',
+    'auth.google': 'গুগল দিয়ে চালিয়ে যান',
+    'auth.or': 'অথবা',
+    'auth.toRegister': 'অ্যাকাউন্ট তৈরি করুন',
+    'auth.toSignIn': 'আমার অ্যাকাউন্ট আছে',
+    'auth.forgot': 'পাসওয়ার্ড ভুলে গেছেন?', // to review
+    'auth.resetSent': 'এই ঠিকানায় অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।', // to review
+    'auth.fillFields': 'অনুগ্রহ করে সঠিক ইমেইল ঠিকানা ও পাসওয়ার্ড দিন।', // to review
+    'auth.working': 'অনুগ্রহ করে অপেক্ষা করুন…',
+    'auth.error.invalidCredentials': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+    'auth.error.emailInUse': 'এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট আছে।',
+    'auth.error.weakPassword': 'আরও শক্তিশালী পাসওয়ার্ড দিন (কমপক্ষে ৬টি অক্ষর)।',
+    'auth.error.invalidEmail': 'ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না।', // to review
+    'auth.error.network': 'সাইন ইন সেবায় যোগাযোগ করা যায়নি। আপনার সংযোগ পরীক্ষা করুন।',
+    'auth.error.cancelled': 'গুগল সাইন ইন বাতিল হয়েছে। আপনি আবার চেষ্টা করতে পারেন।',
+    'auth.error.accountExists': 'এই ইমেইল ঠিকানায় আগে থেকেই পাসওয়ার্ড দিয়ে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে পাসওয়ার্ড দিয়ে সাইন ইন করুন।',
+    'auth.error.unavailable': 'অ্যাপের এই সংস্করণে এখনও সাইন ইন চালু নেই।',
+    'auth.error.unknown': 'কিছু একটা ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
   };
 }

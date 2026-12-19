@@ -9,9 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Deliberately few packages: plain HTTP and small on-device storage. Sign-in (Firebase) arrives in a later slice.
+  # Deliberately few packages: plain HTTP, small on-device storage, and Firebase Authentication (same
+  # sign-in service as the website).
   http: ^1.2.2
   shared_preferences: ^2.3.2
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
 
 dev_dependencies:
   flutter_test:
