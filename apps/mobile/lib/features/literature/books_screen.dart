@@ -8,7 +8,7 @@ import '../../core/theme/palette.dart';
 import '../../shared/widgets/language_menu.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
-import 'sections_screen.dart';
+import 'book_screen.dart';
 
 class _BooksData {
   const _BooksData(this.syllabus, this.courses, this.books, this.offline);
@@ -157,7 +157,7 @@ class BooksScreen extends StatelessWidget {
           subtitle: book.author,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => SectionsScreen(services: services, book: book),
+              builder: (_) => BookScreen(services: services, book: book, course: course),
             ),
           ),
         ),

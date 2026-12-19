@@ -22,12 +22,16 @@ enum AuthErrorKind {
 }
 
 class AuthFailure implements Exception {
-  const AuthFailure(this.kind);
+  const AuthFailure(this.kind, [this.code]);
 
   final AuthErrorKind kind;
 
+  /// The technical code from the sign-in service (for example "operation-not-allowed"). It is shown
+  /// next to a general "something went wrong" message so a problem can be traced.
+  final String? code;
+
   @override
-  String toString() => 'AuthFailure($kind)';
+  String toString() => 'AuthFailure($kind${code == null ? '' : ', $code'})';
 }
 
 /// The sign-in service. The real one talks to Firebase Authentication; tests use a fake.

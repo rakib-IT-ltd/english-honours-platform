@@ -51,9 +51,9 @@ class FirebaseAuthService implements AuthService {
     try {
       return await action();
     } on fb.FirebaseAuthException catch (error) {
-      throw AuthFailure(_kind(error.code));
-    } catch (_) {
-      throw const AuthFailure(AuthErrorKind.unknown);
+      throw AuthFailure(_kind(error.code), error.code);
+    } catch (error) {
+      throw AuthFailure(AuthErrorKind.unknown, error.runtimeType.toString());
     }
   }
 

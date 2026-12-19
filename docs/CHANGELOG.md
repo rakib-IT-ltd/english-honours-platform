@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added / Fixed (Android app, after the first phone test)
+
+- **Book page** (like the website's): opening a book now shows its course, author, publisher, edition,
+  year and description, with a **Study centre** button to the chapter list. Before, the app jumped straight
+  to the chapters. Details that cannot be loaded are simply left out; the button always works.
+- **Sign-up error detail**: when sign-in or sign-up fails for an unexpected reason, the message now also
+  shows the technical code in brackets (for example `(operation-not-allowed)`), so the real cause can be
+  found instead of only "Something went wrong".
+
 ### Fixed (Android APK workflow)
 
 - The cloud build uses Java 21: with Java 17 Android's lint check crashed inside the Firebase plugin

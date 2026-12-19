@@ -30,6 +30,13 @@ class Strings {
     'books.noBooks': 'No books are published for this course yet.',
     'books.verified': 'Checked against the official syllabus',
     'books.unverified': 'Not yet checked against the official syllabus',
+    'book.author': 'Author',
+    'book.course': 'Listed for course',
+    'book.publisher': 'Publisher',
+    'book.edition': 'Edition',
+    'book.year': 'Year',
+    'book.studyCentre': 'Study centre',
+    'book.materialsSoon': 'Notes, summaries and questions for this book are coming soon.',
     'sections.title': 'Sections',
     'sections.none': 'Study material for this book is not available yet.',
     'sample.banner': 'Sample content for testing the screens. This is not real academic material.',
@@ -131,6 +138,13 @@ class Strings {
     'books.noBooks': 'এই কোর্সের জন্য এখনো কোনো বই প্রকাশিত হয়নি।', // to review
     'books.verified': 'অফিসিয়াল সিলেবাসের সাথে মিলিয়ে দেখা হয়েছে', // to review
     'books.unverified': 'অফিসিয়াল সিলেবাসের সাথে এখনো মিলিয়ে দেখা হয়নি', // to review
+    'book.author': 'লেখক', // to review
+    'book.course': 'যে কোর্সের জন্য তালিকাভুক্ত',
+    'book.publisher': 'প্রকাশক',
+    'book.edition': 'সংস্করণ',
+    'book.year': 'বছর',
+    'book.studyCentre': 'স্টাডি সেন্টার',
+    'book.materialsSoon': 'এই বইয়ের নোট, সারসংক্ষেপ ও প্রশ্ন শীঘ্রই আসছে।',
     'sections.title': 'অংশসমূহ', // to review
     'sections.none': 'এই বইয়ের পাঠ-উপকরণ এখনো পাওয়া যায়নি।',
     'sample.banner': 'পর্দা পরীক্ষার জন্য নমুনা বিষয়বস্তু। এটি প্রকৃত একাডেমিক উপকরণ নয়।',

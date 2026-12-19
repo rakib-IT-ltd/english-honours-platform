@@ -48,6 +48,15 @@ class _AuthScreenState extends State<AuthScreen> {
         AuthErrorKind.unknown => _strings['auth.error.unknown'],
       };
 
+  /// The message for a failure; an unexpected problem also shows its technical code.
+  String? _failureText(AuthFailure failure) {
+    final text = _message(failure.kind);
+    if (failure.kind == AuthErrorKind.unknown && failure.code != null) {
+      return '$text (${failure.code})';
+    }
+    return text;
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     setState(() {
       _busy = true;
@@ -58,7 +67,7 @@ class _AuthScreenState extends State<AuthScreen> {
       await action();
       if (mounted) Navigator.of(context).pop();
     } on AuthFailure catch (failure) {
-      if (mounted) setState(() => _error = _message(failure.kind));
+      if (mounted) setState(() => _error = _failureText(failure));
     } catch (_) {
       if (mounted) setState(() => _error = _message(AuthErrorKind.unknown));
     } finally {
@@ -98,7 +107,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) {
         setState(() => failure.kind == AuthErrorKind.invalidCredentials
             ? _info = _strings['auth.resetSent']
-            : _error = _message(failure.kind));
+            : _error = _failureText(failure));
       }
     } catch (_) {
       if (mounted) setState(() => _error = _message(AuthErrorKind.unknown));

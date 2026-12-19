@@ -127,3 +127,20 @@ class Book {
 
   String title(String language) => pickTitle(titleEn, titleBn, language);
 }
+
+/// The extra facts the website shows on a book's own page.
+class BookDetail {
+  const BookDetail({this.publisher, this.edition, this.publicationYear, this.description});
+
+  factory BookDetail.fromJson(Map<String, dynamic> json) => BookDetail(
+        publisher: _text(json['publisher']),
+        edition: _text(json['edition']),
+        publicationYear: json['publicationYear'] is int ? json['publicationYear'] as int : null,
+        description: _text(json['description']),
+      );
+
+  final String? publisher;
+  final String? edition;
+  final int? publicationYear;
+  final String? description;
+}

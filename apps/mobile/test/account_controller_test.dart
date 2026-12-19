@@ -144,4 +144,11 @@ void main() {
     expect(reopened.course?.university.nameBn, 'পরীক্ষা');
     expect(reopened.course?.level.id, 'l1');
   });
+
+  test('an AuthFailure can carry the technical code', () {
+    const failure = AuthFailure(AuthErrorKind.unknown, 'operation-not-allowed');
+    expect(failure.kind, AuthErrorKind.unknown);
+    expect(failure.code, 'operation-not-allowed');
+    expect(const AuthFailure(AuthErrorKind.network).code, isNull);
+  });
 }

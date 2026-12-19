@@ -107,6 +107,17 @@ class StudyRepository {
   Future<ListResult<Book>> books(String syllabusId) =>
       _list('books', Book.fromJson, query: {'syllabusId': syllabusId});
 
+  /// Publisher, edition, year and description of one book. Best effort: null when they cannot be
+  /// read (the book screen then shows what it already knows).
+  Future<BookDetail?> bookDetail(String bookId) async {
+    try {
+      final json = await _api.getJson('books/$bookId');
+      return json is Map<String, dynamic> ? BookDetail.fromJson(json) : null;
+    } on ApiException {
+      return null;
+    }
+  }
+
   Future<ListResult<SectionSummary>> sections(String bookId) =>
       _list('books/$bookId/sections', SectionSummary.fromJson);
 
