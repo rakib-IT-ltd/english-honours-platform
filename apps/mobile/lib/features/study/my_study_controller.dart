@@ -45,9 +45,9 @@ class MyStudyController extends ChangeNotifier {
     if (user == null) return;
     _loadedFor = user.uid;
     try {
-      final loaded = await _account.loadMyStudy(bookId);
+      final fresh = await _account.loadMyStudy(bookId);
       if (_account.user?.uid != user.uid) return;
-      data = loaded;
+      data = fresh;
       failed = false;
       loaded = true;
     } catch (_) {
