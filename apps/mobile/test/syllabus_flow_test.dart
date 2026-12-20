@@ -122,7 +122,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Level'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    // The syllabus page has no top bar (like the website); the phone's back button goes back.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
 
     expect(find.text('Choose your program'), findsOneWidget);
