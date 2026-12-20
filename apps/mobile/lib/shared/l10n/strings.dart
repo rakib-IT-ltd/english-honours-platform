@@ -1,4 +1,5 @@
 import '../models/study.dart';
+import 'web_text.dart';
 
 /// All words shown by the app, in English and Bangla. Bangla wording that also exists on the
 /// website is copied from it; the lines marked "to review" are new and need a Bangla reader's check.
@@ -11,6 +12,9 @@ class Strings {
 
   String operator [](String key) => _table[key] ?? _en[key] ?? key;
 
+  /// Whether a text exists for this key (some website texts exist only for some list entries).
+  bool has(String key) => _table.containsKey(key) || _en.containsKey(key);
+
   String kindName(StudyKind kind) => this['kind.${kind.apiName}'];
 
   /// For tests: both languages must define the same keys.
@@ -18,6 +22,7 @@ class Strings {
   static Set<String> get banglaKeys => _bn.keys.toSet();
 
   static const Map<String, String> _en = {
+    ...webTextEn,
     'app.title': 'English Honours',
     'app.tagline': 'Learn • Read • Understand',
     'home.choose': 'Choose your course of study',
@@ -126,6 +131,7 @@ class Strings {
   };
 
   static const Map<String, String> _bn = {
+    ...webTextBn,
     'app.title': 'ইংরেজি অনার্স',
     'app.tagline': 'শিখুন • পড়ুন • বুঝুন',
     'home.choose': 'আপনার পাঠক্রম বেছে নিন',

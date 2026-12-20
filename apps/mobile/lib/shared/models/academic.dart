@@ -1,5 +1,7 @@
 String? _text(Object? value) => value is String ? value : null;
 
+num? _number(Object? value) => value is num ? value : null;
+
 /// A university, program or level: they all have an id, an English name and an optional Bangla name.
 class Named {
   const Named({
@@ -8,6 +10,7 @@ class Named {
     this.nameBn,
     this.code,
     this.sequence,
+    this.departmentId,
   });
 
   factory Named.fromJson(Map<String, dynamic> json) => Named(
@@ -16,6 +19,7 @@ class Named {
         nameBn: _text(json['nameBn']),
         code: _text(json['code']),
         sequence: json['sequence'] is int ? json['sequence'] as int : null,
+        departmentId: _text(json['departmentId']),
       );
 
   final String id;
@@ -23,6 +27,9 @@ class Named {
   final String? nameBn;
   final String? code;
   final int? sequence;
+
+  /// Only programs have this: the department they belong to.
+  final String? departmentId;
 
   String name(String language) => pickTitle(nameEn, nameBn, language);
 
@@ -55,12 +62,14 @@ class Syllabus {
     required this.id,
     required this.versionLabel,
     required this.verified,
+    this.academicSessionId,
   });
 
   factory Syllabus.fromJson(Map<String, dynamic> json) => Syllabus(
         id: json['id'] as String,
         versionLabel: _text(json['versionLabel']) ?? '',
         verified: json['verificationStatus'] == 'VERIFIED',
+        academicSessionId: _text(json['academicSessionId']),
       );
 
   final String id;
@@ -68,6 +77,9 @@ class Syllabus {
 
   /// True only when the API says the syllabus was checked against an official document.
   final bool verified;
+
+  /// The academic session (for example 2022-23) this syllabus belongs to.
+  final String? academicSessionId;
 }
 
 class Course {
@@ -76,6 +88,9 @@ class Course {
     required this.code,
     required this.titleEn,
     this.titleBn,
+    this.credits,
+    this.marks,
+    this.classHours,
     this.sequence = 0,
   });
 
@@ -84,6 +99,9 @@ class Course {
         code: _text(json['code']) ?? '',
         titleEn: json['titleEn'] as String,
         titleBn: _text(json['titleBn']),
+        credits: _number(json['credits']),
+        marks: _number(json['marks']),
+        classHours: _number(json['classHours']),
         sequence: json['sequence'] is int ? json['sequence'] as int : 0,
       );
 
@@ -91,6 +109,9 @@ class Course {
   final String code;
   final String titleEn;
   final String? titleBn;
+  final num? credits;
+  final num? marks;
+  final num? classHours;
   final int sequence;
 
   String title(String language) => pickTitle(titleEn, titleBn, language);
@@ -104,6 +125,7 @@ class Book {
     this.titleBn,
     this.author,
     this.genre,
+    this.publisher,
     this.sequence = 0,
   });
 
@@ -114,6 +136,7 @@ class Book {
         titleBn: _text(json['titleBn']),
         author: _text(json['author']),
         genre: _text(json['genre']),
+        publisher: _text(json['publisher']),
         sequence: json['sequence'] is int ? json['sequence'] as int : 0,
       );
 
@@ -123,6 +146,7 @@ class Book {
   final String? titleBn;
   final String? author;
   final String? genre;
+  final String? publisher;
   final int sequence;
 
   String title(String language) => pickTitle(titleEn, titleBn, language);

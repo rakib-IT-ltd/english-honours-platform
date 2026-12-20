@@ -1,14 +1,10 @@
-import 'dart:convert';
-
 import 'package:english_honours_app/app.dart';
+import 'package:english_honours_app/features/site/site_widgets.dart';
 import 'package:english_honours_app/shared/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fakes.dart';
-
-Finder _navLabel(String text) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(text));
 
 Map<String, Object?> _me() => {
       'id': 'm1',
@@ -21,73 +17,89 @@ Map<String, Object?> _me() => {
       'profile': null,
     };
 
+Finder _inHeader(String text) =>
+    find.descendant(of: find.byType(SiteHeader), matching: find.text(text));
+
+Future<void> _openMenu(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Menu'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('the bottom bar has Home, Study and Account', (tester) async {
+  testWidgets('the menu button opens Home, About, Help, Contact and the buttons', (tester) async {
     final env = await buildServices({});
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    expect(_navLabel('Home'), findsOneWidget);
-    expect(_navLabel('Study'), findsOneWidget);
-    expect(_navLabel('Account'), findsOneWidget);
+    expect(_inHeader('About'), findsNothing);
+
+    await _openMenu(tester);
+    expect(_inHeader('Home'), findsOneWidget);
+    expect(_inHeader('About'), findsOneWidget);
+    expect(_inHeader('Help'), findsOneWidget);
+    expect(_inHeader('Contact'), findsOneWidget);
+    expect(_inHeader('বাংলা'), findsOneWidget);
+    expect(_inHeader('Sign In'), findsOneWidget);
   });
 
-  testWidgets('Study asks for a course first when none is chosen', (tester) async {
+  testWidgets('the language button in the menu switches the page to Bangla', (tester) async {
     final env = await buildServices({});
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Study'));
+    await _openMenu(tester);
+    await tester.tap(_inHeader('বাংলা'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Choose your course on the Home tab, then your syllabus and books appear here.'),
-      findsOneWidget,
-    );
+    expect(find.text('আপনার একাডেমিক যাত্রা শুরু হোক এখানে'), findsOneWidget);
+    expect(env.services.settings.interfaceLanguage, 'bn');
   });
 
-  testWidgets('Study shows the syllabus screen for the saved course', (tester) async {
-    final env = await buildServices(
-      {},
-      savedPrefs: {
-        'ehp.settings.course.v1': jsonEncode({
-          'university': {'id': 'u1', 'nameEn': 'Test University'},
-          'program': {'id': 'p1', 'nameEn': 'Test Program'},
-          'level': {'id': 'l1', 'nameEn': 'Test Level'},
-        }),
-      },
-    );
+  testWidgets('the home page ends with the website footer', (tester) async {
+    final env = await buildServices({});
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Study'));
-    await tester.pumpAndSettle();
-    expect(find.text('Syllabus and books'), findsOneWidget);
+    expect(find.text('Better Learning. Brighter Future.'), findsOneWidget);
+    expect(find.text('Why choose our platform?'), findsOneWidget);
+    expect(find.text('What happens next?'), findsOneWidget);
   });
 
-  testWidgets('Account says so when this build has no sign-in', (tester) async {
+  testWidgets('Sign In is not available when this build has no sign-in', (tester) async {
     final env = await buildServices({}, auth: FakeAuthService(isAvailable: false));
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Account'));
+    await _openMenu(tester);
+    await tester.tap(_inHeader('Sign In'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign-in is not set up in this version of the app yet.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('signing in from the Account tab shows the account', (tester) async {
+  testWidgets('signing in from the menu shows the account, then signing out', (tester) async {
     final env = await buildServices({'me': _me()});
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Account'));
+    await _openMenu(tester);
+    await tester.tap(_inHeader('Sign In'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'a@x.test');
     await tester.enterText(find.byType(TextField).at(1), 'secret1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
 
     expect(env.auth.calls, contains('signIn:a@x.test'));
+    expect(find.textContaining('Signed in as', findRichText: true), findsOneWidget);
+
+    await _openMenu(tester);
+    expect(_inHeader('My profile'), findsOneWidget);
+    await tester.tap(_inHeader('My profile'));
+    await tester.pumpAndSettle();
     expect(find.text('Student'), findsOneWidget);
-    expect(find.text('a@x.test'), findsWidgets);
     expect(find.text('No name added'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _openMenu(tester);
+    await tester.tap(_inHeader('Sign out'));
+    await tester.pumpAndSettle();
+    expect(env.auth.calls, contains('signOut'));
   });
 
   testWidgets('a wrong password shows a message and stays on the form', (tester) async {
@@ -95,9 +107,8 @@ void main() {
     env.auth.signInError = AuthErrorKind.invalidCredentials;
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await _openMenu(tester);
+    await tester.tap(_inHeader('Sign In'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'a@x.test');
     await tester.enterText(find.byType(TextField).at(1), 'wrong');
@@ -110,9 +121,8 @@ void main() {
     final env = await buildServices({});
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    await tester.tap(_navLabel('Account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await _openMenu(tester);
+    await tester.tap(_inHeader('Sign In'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();

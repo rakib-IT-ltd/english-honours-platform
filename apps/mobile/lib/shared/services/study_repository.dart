@@ -82,6 +82,25 @@ class StudyRepository {
   Future<ListResult<Named>> levels(String programId) =>
       _list('academic-levels', Named.fromJson, query: {'academicProgramId': programId});
 
+  /// The departments of a university (the website shows the program's department). Best effort.
+  Future<List<Named>> departments(String universityId) async {
+    try {
+      return (await _list('departments', Named.fromJson, query: {'universityId': universityId})).items;
+    } on ApiException {
+      return const [];
+    }
+  }
+
+  /// The label of an academic session, for example "2022-23". Best effort: null when unavailable.
+  Future<String?> sessionLabel(String sessionId) async {
+    try {
+      final json = await _api.getJson('academic-sessions/$sessionId');
+      return json is Map<String, dynamic> && json['label'] is String ? json['label'] as String : null;
+    } on ApiException {
+      return null;
+    }
+  }
+
   /// The current syllabus version for the choice, or null when there is none.
   Future<Syllabus?> currentSyllabus({
     required String universityId,

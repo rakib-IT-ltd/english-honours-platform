@@ -17,6 +17,19 @@ abstract final class AppColors {
   static const greenInk = Color(0xFF1D7342);
   static const goldTint = Color(0xFFFFF4D6);
   static const goldInk = Color(0xFF8A5A00);
+
+  // The website's own variables (see apps/web/src/styles/globals.css), used by the site pages.
+  static const navy2 = Color(0xFF123A7A);
+  static const band = Color(0xFFEEF4FC);
+  static const siteBlueTint = Color(0xFFEAF3FF);
+  static const siteGreenTint = Color(0xFFE8F6F0);
+  static const siteGreenBorder = Color(0xFFA9DCC7);
+  static const siteGreen = Color(0xFF0F7A58);
+  static const ok = Color(0xFF1D6B3A);
+  static const warn = Color(0xFF8A5A00);
+  static const menuLine = Color(0xFF25457F);
+  static const noticeBg = Color(0xFFFAFCFF);
+  static const statWarm = Color(0xFFFDF3E0);
 }
 
 /// Headings and original literary text use a serif face, as on the website.

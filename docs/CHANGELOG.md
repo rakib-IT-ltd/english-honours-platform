@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Changed (Android app: website look, slice 1 of 3)
+
+- The app now looks like the website on its **public pages**: the navy header with the logo and a menu
+  button (Home, About, Help, Contact, language, sign-in, profile), the Home page (hero, the three
+  numbered steps with round badges and a gold ring on the chosen card, "Your syllabus", "What happens
+  next?", "Why choose our platform?"), the navy footer, and the Syllabus page (banner, three tabs,
+  overview, book list with course filter, course details).
+- All wording is copied from the website in both languages by `apps/mobile/tool/generate_web_text.mjs`
+  into `lib/shared/l10n/web_text.dart` (run it again after changing the website wording).
+- The bottom bar (Home / Study / Account) is gone, as on the website; the account is reached from the
+  menu (**Sign In**, **My profile**, **Sign out**).
+- Not in this slice: the study centre, reading and notes pages (slice 2) and the profile and sign-in
+  pages (slice 3) still have the earlier look. The website's "Project on GitHub" footer link is left
+  out until the app can open links.
+
 ### Added / Fixed (Android app, after the first phone test)
 
 - **Book page** (like the website's): opening a book now shows its course, author, publisher, edition,
