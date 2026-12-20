@@ -154,15 +154,29 @@ class Book {
 
 /// The extra facts the website shows on a book's own page.
 class BookDetail {
-  const BookDetail({this.publisher, this.edition, this.publicationYear, this.description});
+  const BookDetail({
+    this.publisher,
+    this.edition,
+    this.publicationYear,
+    this.description,
+    this.courseCode,
+    this.courseTitleEn,
+    this.courseTitleBn,
+  });
 
   factory BookDetail.fromJson(Map<String, dynamic> json) => BookDetail(
         publisher: _text(json['publisher']),
         edition: _text(json['edition']),
         publicationYear: json['publicationYear'] is int ? json['publicationYear'] as int : null,
         description: _text(json['description']),
+        courseCode: json['course'] is Map<String, dynamic> ? _text((json['course'] as Map<String, dynamic>)['code']) : null,
+        courseTitleEn: json['course'] is Map<String, dynamic> ? _text((json['course'] as Map<String, dynamic>)['titleEn']) : null,
+        courseTitleBn: json['course'] is Map<String, dynamic> ? _text((json['course'] as Map<String, dynamic>)['titleBn']) : null,
       );
 
+  final String? courseCode;
+  final String? courseTitleEn;
+  final String? courseTitleBn;
   final String? publisher;
   final String? edition;
   final int? publicationYear;

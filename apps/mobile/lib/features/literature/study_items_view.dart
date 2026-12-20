@@ -16,7 +16,12 @@ class StudyItemsView extends StatelessWidget {
     required this.contentLanguage,
     required this.unitLanguage,
     required this.onUnitLanguage,
+    this.only,
   });
+
+  /// When set, only this kind is shown, flat (no expandable block): the reader's tab panel and the
+  /// resource pages put it in their own card.
+  final StudyKind? only;
 
   final SectionDetail section;
   final Strings strings;
@@ -32,6 +37,13 @@ class StudyItemsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final only = this.only;
+    if (only != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: _body(context, only),
+      );
+    }
     final kinds = section.kindsPresent;
     final rounded = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
@@ -85,7 +97,7 @@ class StudyItemsView extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
+                color: const Color(0xFFFFFAEA),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -181,10 +193,23 @@ class StudyItemsView extends StatelessWidget {
         : (en != null ? 'en' : (bn != null ? 'bn' : null));
     if (shown == null) return const [];
     final text = (shown == 'bn' ? bn : en)!.text!;
-    return [
+    final body = [
       if (en != null && bn != null) _switch(item.id, shown),
       ..._paragraphs(context, text, shown),
       if (shown != requested) _unavailable(context, requested),
+    ];
+    if (item.kind != StudyKind.centralIdea) return body;
+    return [
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+        decoration: const BoxDecoration(
+          color: Color(0xFFE9F1FA),
+          border: Border(left: BorderSide(color: AppColors.navy, width: 4)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: body),
+      ),
     ];
   }
 
@@ -232,7 +257,7 @@ class StudyItemsView extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
+        color: const Color(0xFFFCF3F6),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -272,8 +297,10 @@ class StudyItemsView extends StatelessWidget {
     final answer = first?.note ?? second?.note;
     final fellBack = first?.text == null || (answer != null && first?.note == null);
     return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(bottom: 12),
+      backgroundColor: const Color(0xFFEEF9F8),
+      collapsedBackgroundColor: const Color(0xFFEEF9F8),
+      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       title: Text('${strings['reader.question']}: $question'),
       children: [

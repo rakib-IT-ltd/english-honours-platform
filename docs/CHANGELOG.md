@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Changed (Android app: website look, slice 2 of 3 — the study side)
+
+- **Study centre** like the website's: navy study header (logo, language, home, book title, author · year,
+  course), the "Study material language" EN | বাংলা switch, a "Continue learning" card with the reading
+  progress bar, the eight coloured study resources (greyed "Not available yet" when a book has none), the
+  book's structure list (done ✓, bookmark) and a link back to the syllabus. The syllabus "Study centre →"
+  button opens it.
+- **Resource pages**: one card per section with that kind of material (summaries, quotations, …), chips
+  to jump between resources, and "My Study Notes" listing your own notes.
+- **Reader**: one chip tab per kind of material in the section, your own note (save / delete), bookmark,
+  "Mark section as complete" / reopen, previous / next, and the saved-copy notice when offline.
+- **Progress, bookmarks and notes** use the same account API as the website (`/me/study/...`) and only work
+  when signed in; signed out the pages show "Sign in to save your progress, bookmarks and notes."
+- Bottom tabs Home / Reading / My Notes as on the website. The earlier chapter-list, reader and book
+  screens are no longer reachable but their files are kept.
+- Not in this slice: profile and sign-in pages (slice 3).
+
 ### Changed (Android app: website look, slice 1 of 3)
 
 - The app now looks like the website on its **public pages**: the navy header with the logo and a menu

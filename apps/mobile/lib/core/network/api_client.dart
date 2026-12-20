@@ -93,6 +93,7 @@ class ApiClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(ApiFailure.server, response.statusCode);
     }
+    if (response.bodyBytes.isEmpty) return null; // e.g. 204 after a delete
     try {
       return jsonDecode(utf8.decode(response.bodyBytes));
     } catch (_) {

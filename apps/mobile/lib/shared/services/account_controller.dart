@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/network/api_client.dart';
 import '../models/academic.dart';
 import '../models/me.dart';
+import '../models/my_study.dart';
 import 'app_settings.dart';
 import 'auth_service.dart';
 import 'study_repository.dart';
@@ -153,6 +154,33 @@ class AccountController extends ChangeNotifier {
       if (item.id == id) return item;
     }
     return null;
+  }
+
+  /// The student's progress, bookmarks and notes for one book.
+  Future<MyStudy> loadMyStudy(String bookId) async =>
+      MyStudy.fromJson(await _api.getJson('me/study/books/$bookId', token: await _token()));
+
+  Future<void> setProgress(String sectionId, bool completed) async {
+    await _api.sendJson(
+      'PUT',
+      'me/study/sections/$sectionId/progress',
+      body: {'completed': completed},
+      token: await _token(),
+    );
+  }
+
+  Future<void> setBookmark(String sectionId, bool on) async {
+    await _api.sendJson(on ? 'PUT' : 'DELETE', 'me/study/sections/$sectionId/bookmark',
+        token: await _token());
+  }
+
+  Future<void> saveNote(String sectionId, String body) async {
+    await _api.sendJson('PUT', 'me/study/sections/$sectionId/note',
+        body: {'body': body}, token: await _token());
+  }
+
+  Future<void> deleteNote(String sectionId) async {
+    await _api.sendJson('DELETE', 'me/study/sections/$sectionId/note', token: await _token());
   }
 
   Future<void> signInWithEmail(String email, String password) =>

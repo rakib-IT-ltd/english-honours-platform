@@ -140,6 +140,12 @@ class StudyRepository {
   Future<ListResult<SectionSummary>> sections(String bookId) =>
       _list('books/$bookId/sections', SectionSummary.fromJson);
 
+  /// The sections of a book that have material of one kind, with that material.
+  Future<ListResult<ResourceSection>> resources(String bookId, StudyKind kind) => _list(
+        'books/$bookId/resources/${kind.apiName}',
+        (json) => ResourceSection.fromJson(json, kind),
+      );
+
   /// One published section: from the server when possible (and saved), else the saved copy.
   Future<SectionResult> loadSection(String id) async {
     try {

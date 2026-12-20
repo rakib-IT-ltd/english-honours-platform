@@ -4,7 +4,8 @@ import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/academic.dart';
 import '../../shared/services/app_services.dart';
-import '../literature/sections_screen.dart';
+import '../study/study_centre_screen.dart';
+import '../study/study_frame.dart';
 import '../site/site_widgets.dart';
 
 const TextStyle _serif = TextStyle(fontFamily: serifFamily);
@@ -290,7 +291,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                   course: data.courses.where((c) => c.id == book.courseId).firstOrNull,
                   onOpen: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => SectionsScreen(services: widget.services, book: book),
+                      settings: RouteSettings(name: studyCentreRoute(book.id)),
+                      builder: (_) => StudyCentreScreen(services: widget.services, book: book),
                     ),
                   ),
                 ),

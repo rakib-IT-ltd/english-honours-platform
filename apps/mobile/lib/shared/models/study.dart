@@ -88,6 +88,7 @@ class SectionSummary {
     this.subtitleEn,
     this.subtitleBn,
     this.isSample = false,
+    this.availableKinds = const [],
   });
 
   factory SectionSummary.fromJson(Map<String, dynamic> json) => SectionSummary(
@@ -98,10 +99,16 @@ class SectionSummary {
         subtitleEn: _text(json['subtitleEn']),
         subtitleBn: _text(json['subtitleBn']),
         isSample: json['isSample'] == true,
+        availableKinds: [
+          if (json['availableKinds'] is List)
+            for (final entry in json['availableKinds'] as List)
+              if (StudyKind.parse(entry) != null) StudyKind.parse(entry)!,
+        ],
       );
 
   final String id;
   final int sequence;
+  final List<StudyKind> availableKinds;
   final String titleEn;
   final String? titleBn;
   final String? subtitleEn;
@@ -161,4 +168,27 @@ class SectionDetail {
   /// The kinds that have at least one item, in reading order.
   List<StudyKind> get kindsPresent =>
       [for (final kind in StudyKind.values) if (items.any((item) => item.kind == kind)) kind];
+}
+
+/// One section as listed by a study resource (`books/:id/resources/:KIND`): only the items of that kind.
+class ResourceSection {
+  const ResourceSection({required this.summary, required this.items});
+
+  factory ResourceSection.fromJson(Map<String, dynamic> json, StudyKind kind) {
+    final items = <StudyItem>[];
+    final raw = json['items'];
+    if (raw is List) {
+      for (final entry in raw) {
+        if (entry is Map<String, dynamic>) items.add(StudyItem.fromJson(entry, kind));
+      }
+    }
+    return ResourceSection(summary: SectionSummary.fromJson(json), items: items);
+  }
+
+  final SectionSummary summary;
+  final List<StudyItem> items;
+
+  /// The same items as a section, so the reader's item rendering can be reused.
+  SectionDetail asSection(String bookId) =>
+      SectionDetail(summary: summary, bookId: bookId, items: items);
 }
