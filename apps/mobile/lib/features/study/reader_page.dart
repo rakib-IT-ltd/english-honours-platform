@@ -252,19 +252,8 @@ class _ReaderPageState extends State<ReaderPage> {
       );
 
   Widget _panel(BuildContext context, Strings strings, SectionDetail section, StudyResource tab) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border(
-          top: BorderSide(color: tab.accent, width: 4),
-          left: const BorderSide(color: AppColors.border),
-          right: const BorderSide(color: AppColors.border),
-          bottom: const BorderSide(color: AppColors.border),
-        ),
-      ),
+    return AccentCard(
+      accent: tab.accent,
       child: tab.kind == null
           ? _notes(strings, section)
           : StudyItemsView(

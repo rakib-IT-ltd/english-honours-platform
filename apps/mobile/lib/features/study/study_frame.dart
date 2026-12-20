@@ -328,3 +328,33 @@ class StudyHeading extends StatelessWidget {
         ],
       );
 }
+
+/// A white card with rounded corners, a thin border and a coloured bar along its top edge (the
+/// website's study cards). Built from a bar inside a uniform border, because Flutter cannot paint
+/// rounded corners on a border whose sides have different colours.
+class AccentCard extends StatelessWidget {
+  const AccentCard({super.key, required this.accent, required this.child, this.margin});
+
+  final Color accent;
+  final Widget child;
+  final EdgeInsetsGeometry? margin;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: margin,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(height: 4, color: accent),
+            Padding(padding: const EdgeInsets.all(14), child: child),
+          ],
+        ),
+      );
+}

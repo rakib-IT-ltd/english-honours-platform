@@ -174,20 +174,9 @@ class _ResourcePageState extends State<ResourcePage> {
     final accent = widget.resource.accent;
     return [
       for (final entry in items)
-        Container(
-          width: double.infinity,
+        AccentCard(
+          accent: accent,
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border(
-              top: BorderSide(color: accent, width: 4),
-              left: const BorderSide(color: AppColors.border),
-              right: const BorderSide(color: AppColors.border),
-              bottom: const BorderSide(color: AppColors.border),
-            ),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -256,20 +245,9 @@ class _ResourcePageState extends State<ResourcePage> {
     }
     return [
       for (final section in noted)
-        Container(
-          width: double.infinity,
+        AccentCard(
+          accent: widget.resource.accent,
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border(
-              top: BorderSide(color: widget.resource.accent, width: 4),
-              left: const BorderSide(color: AppColors.border),
-              right: const BorderSide(color: AppColors.border),
-              bottom: const BorderSide(color: AppColors.border),
-            ),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
