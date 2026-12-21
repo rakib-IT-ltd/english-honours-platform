@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added (Formatted text in the editor)
+
+- **A Word-like editor** replaces the plain box for long study text (everything except vocabulary and
+  short Bangla quotations): bold, italic, underline, strikethrough, font and size, text colour and
+  highlight, paragraph and Heading 1-3, alignment (left, centre, right, justify), line spacing, space
+  after a paragraph, indent, bullet / numbered / nested lists, quote, divider, links, tables, undo / redo
+  and clear formatting. English and Bangla, on phone and desktop. Opening a draft never marks it changed.
+- **Stored safely:** formatted text lives in a new `ContentRevision.html` column (migration
+  `20261221100000_rich_text`). The server cleans it on the way in and again on the way out (only known
+  tags, a short list of style properties, `http/https/mailto/tel` links; scripts, event handlers, frames,
+  forms and unsafe addresses are removed). A request sends either `text` or `html`, never both.
+- **Plain text is still kept** next to the formatted version (derived by the server), so version
+  comparison, search and the Android app keep working. Old plain units open in the editor as paragraphs
+  and are unchanged until someone edits them.
+- **Students** see the formatted version on the website. The Android app shows the plain text until its
+  formatted display is added in a later step. Images are not part of this step.
+
 ### Added (Suggest an improvement + the Owner's suggestion inbox)
 
 - **Public "Suggest an improvement" form** (`/suggest`, linked at the bottom of every study page). Anyone,

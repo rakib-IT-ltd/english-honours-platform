@@ -370,6 +370,78 @@ describe.skipIf(!url)('CMS workflow and editor scope (real database)', () => {
     });
   });
 
+  // ---------- rich text ----------
+
+  describe('formatted text', () => {
+    it('is cleaned on the server, keeps a plain-text twin, and reaches students in both forms', async () => {
+      const created = await revisions.createUnit(ann, sectionA, {
+        kind: 'CENTRAL_IDEA',
+        language: 'bn',
+        html: '<p>বাংলা <strong>গুরুত্বপূর্ণ</strong></p><script>alert(1)</script><p onclick="x()">দ্বিতীয়</p>',
+      });
+      createdItems.push(created.itemId);
+      expect(created.revision.html).toBe('<p>বাংলা <strong>গুরুত্বপূর্ণ</strong></p><p>দ্বিতীয়</p>');
+      expect(created.revision.text).toBe('বাংলা গুরুত্বপূর্ণ\n\nদ্বিতীয়');
+
+      // text and html are never both accepted, so they cannot disagree
+      await expect(
+        revisions.saveDraft(ann, created.itemId, 'bn', {
+          text: 'plain',
+          html: '<p>formatted</p>',
+          expectedUpdatedAt: created.revision.updatedAt.toISOString(),
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      // formatting with no visible text counts as empty
+      await expect(
+        revisions.saveDraft(ann, created.itemId, 'bn', {
+          html: '<p><br></p>',
+          expectedUpdatedAt: created.revision.updatedAt.toISOString(),
+        }),
+      ).rejects.toBeInstanceOf(UnprocessableEntityException);
+
+      // students see nothing until it is published, then both forms
+      expect(await studentSees(created.itemId)).toBeNull();
+      await revisions.transition(ann, created.revision.id, 'submit');
+      await revisions.approveAndPublish(owner, created.revision.id);
+      const item = (await study.getSection(sectionA)).items.find((i) => i.id === created.itemId)!;
+      expect(item.textBn).toBe('বাংলা গুরুত্বপূর্ণ\n\nদ্বিতীয়');
+      expect(item.htmlBn).toBe('<p>বাংলা <strong>গুরুত্বপূর্ণ</strong></p><p>দ্বিতীয়</p>');
+      expect(item.htmlEn).toBeNull();
+      expect(item.languages.bn?.html).toBe(item.htmlBn);
+
+      // a plain-text edit later gives a plain version again (no stale formatting)
+      const next = await revisions.saveDraft(ann, created.itemId, 'bn', { text: 'শুধু লেখা' });
+      expect(next).toMatchObject({ text: 'শুধু লেখা', html: null });
+      await revisions.transition(ann, next.id, 'discard');
+
+      // restoring an older version brings its formatting back too
+      const second = await revisions.saveDraft(ann, created.itemId, 'bn', {
+        html: '<h2>নতুন</h2>',
+      });
+      await revisions.transition(ann, second.id, 'submit');
+      await revisions.approveAndPublish(owner, second.id);
+      const restored = await revisions.restore(owner, created.revision.id);
+      expect(restored.html).toBe('<p>বাংলা <strong>গুরুত্বপূর্ণ</strong></p><p>দ্বিতীয়</p>');
+    });
+
+    it('serves clean HTML even if the database somehow holds unsafe HTML', async () => {
+      const created = await revisions.createUnit(ann, sectionA, {
+        kind: 'CENTRAL_IDEA',
+        language: 'en',
+        html: '<p>Safe</p>',
+      });
+      createdItems.push(created.itemId);
+      await revisions.transition(ann, created.revision.id, 'submit');
+      await revisions.approveAndPublish(owner, created.revision.id);
+      await sql(`UPDATE "ContentRevision" SET "html" = $2 WHERE "id" = $1`, [
+        created.revision.id,
+        '<p onclick="x()">Hi</p><script>alert(1)</script>',
+      ]);
+      const item = (await study.getSection(sectionA)).items.find((i) => i.id === created.itemId)!;
+      expect(item.htmlEn).toBe('<p>Hi</p>');
+    });
+  });
+
   // ---------- the approval workflow, end to end ----------
 
   describe('from draft to published, with what students see at every step', () => {

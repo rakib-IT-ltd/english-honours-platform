@@ -20,6 +20,7 @@ export interface Revision {
   versionNumber: number;
   status: RevisionStatus;
   text: string | null;
+  html?: string | null;
   note: string | null;
   origin: 'HUMAN' | 'IMPORT' | 'AI_DRAFT';
   authorId: string | null;

@@ -461,6 +461,10 @@ model ContentRevision {
   language          String
   versionNumber     Int
   text              String?
+  /// Formatted version of `text` (cleaned HTML), when the unit was written in the rich editor.
+  /// `text` always holds the plain-text form of the same content, so anything that reads only
+  /// `text` (older apps, version comparison, search) keeps working.
+  html              String?
   note              String?
   status            RevisionStatus @default(DRAFT)
   origin            RevisionOrigin @default(HUMAN)

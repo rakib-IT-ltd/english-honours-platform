@@ -57,6 +57,7 @@ describe('public study units', () => {
     });
     expect(item.languages.en).toEqual({
       text: 'Only English so far',
+      html: null,
       note: null,
       version: 2,
       publishedAt: '2026-03-04T05:06:07.000Z',

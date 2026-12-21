@@ -89,7 +89,13 @@ export const getHistory = (itemId: string, language: Lang) =>
 
 export const createUnit = (
   sectionId: string,
-  body: { kind: StudyKind; language: Lang; text: string | null; note: string | null },
+  body: {
+    kind: StudyKind;
+    language: Lang;
+    text?: string | null;
+    html?: string | null;
+    note: string | null;
+  },
 ) =>
   call<{ itemId: string; sequence: number; revision: Revision }>(
     'POST',
@@ -101,7 +107,12 @@ export const createUnit = (
 export const saveDraft = (
   itemId: string,
   language: Lang,
-  body: { text: string | null; note: string | null; expectedUpdatedAt: string | null },
+  body: {
+    text?: string | null;
+    html?: string | null;
+    note: string | null;
+    expectedUpdatedAt: string | null;
+  },
 ) => call<Revision>('PUT', `admin/units/${enc(itemId)}/revisions/${language}`, body);
 
 export type EditorAction = 'submit' | 'reopen' | 'discard';

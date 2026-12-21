@@ -62,6 +62,7 @@ export function parseDraftBody(body: unknown): DraftInput {
   const expected = optionalText(object, 'expectedUpdatedAt');
   return {
     text: optionalText(object, 'text'),
+    html: optionalText(object, 'html'),
     note: optionalText(object, 'note'),
     expectedUpdatedAt: expected ?? null,
   };
@@ -75,6 +76,7 @@ export function parseNewUnitBody(body: unknown): NewUnitInput {
     kind: object['kind'],
     language: parseLanguage(object['language']),
     text: optionalText(object, 'text'),
+    html: optionalText(object, 'html'),
     note: optionalText(object, 'note'),
   };
 }

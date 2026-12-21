@@ -24,12 +24,14 @@ import {
 import type { AdminUnit, HistoryEntry, Lang, Revision } from '../../types/admin';
 import { AdminGate } from './AdminGate';
 import { useAuth } from '../providers/AppProviders';
-import { ContentFields, type FieldValues } from './ContentFields';
+import { plainToHtml } from '../../lib/richText';
+import { ContentFields, toBody, type FieldValues } from './ContentFields';
 import { StatusBadge } from './StatusBadge';
 
 const toValues = (revision: Revision | null): FieldValues => ({
   text: revision?.text ?? '',
   note: revision?.note ?? '',
+  html: revision?.html ?? plainToHtml(revision?.text),
 });
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
@@ -110,7 +112,8 @@ function Editor({
   }
 
   const baseline = toValues(working);
-  const dirty = values.text !== baseline.text || values.note !== baseline.note;
+  const dirty =
+    values.text !== baseline.text || values.note !== baseline.note || values.html !== baseline.html;
 
   useEffect(() => {
     if (!dirty) return;
@@ -135,8 +138,7 @@ function Editor({
 
   const save = () =>
     saveDraft(unit.id, language, {
-      text: values.text.trim() || null,
-      note: values.note.trim() || null,
+      ...toBody(unit.kind, language, values),
       expectedUpdatedAt: loadedFrom,
     });
 
@@ -180,6 +182,7 @@ function Editor({
       ) : null}
 
       <ContentFields
+        key={serverStamp}
         kind={unit.kind}
         language={language}
         values={values}

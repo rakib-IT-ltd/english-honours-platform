@@ -1,4 +1,5 @@
 import type { StudyKind } from '../types/study';
+import { htmlIsEmpty, usesRichEditor } from './richText';
 import type { Lang, RevisionStatus } from '../types/admin';
 
 // What each kind of unit may hold in each language. This mirrors the server's rules
@@ -119,13 +120,17 @@ export function editorActions(status: RevisionStatus | null): {
 export function submissionProblems(
   kind: StudyKind,
   language: Lang,
-  values: { text: string; note: string },
+  values: { text: string; note: string; html?: string },
 ): string[] {
   const rule = fieldRule(kind, language);
   if (!rule) return ['This unit has no version in this language'];
   const labels = fieldLabels(kind, language);
   const problems: string[] = [];
-  if (rule.text === 'required' && values.text.trim() === '') {
+  const textEmpty =
+    values.html !== undefined && usesRichEditor(kind, language)
+      ? htmlIsEmpty(values.html)
+      : values.text.trim() === '';
+  if (rule.text === 'required' && textEmpty) {
     problems.push(`${labels.text || 'Text'} is required`);
   }
   if (rule.note === 'required' && values.note.trim() === '') {

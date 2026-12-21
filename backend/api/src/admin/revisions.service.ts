@@ -6,6 +6,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { richContent } from '../common/rich-text.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { isStudyKind, type StudyKind } from '../study/study-kinds.js';
@@ -28,6 +29,8 @@ type Tx = Prisma.TransactionClient;
 
 export interface DraftInput {
   text?: string | null;
+  /** Formatted text from the rich editor. Sent instead of `text`; the plain text is derived here. */
+  html?: string | null;
   note?: string | null;
   /** The `updatedAt` of the draft the editor started from; required when a draft already exists. */
   expectedUpdatedAt?: string | null;
@@ -37,10 +40,34 @@ export interface NewUnitInput {
   kind: StudyKind;
   language: Language;
   text?: string | null;
+  html?: string | null;
   note?: string | null;
 }
 
 const UNIQUE_VIOLATION = 'P2002';
+const MAX_HTML_LENGTH = 400_000;
+
+/**
+ * Turns what an editor sent into plain `text` plus cleaned `html`. Formatted content (`html`) is
+ * cleaned on the server and its plain text derived; a request may not send both forms, so they can
+ * never disagree. Plain `text` alone is saved as before, with no html.
+ */
+function resolveRich(input: { text?: string | null; html?: string | null; note?: string | null }): {
+  input: { text?: string | null; note?: string | null };
+  html: string | null;
+} {
+  if (input.html === undefined || input.html === null) {
+    return { input: { text: input.text, note: input.note }, html: null };
+  }
+  if (input.text !== undefined && input.text !== null) {
+    throw new BadRequestException('Send either text or html, not both');
+  }
+  if (input.html.length > MAX_HTML_LENGTH) {
+    throw new UnprocessableEntityException(`html must be at most ${MAX_HTML_LENGTH} characters`);
+  }
+  const rich = richContent(input.html);
+  return { input: { text: rich.text, note: input.note }, html: rich.html };
+}
 
 function errorCode(error: unknown): string | undefined {
   return typeof error === 'object' && error !== null && 'code' in error
@@ -219,7 +246,9 @@ export class RevisionsService {
     if (!rule) {
       throw new UnprocessableEntityException(`${context.kind} has no ${language} version`);
     }
-    const { content, problems } = checkContent(rule, input, false);
+    const resolved = resolveRich(input);
+    const html = resolved.html;
+    const { content, problems } = checkContent(rule, resolved.input, false);
     if (problems.length > 0) throw new UnprocessableEntityException(problems.join('; '));
 
     return this.guarded(() =>
@@ -253,7 +282,7 @@ export class RevisionsService {
           }
           const result = await tx.contentRevision.updateMany({
             where: { id: open.id, status: 'DRAFT', updatedAt: open.updatedAt },
-            data: { text: content.text, note: content.note, lastEditedById: actor.id },
+            data: { text: content.text, html, note: content.note, lastEditedById: actor.id },
           });
           if (result.count !== 1) {
             throw new ConflictException(
@@ -279,6 +308,7 @@ export class RevisionsService {
             language,
             versionNumber: version.number,
             text: content.text,
+            html,
             note: content.note,
             status: 'DRAFT',
             origin: 'HUMAN',
@@ -306,7 +336,9 @@ export class RevisionsService {
     if (!rule) {
       throw new UnprocessableEntityException(`${input.kind} has no ${input.language} version`);
     }
-    const { content, problems } = checkContent(rule, input, false);
+    const resolved = resolveRich(input);
+    const html = resolved.html;
+    const { content, problems } = checkContent(rule, resolved.input, false);
     if (problems.length > 0) throw new UnprocessableEntityException(problems.join('; '));
 
     return this.guarded(() =>
@@ -329,6 +361,7 @@ export class RevisionsService {
             language: input.language,
             versionNumber: 1,
             text: content.text,
+            html,
             note: content.note,
             status: 'DRAFT',
             origin: 'HUMAN',
@@ -479,6 +512,7 @@ export class RevisionsService {
             language: revision.language,
             versionNumber: version.number,
             text: revision.text,
+            html: revision.html,
             note: revision.note,
             status: 'APPROVED',
             origin: 'HUMAN',

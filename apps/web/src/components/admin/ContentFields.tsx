@@ -1,12 +1,29 @@
 'use client';
 
 import { fieldLabels, fieldRule } from '../../lib/adminRules';
+import { htmlIsEmpty, usesRichEditor } from '../../lib/richText';
+import { RichTextEditor } from './RichTextEditor';
 import type { Lang } from '../../types/admin';
 import type { StudyKind } from '../../types/study';
 
 export interface FieldValues {
   text: string;
   note: string;
+  /** Formatted text, for the kinds that use the formatting editor (then `text` is not used). */
+  html: string;
+}
+
+/** What to send to the server for these boxes: formatted text as html, everything else as text. */
+export function toBody(
+  kind: StudyKind,
+  language: Lang,
+  values: FieldValues,
+): { text?: string | null; html?: string | null; note: string | null } {
+  const note = values.note.trim() || null;
+  if (usesRichEditor(kind, language)) {
+    return { html: htmlIsEmpty(values.html) ? null : values.html, note };
+  }
+  return { text: values.text.trim() || null, note };
 }
 
 /** The boxes for one kind and language; a box the rules forbid is not shown at all. */
@@ -29,22 +46,33 @@ export function ContentFields({
   if (!rule)
     return <p>This kind of unit has no {language === 'en' ? 'English' : 'Bangla'} version.</p>;
   const labels = fieldLabels(kind, language);
-  const longText = kind !== 'VOCABULARY' && !(kind === 'QUOTATION' && language === 'bn');
+  const longText = usesRichEditor(kind, language);
   const box = (field: 'text' | 'note', label: string, required: boolean) => (
     <div className="admin-field">
       <label htmlFor={`${idPrefix}-${field}`}>
         {label}
         {required ? <span aria-hidden="true"> *</span> : null}
       </label>
-      <textarea
-        id={`${idPrefix}-${field}`}
-        lang={language}
-        rows={field === 'text' && longText ? 12 : 4}
-        value={values[field]}
-        disabled={disabled}
-        required={required}
-        onChange={(event) => onChange({ ...values, [field]: event.target.value })}
-      />
+      {field === 'text' && longText ? (
+        <RichTextEditor
+          id={`${idPrefix}-${field}`}
+          language={language}
+          label={label}
+          value={values.html}
+          disabled={disabled}
+          onChange={(html) => onChange({ ...values, html })}
+        />
+      ) : (
+        <textarea
+          id={`${idPrefix}-${field}`}
+          lang={language}
+          rows={field === 'text' && longText ? 12 : 4}
+          value={values[field]}
+          disabled={disabled}
+          required={required}
+          onChange={(event) => onChange({ ...values, [field]: event.target.value })}
+        />
+      )}
     </div>
   );
   return (

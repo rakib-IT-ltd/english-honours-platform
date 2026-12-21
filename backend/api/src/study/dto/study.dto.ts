@@ -18,6 +18,12 @@ export class SectionSummaryDto {
 /** One language's published text of a unit, with its version. */
 export class LanguageVersionDto {
   @ApiProperty({ type: String, nullable: true }) text!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Formatted (cleaned HTML) form of text; null when written as plain text',
+  })
+  html!: string | null;
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
   @ApiProperty({ type: Number, description: 'Version number of the published revision' })
   version!: number;
@@ -43,6 +49,14 @@ export class StudyItemDto {
   @ApiProperty({ type: String, nullable: true }) textBn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteBn!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Formatted (cleaned HTML) form of textEn; textEn is always its plain-text form',
+  })
+  htmlEn!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Formatted form of textBn' })
+  htmlBn!: string | null;
   @ApiProperty({
     type: StudyItemLanguagesDto,
     description: 'The same text per language: only PUBLISHED versions; null = not available yet',

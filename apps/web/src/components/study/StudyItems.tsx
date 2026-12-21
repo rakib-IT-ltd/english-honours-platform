@@ -7,7 +7,25 @@ import { versionOf, type LanguageVersion, type StudyItem, type StudyKind } from 
 import { useContentLanguage } from '../providers/AppProviders';
 import { LanguageSwitch } from './LanguageSwitch';
 
-function Paragraphs({ text, lang }: { text: string; lang: 'en' | 'bn' }) {
+function Paragraphs({
+  text,
+  html,
+  lang,
+}: {
+  text: string;
+  html?: string | null;
+  lang: 'en' | 'bn';
+}) {
+  // Formatted text was cleaned by the server before it reached us (and again on the way out).
+  if (html) {
+    return (
+      <div
+        lang={lang}
+        className={`rich-text${lang === 'bn' ? ' study-bn' : ''}`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
   return (
     <>
       {text
@@ -218,13 +236,20 @@ function OriginalText({
         <>
           <p className="study-label">{t.banglaExplanationLabel}</p>
           {explanation.map((item) => (
-            <Paragraphs key={item.id} text={versionOf(item, 'bn')?.text ?? ''} lang="bn" />
+            <Paragraphs
+              key={item.id}
+              text={versionOf(item, 'bn')?.text ?? ''}
+              html={versionOf(item, 'bn')?.html}
+              lang="bn"
+            />
           ))}
         </>
       ) : (
         items.map((item) => {
-          const text = versionOf(item, 'en')?.text;
-          return text ? <Paragraphs key={item.id} text={text} lang="en" /> : null;
+          const version = versionOf(item, 'en');
+          return version?.text ? (
+            <Paragraphs key={item.id} text={version.text} html={version.html} lang="en" />
+          ) : null;
         })
       )}
       {missing ? <Unavailable requested="bn" interfaceLanguage={interfaceLanguage} /> : null}
@@ -268,8 +293,10 @@ export function StudyItems({
     return (
       <div className="study-prose">
         {items.map((item) => {
-          const text = versionOf(item, 'bn')?.text;
-          return text ? <Paragraphs key={item.id} text={text} lang="bn" /> : null;
+          const version = versionOf(item, 'bn');
+          return version?.text ? (
+            <Paragraphs key={item.id} text={version.text} html={version.html} lang="bn" />
+          ) : null;
         })}
       </div>
     );
@@ -329,7 +356,9 @@ export function StudyItems({
           interfaceLanguage={language}
           className={asList ? 'study-idea' : 'study-prose'}
           render={(version, shown) =>
-            version.text ? <Paragraphs text={version.text} lang={shown} /> : null
+            version.text ? (
+              <Paragraphs text={version.text} html={version.html} lang={shown} />
+            ) : null
           }
         />
       ))}

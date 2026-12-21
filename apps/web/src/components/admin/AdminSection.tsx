@@ -16,7 +16,7 @@ import {
 import type { AdminUnit, Lang } from '../../types/admin';
 import type { StudyKind } from '../../types/study';
 import { AdminGate } from './AdminGate';
-import { ContentFields, type FieldValues } from './ContentFields';
+import { ContentFields, toBody, type FieldValues } from './ContentFields';
 import { StatusBadge } from './StatusBadge';
 
 function preview(unit: AdminUnit): string {
@@ -38,7 +38,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
   const router = useRouter();
   const [kind, setKind] = useState<StudyKind>('SUMMARY');
   const [language, setLanguage] = useState<Lang>('en');
-  const [values, setValues] = useState<FieldValues>({ text: '', note: '' });
+  const [values, setValues] = useState<FieldValues>({ text: '', note: '', html: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,8 +58,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
       const created = await createUnit(sectionId, {
         kind,
         language: chosenLanguage,
-        text: values.text.trim() || null,
-        note: values.note.trim() || null,
+        ...toBody(kind, chosenLanguage, values),
       });
       router.push(editHref(sectionId, created.itemId, chosenLanguage));
     } catch (failure) {
@@ -80,7 +79,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
               value={kind}
               onChange={(event) => {
                 setKind(event.target.value as StudyKind);
-                setValues({ text: '', note: '' });
+                setValues({ text: '', note: '', html: '' });
               }}
             >
               {KINDS_IN_ORDER.map((option) => (
@@ -98,7 +97,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
               disabled={languages.length < 2}
               onChange={(event) => {
                 setLanguage(event.target.value as Lang);
-                setValues({ text: '', note: '' });
+                setValues({ text: '', note: '', html: '' });
               }}
             >
               {languages.map((option) => (
@@ -110,6 +109,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
           </div>
         </div>
         <ContentFields
+          key={`${kind}-${chosenLanguage}`}
           kind={kind}
           language={chosenLanguage}
           values={values}

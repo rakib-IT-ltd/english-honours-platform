@@ -1,3 +1,5 @@
+import { sanitiseHtml } from '../common/rich-text.js';
+
 // What a student may see of a study unit, and how it is shaped for the API.
 //
 // A unit's text lives in ContentRevision rows, one per language, and students only ever see the
@@ -22,13 +24,22 @@ export const PUBLIC_ITEM_SELECT = {
   updatedAt: true,
   revisions: {
     where: { status: 'PUBLISHED' },
-    select: { language: true, text: true, note: true, versionNumber: true, publishedAt: true },
+    select: {
+      language: true,
+      text: true,
+      html: true,
+      note: true,
+      versionNumber: true,
+      publishedAt: true,
+    },
   },
 } as const;
 
 export interface PublishedRevisionRow {
   language: string;
   text: string | null;
+  /** Cleaned HTML of `text`, when it was written in the rich editor. */
+  html?: string | null;
   note: string | null;
   versionNumber: number;
   publishedAt: Date | null;
@@ -47,6 +58,7 @@ export interface PublicItemRow {
 
 export interface LanguageVersion {
   text: string | null;
+  html: string | null;
   note: string | null;
   version: number;
   publishedAt: string | null;
@@ -56,6 +68,8 @@ function languageVersion(row: PublishedRevisionRow | undefined): LanguageVersion
   return row
     ? {
         text: row.text,
+        // cleaned again on the way out: nothing unsafe is ever served, whatever the database holds
+        html: row.html ? sanitiseHtml(row.html) : null,
         note: row.note,
         version: row.versionNumber,
         publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
@@ -74,6 +88,8 @@ export function shapePublicItem(item: PublicItemRow) {
     noteEn: en?.note ?? null,
     textBn: bn?.text ?? null,
     noteBn: bn?.note ?? null,
+    htmlEn: en?.html ? sanitiseHtml(en.html) : null,
+    htmlBn: bn?.html ? sanitiseHtml(bn.html) : null,
     languages: { en: languageVersion(en), bn: languageVersion(bn) },
   };
 }

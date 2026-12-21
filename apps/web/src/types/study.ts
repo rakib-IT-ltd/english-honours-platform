@@ -13,6 +13,8 @@ export type StudyKind =
 /** One published version of a study unit in one language (from the API's `languages` block). */
 export interface LanguageVersion {
   text: string | null;
+  /** Formatted text, already cleaned by the server; absent for plain units. */
+  html?: string | null;
   note: string | null;
   version: number;
   publishedAt: string | null;

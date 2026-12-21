@@ -25,6 +25,32 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
+// The formatting editor has its own tests (rich-text-editor.spec.tsx); here a plain box stands in
+// for it so these tests stay about saving, locking and submitting.
+vi.mock('../src/components/admin/RichTextEditor', () => ({
+  RichTextEditor: ({
+    id,
+    label,
+    value,
+    onChange,
+    disabled,
+  }: {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (html: string) => void;
+    disabled?: boolean;
+  }) => (
+    <textarea
+      id={id}
+      aria-label={label}
+      defaultValue={value.replace(/<[^>]+>/g, '')}
+      disabled={disabled}
+      onChange={(event) => onChange(`<p>${event.target.value}</p>`)}
+    />
+  ),
+}));
+
 import { UnitEditor } from '../src/components/admin/UnitEditor';
 import { AdminApiError } from '../src/lib/adminApi';
 
@@ -91,7 +117,7 @@ describe('the unit editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(api.saveDraft).toHaveBeenCalled());
     expect(api.saveDraft).toHaveBeenCalledWith('u1', 'en', {
-      text: 'Changed',
+      html: '<p>Changed</p>',
       note: null,
       expectedUpdatedAt: '2026-01-02T00:00:00.000Z',
     });
