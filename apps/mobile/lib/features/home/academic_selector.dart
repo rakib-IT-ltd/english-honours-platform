@@ -27,6 +27,8 @@ class AcademicSelector extends StatefulWidget {
     required this.services,
     required this.onLevelChosen,
     this.initial,
+    this.showResult = true,
+    this.onChanged,
   });
 
   final AppServices services;
@@ -35,6 +37,12 @@ class AcademicSelector extends StatefulWidget {
   final CourseChoice? initial;
 
   final void Function(CourseChoice choice) onLevelChosen;
+
+  /// False hides the "View syllabus and books" panel (the profile page only saves the choice).
+  final bool showResult;
+
+  /// Called with the complete choice, or null while the choice is incomplete.
+  final void Function(CourseChoice? choice)? onChanged;
 
   @override
   State<AcademicSelector> createState() => _AcademicSelectorState();
@@ -128,6 +136,7 @@ class _AcademicSelectorState extends State<AcademicSelector> {
       _syllabus = const _Res(_Status.idle);
       _loadPrograms(university);
     });
+    widget.onChanged?.call(null);
   }
 
   void _chooseProgram(Named program) {
@@ -138,6 +147,7 @@ class _AcademicSelectorState extends State<AcademicSelector> {
       _syllabus = const _Res(_Status.idle);
       _loadLevels(program);
     });
+    widget.onChanged?.call(null);
   }
 
   void _chooseLevel(Named level) {
@@ -145,9 +155,9 @@ class _AcademicSelectorState extends State<AcademicSelector> {
       _level = level;
       _loadSyllabus();
     });
-    widget.onLevelChosen(
-      CourseChoice(university: _university!, program: _program!, level: level),
-    );
+    final choice = CourseChoice(university: _university!, program: _program!, level: level);
+    widget.onChanged?.call(choice);
+    if (widget.showResult) widget.onLevelChosen(choice);
   }
 
   @override
@@ -238,7 +248,8 @@ class _AcademicSelectorState extends State<AcademicSelector> {
                     ),
                   ],
                 ),
-              _ResultPanel(
+              if (widget.showResult)
+                _ResultPanel(
                 strings: strings,
                 syllabus: _syllabus,
                 complete: _university != null && _program != null && _level != null,

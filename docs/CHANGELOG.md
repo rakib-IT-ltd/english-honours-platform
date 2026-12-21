@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed (Android app: website look, slice 3 of 3 — sign in and profile)
+
+- **Sign in / Create your account** page like the website's: serif title, white "Continue with Google"
+  button with the four-colour G and its hint, the "or" divider, labelled fields with the website's
+  rounded borders, the navy button, and the "I already have an account" / "Create an account" link. The
+  header and footer are the same as every other page. Sign-in logic and messages are unchanged.
+- **Profile page** "Your academic identity": the saved name/e-mail/role band (name can be edited), the
+  website's three numbered steps (university, program, level) and the navy "Save my profile" button with
+  "Your profile has been saved." and "Back to home". Choosing a level here only saves; it does not open
+  the syllabus. Staff notice and Sign out stay.
+
 ### Changed (Android app: website look, slice 2 of 3 — the study side)
 
 - **Study centre** like the website's: navy study header (logo, language, home, book title, author · year,

@@ -94,8 +94,6 @@ void main() {
     expect(find.text('Student'), findsOneWidget);
     expect(find.text('No name added'), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     await _openMenu(tester);
     await tester.tap(_inHeader('Sign out'));
     await tester.pumpAndSettle();

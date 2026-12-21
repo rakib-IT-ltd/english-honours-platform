@@ -4,7 +4,7 @@ import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/services/auth_service.dart';
-import '../../shared/widgets/language_menu.dart';
+import '../site/site_widgets.dart';
 
 /// Sign in or create an account (e-mail and password, or Google).
 class AuthScreen extends StatefulWidget {
@@ -119,125 +119,300 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.services.settings;
+    final account = widget.services.account;
     return ListenableBuilder(
-      listenable: settings,
+      listenable: Listenable.merge([settings, account]),
       builder: (context, _) {
         final strings = Strings.of(settings.interfaceLanguage);
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(strings['app.title']),
-            actions: [LanguageMenuButton(settings: settings)],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                _register ? strings['auth.registerTitle'] : strings['auth.signInTitle'],
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_register) ...[
-                        TextField(
-                          controller: _name,
-                          textCapitalization: TextCapitalization.words,
-                          autofillHints: const [AutofillHints.name],
-                          decoration: InputDecoration(
-                            labelText: strings['auth.name'],
-                            border: const OutlineInputBorder(),
+        String t(String key) => strings['w.$key'];
+        return SitePage(
+          services: widget.services,
+          children: [
+            SiteContainer(
+              maxWidth: 460,
+              padding: const EdgeInsets.fromLTRB(20, 40, 20, 48),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _register ? t('signUpTitle') : t('signInTitle'),
+                    style: const TextStyle(
+                      fontFamily: serifFamily,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.navy,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (!account.auth.available)
+                    DashedNotice(t('authNotConfigured'))
+                  else ...[
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(_error!, style: const TextStyle(color: _errorColor)),
+                      ),
+                    if (_info != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(_info!, style: const TextStyle(color: AppColors.greenInk)),
+                      ),
+                    _GoogleButton(
+                      label: strings['auth.google'],
+                      onTap: _busy
+                          ? null
+                          : () => _run(() => widget.services.account.signInWithGoogle()),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      t('googleHint'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Row(
+                        children: [
+                          const Expanded(child: Divider(color: Color(0xFFDFE3E8), height: 1)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              t('orDivider'),
+                              style: const TextStyle(color: Color(0xFF6B7280)),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      TextField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: InputDecoration(
-                          labelText: strings['auth.email'],
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        controller: _password,
-                        obscureText: true,
-                        autofillHints: [
-                          _register ? AutofillHints.newPassword : AutofillHints.password,
+                          const Expanded(child: Divider(color: Color(0xFFDFE3E8), height: 1)),
                         ],
-                        decoration: InputDecoration(
-                          labelText: strings['auth.password'],
-                          helperText: _register ? strings['auth.passwordHint'] : null,
-                          border: const OutlineInputBorder(),
-                        ),
-                        onSubmitted: (_) => _busy ? null : _submit(),
                       ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(_error!, style: const TextStyle(color: Color(0xFFB3261E))),
-                      ],
-                      if (_info != null) ...[
-                        const SizedBox(height: 12),
-                        Text(_info!, style: const TextStyle(color: AppColors.greenInk)),
-                      ],
+                    ),
+                    if (_register) ...[
+                      LabeledField(
+                        label: t('displayName'),
+                        controller: _name,
+                        capitalization: TextCapitalization.words,
+                        autofillHints: const [AutofillHints.name],
+                      ),
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _busy ? null : _submit,
-                        child: Text(
-                          _busy
-                              ? strings['auth.working']
-                              : (_register
-                                  ? strings['auth.submitRegister']
-                                  : strings['auth.submitSignIn']),
-                        ),
-                      ),
-                      if (!_register)
-                        TextButton(
+                    ],
+                    LabeledField(
+                      label: t('email'),
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                    ),
+                    const SizedBox(height: 16),
+                    LabeledField(
+                      label: t('password'),
+                      controller: _password,
+                      obscure: true,
+                      hint: _register ? t('passwordHint') : null,
+                      autofillHints: [
+                        _register ? AutofillHints.newPassword : AutofillHints.password,
+                      ],
+                      onSubmitted: (_) => _busy ? null : _submit(),
+                    ),
+                    const SizedBox(height: 18),
+                    NavyButton(
+                      label: _busy
+                          ? t('working')
+                          : (_register ? t('signUpTitle') : strings['auth.submitSignIn']),
+                      onPressed: _busy ? null : _submit,
+                    ),
+                    if (!_register)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
                           onPressed: _busy ? null : _forgot,
                           child: Text(strings['auth.forgot']),
                         ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Expanded(child: Divider(color: AppColors.border)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(strings['auth.or']),
+                      ),
+                  ],
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: InkWell(
+                      onTap: _busy
+                          ? null
+                          : () => setState(() {
+                                _register = !_register;
+                                _error = null;
+                                _info = null;
+                              }),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Text(
+                          _register ? t('signInLink') : t('signUpLink'),
+                          style: const TextStyle(
+                            color: AppColors.navy,
+                            decoration: TextDecoration.underline,
+                            fontSize: 16,
                           ),
-                          const Expanded(child: Divider(color: AppColors.border)),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _run(() => widget.services.account.signInWithGoogle()),
-                        icon: const Icon(Icons.account_circle_outlined),
-                        label: Text(strings['auth.google']),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
-                          _register = !_register;
-                          _error = null;
-                          _info = null;
-                        }),
-                child: Text(_register ? strings['auth.toSignIn'] : strings['auth.toRegister']),
-              ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
   }
+}
+
+const Color _errorColor = Color(0xFFA32020);
+
+/// A text field with a bold label above it, as in the website's forms.
+class LabeledField extends StatelessWidget {
+  const LabeledField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.obscure = false,
+    this.keyboardType,
+    this.capitalization = TextCapitalization.none,
+    this.autofillHints,
+    this.onSubmitted,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final bool obscure;
+  final TextInputType? keyboardType;
+  final TextCapitalization capitalization;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text, fontSize: 16),
+        ),
+        const SizedBox(height: 4),
+        TextField(
+          controller: controller,
+          obscureText: obscure,
+          keyboardType: keyboardType,
+          textCapitalization: capitalization,
+          autofillHints: autofillHints,
+          onSubmitted: onSubmitted,
+          style: const TextStyle(color: AppColors.text, fontSize: 16),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+            border: border,
+            enabledBorder: border,
+            focusedBorder: border.copyWith(
+              borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+            ),
+          ),
+        ),
+        if (hint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(hint!, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          ),
+      ],
+    );
+  }
+}
+
+/// The website's primary button: navy, white text, rounded.
+class NavyButton extends StatelessWidget {
+  const NavyButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: onPressed == null ? 0.55 : 1,
+        child: FilledButton(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.navy,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: AppColors.navy,
+            disabledForegroundColor: Colors.white,
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          child: Text(label),
+        ),
+      );
+}
+
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: onTap == null ? 0.6 : 1,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF1F2937),
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            side: const BorderSide(color: Color(0xFFC9CED6)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(width: 20, height: 20, child: CustomPaint(painter: _GooglePainter())),
+              const SizedBox(width: 10),
+              Flexible(child: Text(label)),
+            ],
+          ),
+        ),
+      );
+}
+
+/// A simple four-colour "G" (the website draws the same mark).
+class _GooglePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - size.width * 0.1;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.2;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    const pi = 3.14159265;
+    void arc(Color color, double start, double sweep) =>
+        canvas.drawArc(rect, start, sweep, false, ring..color = color);
+    arc(const Color(0xFFEA4335), -pi * 0.85, pi * 0.6);
+    arc(const Color(0xFFFBBC05), pi * 0.75, pi * 0.4);
+    arc(const Color(0xFF34A853), pi * 0.25, pi * 0.5);
+    arc(const Color(0xFF4285F4), -pi * 0.25, pi * 0.5);
+    canvas.drawRect(
+      Rect.fromLTWH(c.dx, c.dy - size.width * 0.1, r + size.width * 0.1, size.width * 0.2),
+      Paint()..color = const Color(0xFF4285F4),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

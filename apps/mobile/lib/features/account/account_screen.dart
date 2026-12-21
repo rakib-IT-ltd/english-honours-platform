@@ -2,21 +2,33 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
+import '../../shared/models/me.dart';
 import '../../shared/services/account_controller.dart';
 import '../../shared/services/app_services.dart';
 import '../../shared/services/app_settings.dart';
-import '../../shared/widgets/course_picker.dart';
-import '../../shared/widgets/language_menu.dart';
-import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/status_views.dart';
+import '../home/academic_selector.dart';
+import '../site/site_widgets.dart';
 import 'auth_screen.dart';
 
-/// Account tab: sign in or create an account; once signed in, the name, the saved course, the
-/// language settings and sign out.
-class AccountScreen extends StatelessWidget {
+/// The profile page, as on the website: "Your academic identity". Signed out it asks to sign in;
+/// signed in it shows the account and lets the student choose and save university, program and level.
+class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key, required this.services});
 
   final AppServices services;
+
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  CourseChoice? _choice;
+  bool _saving = false;
+  bool _saved = false;
+  bool _failed = false;
+
+  AppServices get services => widget.services;
 
   void _openAuth(BuildContext context, {required bool register}) {
     Navigator.of(context).push(
@@ -24,6 +36,24 @@ class AccountScreen extends StatelessWidget {
         builder: (_) => AuthScreen(services: services, startWithRegister: register),
       ),
     );
+  }
+
+  Future<void> _save() async {
+    final choice = _choice;
+    if (choice == null || _saving) return;
+    setState(() {
+      _saving = true;
+      _saved = false;
+      _failed = false;
+    });
+    try {
+      await services.account.saveCourse(choice);
+      if (mounted) setState(() => _saved = true);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -34,145 +64,186 @@ class AccountScreen extends StatelessWidget {
       listenable: Listenable.merge([settings, account]),
       builder: (context, _) {
         final strings = Strings.of(settings.interfaceLanguage);
+        String t(String key) => strings['w.$key'];
         final me = account.status == AccountStatus.ready ? account.me : null;
-        final title = me != null
-            ? ((me.displayName ?? '').isNotEmpty ? me.displayName! : me.email)
-            : strings['account.signedOutTitle'];
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(strings['account.title']),
-            actions: [LanguageMenuButton(settings: settings)],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              PageHeader(
-                eyebrow: me != null ? strings['account.role.${me.role}'] : null,
-                title: title,
-                subtitle: me?.email,
-              ),
-              const SizedBox(height: 16),
-              if (!account.auth.available)
-                _card(Text(strings['account.unavailable']))
-              else if (!account.signedIn)
-                _card(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(strings['account.signedOutText']),
-                      const SizedBox(height: 16),
-                      FilledButton(
+        final saved = settings.course;
+        return SitePage(
+          services: services,
+          children: [
+            SiteContainer(
+              padding: const EdgeInsets.fromLTRB(16, 36, 16, 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    t('profileTitle'),
+                    style: const TextStyle(
+                      fontFamily: serifFamily,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.navy,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    t('profileIntro'),
+                    style: const TextStyle(color: AppColors.muted, fontSize: 16, height: 1.5),
+                  ),
+                  const SizedBox(height: 18),
+                  if (!account.auth.available)
+                    DashedNotice(strings['account.unavailable'])
+                  else if (!account.signedIn) ...[
+                    DashedNotice(t('profileNeedsSignIn')),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: NavyButton(
+                        label: strings['account.signIn'],
                         onPressed: () => _openAuth(context, register: false),
-                        child: Text(strings['account.signIn']),
                       ),
-                      const SizedBox(height: 10),
-                      OutlinedButton(
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
                         onPressed: () => _openAuth(context, register: true),
                         child: Text(strings['account.register']),
                       ),
-                    ],
-                  ),
-                )
-              else if (account.status == AccountStatus.loading)
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: LoadingView(strings: strings),
-                )
-              else if (me == null) ...[
-                ErrorView(strings: strings, onRetry: account.refresh),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: OutlinedButton(
-                    onPressed: account.signOut,
-                    child: Text(strings['account.signOut']),
-                  ),
-                ),
-              ] else ...[
-                _card(
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(strings['account.name']),
-                    subtitle: Text(
-                      (me.displayName ?? '').isNotEmpty
-                          ? me.displayName!
-                          : strings['account.noName'],
                     ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.edit_outlined),
-                      tooltip: strings['account.editName'],
-                      onPressed: () => _editName(context, strings, me.displayName ?? ''),
+                  ] else if (account.status == AccountStatus.loading)
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: LoadingView(strings: strings),
+                    )
+                  else if (me == null) ...[
+                    ErrorView(strings: strings, onRetry: account.refresh),
+                    OutlinedButton(
+                      onPressed: account.signOut,
+                      child: Text(strings['account.signOut']),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _card(_courseSection(context, strings, settings.course, settings.interfaceLanguage)),
-                if (me.isStaff) ...[
-                  const SizedBox(height: 12),
-                  _card(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings['account.staffTitle'],
-                          style: Theme.of(context).textTheme.titleMedium,
+                  ] else ...[
+                    _identity(context, strings, me),
+                    const SizedBox(height: 8),
+                    AcademicSelector(
+                      key: ValueKey(
+                        saved == null
+                            ? 'none'
+                            : '${saved.university.id}/${saved.program.id}/${saved.level.id}',
+                      ),
+                      services: services,
+                      initial: saved,
+                      showResult: false,
+                      onLevelChosen: (_) {},
+                      onChanged: (choice) => setState(() {
+                        _choice = choice;
+                        _saved = false;
+                        _failed = false;
+                      }),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          NavyButton(
+                            label: _saving ? t('working') : t('profileSave'),
+                            onPressed: (_choice ?? saved) == null || _saving ? null : _save,
+                          ),
+                          if (_saved) ...[
+                            Text(
+                              t('profileSaved'),
+                              style: const TextStyle(color: AppColors.ok),
+                            ),
+                            InkWell(
+                              onTap: () => goHome(context),
+                              child: Text(
+                                t('backToHome'),
+                                style: const TextStyle(
+                                  color: AppColors.navy,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (_failed)
+                            Text(
+                              t('profileSaveError'),
+                              style: const TextStyle(color: Color(0xFFA32020)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (me.isStaff)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                        child: DashedNotice(
+                          '${strings['account.staffTitle']}: ${strings['account.staffText']}',
                         ),
-                        const SizedBox(height: 6),
-                        SelectableText(strings['account.staffText']),
-                      ],
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton(
+                          onPressed: account.signOut,
+                          child: Text(strings['account.signOut']),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: OutlinedButton(
-                    onPressed: account.signOut,
-                    child: Text(strings['account.signOut']),
-                  ),
-                ),
-              ],
-            ],
-          ),
+              ),
+            ),
+          ],
         );
       },
     );
   }
 
-  Widget _card(Widget child) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Card(
-          child: Padding(padding: const EdgeInsets.all(16), child: child),
-        ),
-      );
-
-  Widget _courseSection(
-    BuildContext context,
-    Strings strings,
-    CourseChoice? course,
-    String language,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(strings['account.course'], style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 6),
-        Text(
-          course == null
-              ? strings['account.courseNone']
-              : '${course.university.name(language)} · ${course.program.name(language)} · ${course.level.name(language)}',
-          style: const TextStyle(color: AppColors.muted, height: 1.4),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            showDragHandle: true,
-            builder: (_) => _CourseSheet(services: services),
+  /// Name (with edit), e-mail and role, in a pale band like the website's "signed in" note.
+  Widget _identity(BuildContext context, Strings strings, Me me) {
+    final hasName = (me.displayName ?? '').isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.band,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings['account.role.${me.role}'],
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hasName ? me.displayName! : strings['account.noName'],
+                  style: const TextStyle(
+                    color: AppColors.navy,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(me.email, style: const TextStyle(color: AppColors.muted)),
+              ],
+            ),
           ),
-          child: Text(strings['account.changeCourse']),
-        ),
-      ],
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: strings['account.editName'],
+            onPressed: () => _editName(context, strings, me.displayName ?? ''),
+          ),
+        ],
+      ),
     );
   }
 
@@ -231,76 +302,6 @@ class _NameDialogState extends State<_NameDialog> {
           child: Text(widget.strings['account.save']),
         ),
       ],
-    );
-  }
-}
-
-class _CourseSheet extends StatefulWidget {
-  const _CourseSheet({required this.services});
-
-  final AppServices services;
-
-  @override
-  State<_CourseSheet> createState() => _CourseSheetState();
-}
-
-class _CourseSheetState extends State<_CourseSheet> {
-  CourseChoice? _choice;
-  bool _saving = false;
-  bool _failed = false;
-
-  Future<void> _save() async {
-    final choice = _choice;
-    if (choice == null) return;
-    setState(() {
-      _saving = true;
-      _failed = false;
-    });
-    try {
-      await widget.services.account.saveCourse(choice);
-      if (mounted) Navigator.of(context).pop();
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _failed = true;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = widget.services.settings;
-    final strings = Strings.of(settings.interfaceLanguage);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CoursePicker(
-              services: widget.services,
-              initial: settings.course,
-              onChanged: (choice) => setState(() => _choice = choice),
-            ),
-            if (_failed) ...[
-              const SizedBox(height: 12),
-              Text(strings['account.saveError'], style: const TextStyle(color: Color(0xFFB3261E))),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _choice == null || _saving ? null : _save,
-              child: Text(strings['account.saveCourse']),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
