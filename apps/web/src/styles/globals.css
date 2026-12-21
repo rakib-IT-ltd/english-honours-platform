@@ -2083,3 +2083,53 @@ a.link-button {
   flex: 1;
   border-top: 1px solid #dfe3e8;
 }
+
+/* "Suggest an improvement": the form reuses the sign-in form look; these only add what it lacks. */
+.auth-form .field select,
+.auth-form .field textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.suggest-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.study-suggest {
+  margin: 1.5rem 0 0.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.study-suggest a {
+  color: var(--muted);
+}
+
+.suggestion-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.suggestion-list > li {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+}
+
+.suggestion-message {
+  white-space: pre-wrap;
+  margin: 0.4rem 0;
+}

@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added (Suggest an improvement + the Owner's suggestion inbox)
+
+- **Public "Suggest an improvement" form** (`/suggest`, linked at the bottom of every study page). Anyone,
+  signed in or not, picks university → program → academic year → subject → book, optionally a section and
+  a kind of study resource, and writes the suggestion. Steps with a single choice are chosen
+  automatically; opened from a study page, the form is already filled in for that book and section.
+  English and Bangla.
+- **Private inbox for the Owner** (`/admin/suggestions`): newest first, filters by status, academic
+  year, subject, book and section, the submission date and time, a private note, and the four statuses
+  Pending / Accepted / Rejected / Implemented, changed by hand. Editors and students cannot open it.
+- **Suggestions never change study material.** They live in their own table (`Suggestion`, migration
+  `20261220200000_suggestions`), start as Pending, and accepting one edits nothing: the Owner opens the
+  material, edits and publishes it as usual, then marks the suggestion Implemented. Every decision is
+  written to the audit trail.
+- **Backend rules:** `POST /suggestions` is open but only for public books and sections, refuses a
+  request that tries to set a status or reviewer, limits text size and links, ignores robots that fill a
+  hidden field, and allows each address a few suggestions per ten minutes. The inbox routes
+  (`/admin/suggestions`) are Owner-only and included in the permission-matrix test.
+- Existing design untouched: the new pages reuse the sign-in form and admin styles; only new CSS rules
+  were added.
+
 ### Changed (Android app: website look, slice 3 of 3 — sign in and profile)
 
 - **Sign in / Create your account** page like the website's: serif title, white "Continue with Google"

@@ -18,6 +18,11 @@ import type {
   ScopeChoice,
   StaffMember,
   StaffOptions,
+  Suggestion,
+  SuggestionFilter,
+  SuggestionFilterOptions,
+  SuggestionPage,
+  SuggestionStatus,
   Workspace,
 } from '../types/admin';
 import type { StudyKind } from '../types/study';
@@ -187,3 +192,28 @@ export const setSectionStatus = (sectionId: string, status: PublicationStatus) =
 
 export const moveSection = (sectionId: string, direction: 'up' | 'down') =>
   call<unknown>('POST', `admin/structure/sections/${enc(sectionId)}/move`, { direction });
+
+// ---------- reader suggestions (Owner only) ----------
+
+export const getSuggestions = (filter: SuggestionFilter) => {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  const text = query.toString();
+  return call<SuggestionPage>('GET', `admin/suggestions${text ? `?${text}` : ''}`);
+};
+
+export const getSuggestionFilters = () =>
+  call<SuggestionFilterOptions>('GET', 'admin/suggestions/filters');
+
+/** Records the Owner's decision. It never edits study material. */
+export const decideSuggestion = (
+  id: string,
+  status: SuggestionStatus,
+  reviewNote?: string | null,
+) =>
+  call<Suggestion>('PATCH', `admin/suggestions/${enc(id)}`, {
+    status,
+    ...(reviewNote === undefined ? {} : { reviewNote }),
+  });

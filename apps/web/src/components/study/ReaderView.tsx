@@ -138,7 +138,7 @@ export function ReaderView() {
     id ? router.push(studyReadHref(bookId, id, active ? slugOf(active) : undefined)) : undefined;
 
   return (
-    <StudyFrame bookId={bookId} active="reading" header={header}>
+    <StudyFrame bookId={bookId} sectionId={sectionId} active="reading" header={header}>
       {message ? (
         <p role="status" className="notice">
           {message}

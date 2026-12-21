@@ -272,12 +272,13 @@ model User {
   studyNotes      StudyNote[]
   sectionProgress SectionProgress[]
 
-  authoredRevisions ContentRevision[] @relation("RevisionAuthor")
-  editedRevisions   ContentRevision[] @relation("RevisionLastEditor")
-  reviewedRevisions ContentRevision[] @relation("RevisionReviewer")
-  contentEvents     ContentEvent[]
-  staffGrant        StaffGrant[]      @relation("GrantHolder")
-  grantsGiven       StaffGrant[]      @relation("GrantGiver")
+  authoredRevisions   ContentRevision[] @relation("RevisionAuthor")
+  editedRevisions     ContentRevision[] @relation("RevisionLastEditor")
+  reviewedRevisions   ContentRevision[] @relation("RevisionReviewer")
+  contentEvents       ContentEvent[]
+  reviewedSuggestions Suggestion[]      @relation("SuggestionReviewer")
+  staffGrant          StaffGrant[]      @relation("GrantHolder")
+  grantsGiven         StaffGrant[]      @relation("GrantGiver")
 }
 
 /// A student's academic identity: university + program + level (+ session, once known).
@@ -353,6 +354,7 @@ model Book {
   sections BookSection[]
 
   staffScopes StaffScope[]
+  suggestions Suggestion[]
 
   @@index([courseId, publicationStatus])
 }
@@ -392,6 +394,7 @@ model BookSection {
   bookmarks       Bookmark[]
   studyNotes      StudyNote[]
   sectionProgress SectionProgress[]
+  suggestions     Suggestion[]
 
   @@unique([bookId, sequence])
   @@index([bookId, publicationStatus])
@@ -581,5 +584,43 @@ model SectionProgress {
   section BookSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
   @@id([userId, sectionId])
+  @@index([sectionId])
+}
+
+/// Where a reader's suggestion stands. Only the Owner changes it, by hand.
+enum SuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  IMPLEMENTED
+}
+
+/// A reader's suggestion to improve a book or one of its sections. Kept completely apart from
+/// published study content: submitting, accepting or rejecting a suggestion never changes any
+/// ContentRevision. Anyone may submit (no account needed); only the Owner reads and updates them.
+model Suggestion {
+  id           String             @id @default(uuid())
+  bookId       String
+  /// Optional: the suggestion may be about the whole book. The service checks it belongs to the book.
+  sectionId    String?
+  /// Optional: the kind of study material the suggestion is about (summary, quotation, ...).
+  kind         StudyResourceKind?
+  message      String
+  /// Optional name or contact the reader chose to leave; never required.
+  contact      String?
+  status       SuggestionStatus   @default(PENDING)
+  /// The Owner's private note on the decision.
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  book     Book         @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  section  BookSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  reviewer User?        @relation("SuggestionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([bookId, status])
   @@index([sectionId])
 }

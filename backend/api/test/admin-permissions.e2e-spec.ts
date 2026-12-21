@@ -13,6 +13,8 @@ import { AdminReadService } from '../src/admin/admin-read.service.js';
 import { AdminReviewController } from '../src/admin/admin-review.controller.js';
 import { AdminStaffController } from '../src/admin/admin-staff.controller.js';
 import { StaffService } from '../src/admin/staff.service.js';
+import { AdminSuggestionsController } from '../src/admin/admin-suggestions.controller.js';
+import { SuggestionsService } from '../src/suggestions/suggestions.service.js';
 import { AdminStructureController } from '../src/admin/admin-structure.controller.js';
 import { StructureService } from '../src/admin/structure.service.js';
 import { RevisionsService } from '../src/admin/revisions.service.js';
@@ -78,6 +80,7 @@ const OWNER_ONLY_CONTROLLERS: unknown[] = [
   AdminReviewController,
   AdminStaffController,
   AdminStructureController,
+  AdminSuggestionsController,
 ];
 
 /** Every route of the admin controllers, found by reading their decorators (not a hand-kept list). */
@@ -88,6 +91,7 @@ function discoverRoutes(): Route[] {
     AdminReviewController,
     AdminStaffController,
     AdminStructureController,
+    AdminSuggestionsController,
   ]) {
     const base = (Reflect.getMetadata(PATH_METADATA, controller) as string).replace(/^\/|\/$/g, '');
     for (const name of Object.getOwnPropertyNames(controller.prototype)) {
@@ -124,6 +128,7 @@ function bodyFor(route: Route): string | undefined {
   ) {
     return JSON.stringify({ titleEn: 'x', expectedUpdatedAt: '2026-01-01T00:00:00.000Z' });
   }
+  if (route.key === 'PATCH admin/suggestions/:id') return JSON.stringify({ status: 'ACCEPTED' });
   if (route.key.endsWith('/status')) return JSON.stringify({ status: 'DRAFT' });
   if (route.key.endsWith('/move')) return JSON.stringify({ direction: 'up' });
   if (route.key.endsWith('/books') || route.key.endsWith('/sections')) {
@@ -153,6 +158,8 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
       .useValue(recorder(StaffService, 'staff'))
       .overrideProvider(StructureService)
       .useValue(recorder(StructureService, 'structure'))
+      .overrideProvider(SuggestionsService)
+      .useValue(recorder(SuggestionsService, 'suggestions'))
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app, { corsOrigins: [], enableSwagger: false });
@@ -218,6 +225,10 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
         'PATCH admin/structure/sections/:sectionId',
         'POST admin/structure/sections/:sectionId/status',
         'POST admin/structure/sections/:sectionId/move',
+        'GET admin/suggestions',
+        'GET admin/suggestions/filters',
+        'GET admin/suggestions/:id',
+        'PATCH admin/suggestions/:id',
       ].sort(),
     );
     // Owner-only routes: everything that reviews, publishes, withdraws, restores or archives.
@@ -312,6 +323,29 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
       body: JSON.stringify([1, 2]),
     });
     expect(notAnObject.status).toBe(400);
+    expect(calls).toEqual([]);
+  });
+
+  it('the public suggestion route is open to visitors, refuses bad input and cannot set a status', async () => {
+    const post = (body: unknown, headers: Record<string, string> = {}) =>
+      fetch(`${baseUrl}/api/v1/suggestions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      });
+    // a visitor with no account reaches the service
+    expect((await post({ bookId: 'b1', message: 'The date looks wrong here.' })).status).toBe(201);
+    expect(calls).toEqual(['suggestions.submit']);
+    calls.length = 0;
+    // a request can never choose its own status or reviewer
+    for (const field of ['status', 'reviewedById', 'reviewNote']) {
+      expect(
+        (await post({ bookId: 'b1', message: 'Please fix this.', [field]: 'x' })).status,
+        field,
+      ).toBe(400);
+    }
+    expect((await post({ bookId: 'b1', message: 'abc' })).status).toBe(422);
+    expect((await post({ message: 'No book chosen here.' })).status).toBe(400);
     expect(calls).toEqual([]);
   });
 

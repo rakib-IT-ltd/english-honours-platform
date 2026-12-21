@@ -3,18 +3,22 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { STUDY_TEXT } from '../../lib/studyText';
-import { studyHref, studyResourceHref } from '../../lib/routes';
+import { studyHref, studyResourceHref, suggestHref } from '../../lib/routes';
+import { SUGGEST_TEXT } from '../../lib/suggestText';
 import { useContentLanguage, useLanguage } from '../providers/AppProviders';
 import { StudyIcon } from './icons';
 
 /** Navy header + clean white reading area + bottom navigation, shared by the study screens. */
 export function StudyFrame({
   bookId,
+  sectionId,
   active,
   header,
   children,
 }: {
   bookId: string;
+  /** The section being read, when there is one (the suggestion form opens on it). */
+  sectionId?: string;
   active: 'home' | 'reading' | 'notes' | null;
   header: ReactNode;
   children: ReactNode;
@@ -67,6 +71,9 @@ export function StudyFrame({
           </div>
         </div>
         {children}
+        <p className="study-suggest">
+          <Link href={suggestHref(bookId, sectionId)}>{SUGGEST_TEXT[language].link}</Link>
+        </p>
       </main>
       <nav className="study-nav" aria-label={t.studyCentre}>
         <Link href="/" aria-current={active === 'home' ? 'page' : undefined}>

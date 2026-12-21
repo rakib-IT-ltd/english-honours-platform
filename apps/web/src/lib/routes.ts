@@ -39,3 +39,12 @@ export function studyReadHref(bookId: string, sectionId: string, view?: string):
   if (view) query.set('view', view);
   return `/study/read?${query.toString()}`;
 }
+
+/** The public "Suggest an improvement" form, optionally opened on a book (and section). */
+export function suggestHref(bookId?: string, sectionId?: string): string {
+  const query = new URLSearchParams();
+  if (bookId) query.set('book', bookId);
+  if (sectionId) query.set('section', sectionId);
+  const text = query.toString();
+  return text ? `/suggest?${text}` : '/suggest';
+}

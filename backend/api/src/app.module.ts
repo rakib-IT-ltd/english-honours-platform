@@ -9,6 +9,7 @@ import { BooksModule } from './books/books.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { DepartmentsModule } from './departments/departments.module.js';
 import { HealthModule } from './health/health.module.js';
+import { SuggestionsModule } from './suggestions/suggestions.module.js';
 import { StudyModule } from './study/study.module.js';
 import { SyllabusesModule } from './syllabuses/syllabuses.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -34,6 +35,7 @@ import { PrismaModule } from './database/prisma.module.js';
     CoursesModule,
     BooksModule,
     StudyModule,
+    SuggestionsModule,
     UsersModule,
     AdminModule,
   ],

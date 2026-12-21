@@ -227,3 +227,52 @@ export interface SectionDetails {
   subtitleEn: string | null;
   subtitleBn: string | null;
 }
+
+// ---------- reader suggestions (Owner only) ----------
+
+export type SuggestionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'IMPLEMENTED';
+
+export interface Suggestion {
+  id: string;
+  message: string;
+  contact: string | null;
+  kind: string | null;
+  status: SuggestionStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  level: { id: string; nameEn: string; nameBn: string | null };
+  course: { id: string; code: string; titleEn: string; titleBn: string | null };
+  book: { id: string; titleEn: string; titleBn: string | null };
+  section: { id: string; sequence: number; titleEn: string; titleBn: string | null } | null;
+}
+
+export interface SuggestionPage {
+  items: Suggestion[];
+  total: number;
+  pageSize: number;
+  page: number;
+  statusCounts: Record<SuggestionStatus, number>;
+}
+
+export interface SuggestionFilterOptions {
+  levels: { id: string; nameEn: string; nameBn: string | null }[];
+  courses: { id: string; levelId: string; code: string; titleEn: string; titleBn: string | null }[];
+  books: { id: string; courseId: string; titleEn: string; titleBn: string | null }[];
+  sections: {
+    id: string;
+    bookId: string;
+    sequence: number;
+    titleEn: string;
+    titleBn: string | null;
+  }[];
+}
+
+export interface SuggestionFilter {
+  status?: SuggestionStatus;
+  levelId?: string;
+  courseId?: string;
+  bookId?: string;
+  sectionId?: string;
+  page?: number;
+}
