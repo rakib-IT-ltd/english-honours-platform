@@ -61,6 +61,7 @@ void main() {
     _tallScreen(tester);
     final auth = FakeAuthService(user: const SignedInUser(uid: 'u1', email: 'a@x.test'));
     final env = await buildServices(_routes(), auth: auth);
+    await env.services.account.refresh(); // the app does this once at start
     await tester.pumpWidget(MaterialApp(home: AccountScreen(services: env.services)));
     await tester.pumpAndSettle();
 
