@@ -28,7 +28,7 @@ import { plainToHtml } from '../../lib/richText';
 import { ContentFields, toBody, type FieldValues } from './ContentFields';
 import { StatusBadge } from './StatusBadge';
 
-const toValues = (revision: Revision | null): FieldValues => ({
+export const toValues = (revision: Revision | null): FieldValues => ({
   text: revision?.text ?? '',
   note: revision?.note ?? '',
   html: revision?.html ?? plainToHtml(revision?.text),

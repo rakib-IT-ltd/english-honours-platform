@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { buildApiUrl, getApiBaseUrl } from '../lib/api';
 import { forgetSections, readSavedSection, saveSection } from '../lib/studyCache';
 import type { SectionDetail } from '../types/study';
@@ -21,9 +21,13 @@ const noSubscription = () => () => undefined;
 export function useCachedSection(sectionId: string): {
   state: ItemState<SectionDetail>;
   offline: boolean;
+  /** Asks the server again (after the Owner publishes a change). */
+  refresh: () => void;
 } {
   const base = getApiBaseUrl();
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [round, setRound] = useState(0);
+  const refresh = useCallback(() => setRound((value) => value + 1), []);
   // False while rendering on the server and during hydration, so both render the same thing.
   const onDevice = useSyncExternalStore(
     noSubscription,
@@ -51,7 +55,7 @@ export function useCachedSection(sectionId: string): {
         if (!controller.signal.aborted) setAnswer({ id: sectionId, kind: 'unreachable' });
       });
     return () => controller.abort();
-  }, [base, sectionId]);
+  }, [base, sectionId, round]);
 
   const mine = answer && answer.id === sectionId ? answer : null;
   const saved = useMemo(
@@ -61,9 +65,11 @@ export function useCachedSection(sectionId: string): {
     [onDevice, sectionId, mine],
   );
 
-  if (!base || !sectionId) return { state: { status: 'idle' }, offline: false };
-  if (mine?.kind === 'live') return { state: { status: 'ok', data: mine.data }, offline: false };
-  if (mine?.kind === 'gone') return { state: { status: 'error' }, offline: false };
-  if (saved) return { state: { status: 'ok', data: saved }, offline: mine?.kind === 'unreachable' };
-  return { state: mine ? { status: 'error' } : { status: 'loading' }, offline: false };
+  if (!base || !sectionId) return { state: { status: 'idle' }, offline: false, refresh };
+  if (mine?.kind === 'live')
+    return { state: { status: 'ok', data: mine.data }, offline: false, refresh };
+  if (mine?.kind === 'gone') return { state: { status: 'error' }, offline: false, refresh };
+  if (saved)
+    return { state: { status: 'ok', data: saved }, offline: mine?.kind === 'unreachable', refresh };
+  return { state: mine ? { status: 'error' } : { status: 'loading' }, offline: false, refresh };
 }

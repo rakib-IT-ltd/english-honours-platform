@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Added (The Owner edits study pages in place)
+
+- **An "Edit" button on the reading page, visible only to the Owner.** It swaps the reading text of the
+  open resource tab for the formatting editor (every part, in each language), with **Save changes**,
+  **Save and publish** and **Cancel**. Design and layout for students are unchanged.
+- **Save changes** keeps the work as a private draft; students keep seeing the published version.
+  **Save and publish** saves, submits and approves in one step (all recorded in the audit trail), then
+  the page shows the new text. Saving again updates the same draft, so no duplicate versions appear.
+- **Protection against losing work:** leaving or reloading with unsaved changes warns first, and
+  Cancel asks before discarding. A version waiting in review is not editable here (a link opens it in the
+  admin editor).
+- **Safety is on the server.** The button is only a convenience: the draft, submit and approve routes
+  still check the signed-in role, so a hidden button is never the only protection.
+
 ### Added (Formatted text in the editor)
 
 - **A Word-like editor** replaces the plain box for long study text (everything except vocabulary and

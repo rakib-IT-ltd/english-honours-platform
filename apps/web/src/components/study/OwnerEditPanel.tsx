@@ -1,0 +1,256 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useAdminLoad } from '../../hooks/useAdminLoad';
+import { act, AdminApiError, decide, getSection, saveDraft } from '../../lib/adminApi';
+import { languagesOf, submissionProblems } from '../../lib/adminRules';
+import type { AdminSection, AdminUnit, Lang } from '../../types/admin';
+import type { StudyKind } from '../../types/study';
+import { ContentFields, toBody, type FieldValues } from '../admin/ContentFields';
+import { StatusBadge } from '../admin/StatusBadge';
+import { editHref } from '../../lib/routes';
+import { toValues } from '../admin/UnitEditor';
+
+const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', bn: 'বাংলা' };
+
+interface Block {
+  key: string;
+  unit: AdminUnit;
+  language: Lang;
+  /** The version being edited: the open draft, else what students see now. */
+  start: ReturnType<typeof toValues>;
+}
+
+function blocksOf(section: AdminSection, kind: StudyKind): Block[] {
+  return section.units
+    .filter((unit) => unit.kind === kind && !unit.archivedAt)
+    .flatMap((unit) =>
+      languagesOf(kind).map((language) => {
+        const { working, published } = unit.languages[language];
+        return {
+          key: `${unit.id}:${language}`,
+          unit,
+          language,
+          start: toValues(working ?? published),
+        };
+      }),
+    );
+}
+
+function Editing({
+  section,
+  kind,
+  onClose,
+  onPublished,
+  onSaved,
+}: {
+  section: AdminSection;
+  kind: StudyKind;
+  onClose: () => void;
+  onPublished: () => void;
+  onSaved: () => void;
+}) {
+  const blocks = blocksOf(section, kind);
+  const [values, setValues] = useState<Record<string, FieldValues>>(() =>
+    Object.fromEntries(blocks.map((block) => [block.key, block.start])),
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const isDirty = (block: Block) => {
+    const now = values[block.key] ?? block.start;
+    return (
+      now.text !== block.start.text ||
+      now.note !== block.start.note ||
+      now.html !== block.start.html
+    );
+  };
+  const anyDirty = blocks.some(isDirty);
+
+  useEffect(() => {
+    if (!anyDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [anyDirty]);
+
+  const cancel = () => {
+    if (anyDirty && !window.confirm('Discard your changes?')) return;
+    onClose();
+  };
+
+  async function save(publish: boolean) {
+    setError(null);
+    setMessage(null);
+    // A block is handled when it changed, or (publishing) when it holds an earlier private draft.
+    const todo = blocks.filter((block) => {
+      const { working } = block.unit.languages[block.language];
+      if (working && working.status !== 'DRAFT') return false;
+      return isDirty(block) || (publish && working?.status === 'DRAFT');
+    });
+    if (todo.length === 0) {
+      setMessage('Nothing to save.');
+      return;
+    }
+    if (publish) {
+      const problems = todo.flatMap((block) =>
+        submissionProblems(kind, block.language, values[block.key] ?? block.start).map(
+          (problem) => `${LANGUAGE_NAMES[block.language]}: ${problem}`,
+        ),
+      );
+      if (problems.length > 0) {
+        setError(problems.join('. '));
+        return;
+      }
+    }
+    setBusy(true);
+    try {
+      for (const block of todo) {
+        const { working } = block.unit.languages[block.language];
+        let revision = working;
+        if (isDirty(block)) {
+          revision = await saveDraft(block.unit.id, block.language, {
+            ...toBody(kind, block.language, values[block.key] ?? block.start),
+            expectedUpdatedAt: working ? working.updatedAt : null,
+          });
+        }
+        if (publish && revision) {
+          await act(revision.id, 'submit');
+          await decide(revision.id, 'approve-and-publish', null);
+        }
+      }
+      if (publish) onPublished();
+      else {
+        onSaved();
+        setMessage('Saved as a private draft. Students still see the published version.');
+      }
+    } catch (failure) {
+      setError(failure instanceof AdminApiError ? failure.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (blocks.length === 0) {
+    return (
+      <div className="owner-edit">
+        <p className="muted">There is nothing to edit here yet.</p>
+        <button type="button" className="study-secondary" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="owner-edit">
+      {blocks.map((block) => {
+        const { working, published } = block.unit.languages[block.language];
+        const locked = Boolean(working && working.status !== 'DRAFT');
+        return (
+          <section key={block.key} className="owner-edit-block">
+            <h3>
+              Part {block.unit.sequence} · {LANGUAGE_NAMES[block.language]}{' '}
+              {working ? <StatusBadge status={working.status} /> : null}
+            </h3>
+            {!working && !published ? (
+              <p className="admin-note">Not written yet in this language.</p>
+            ) : null}
+            {working?.status === 'DRAFT' && published ? (
+              <p className="admin-note">
+                A private draft is open. Students see the published version.
+              </p>
+            ) : null}
+            {locked ? (
+              <p className="admin-note">
+                This version is waiting in review.{' '}
+                <Link href={editHref(section.id, block.unit.id, block.language)}>
+                  Open it in the admin editor
+                </Link>
+              </p>
+            ) : (
+              <ContentFields
+                kind={kind}
+                language={block.language}
+                values={values[block.key] ?? block.start}
+                onChange={(next) => setValues((current) => ({ ...current, [block.key]: next }))}
+                disabled={busy}
+                idPrefix={`owner-${block.key}`}
+              />
+            )}
+          </section>
+        );
+      })}
+      {error ? (
+        <p role="alert" className="admin-error">
+          {error}
+        </p>
+      ) : null}
+      {message ? <p role="status">{message}</p> : null}
+      <div className="study-actions owner-edit-actions">
+        <button
+          type="button"
+          className="study-secondary"
+          disabled={busy || !anyDirty}
+          onClick={() => void save(false)}
+        >
+          Save changes
+        </button>
+        <button
+          type="button"
+          className="study-primary"
+          disabled={busy}
+          onClick={() => void save(true)}
+        >
+          Save and publish
+        </button>
+        <button type="button" className="study-secondary" disabled={busy} onClick={cancel}>
+          Cancel
+        </button>
+      </div>
+      <p className="admin-note">
+        “Save changes” keeps your work as a private draft. Students only see a change after “Save
+        and publish”.
+      </p>
+    </div>
+  );
+}
+
+/** The Owner's in-place editor for one resource of one section, shown instead of the reading text. */
+export function OwnerEditPanel({
+  sectionId,
+  kind,
+  onClose,
+  onPublished,
+}: {
+  sectionId: string;
+  kind: StudyKind;
+  onClose: () => void;
+  onPublished: () => void;
+}) {
+  const { state, reload } = useAdminLoad(`owner-edit:${sectionId}`, () => getSection(sectionId));
+  if (state.status === 'loading' || state.status === 'idle') return <p role="status">Loading…</p>;
+  if (state.status === 'error') {
+    return (
+      <div className="owner-edit">
+        <p role="alert" className="admin-error">
+          {state.error.message}
+        </p>
+        <button type="button" className="study-secondary" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    );
+  }
+  return (
+    <Editing
+      section={state.data}
+      kind={kind}
+      onClose={onClose}
+      onPublished={onPublished}
+      onSaved={reload}
+    />
+  );
+}

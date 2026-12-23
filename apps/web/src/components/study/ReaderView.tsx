@@ -10,7 +10,8 @@ import { studyHref, studyReadHref } from '../../lib/routes';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { CENTRAL_IDEA_COLOUR, RESOURCES, resourceBySlug, type StudyKind } from '../../types/study';
-import { useLanguage } from '../providers/AppProviders';
+import { useAuth, useLanguage } from '../providers/AppProviders';
+import { OwnerEditPanel } from './OwnerEditPanel';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
 import { StudyItems } from './StudyItems';
@@ -29,7 +30,10 @@ export function ReaderView() {
   const view = params.get('view');
   const { connected, book } = useStudyBook(bookId);
   const mine = useMyStudy(bookId);
-  const { state: section, offline } = useCachedSection(sectionId);
+  const { state: section, offline, refresh } = useCachedSection(sectionId);
+  const { me } = useAuth();
+  const isOwner = me?.role === 'OWNER';
+  const [editingKey, setEditingKey] = useState<string | null>(null);
 
   // Opening a section counts as progress (when signed in).
   const { markOpened, canSave } = mine;
@@ -215,14 +219,37 @@ export function ReaderView() {
                   </span>
                 </div>
               </div>
-            ) : active ? (
-              <StudyItems
-                kind={active.kind as StudyKind}
-                items={items.filter((item) => item.kind === active.kind)}
-                language={language}
+            ) : active && isOwner && editingKey === `${sectionId}:${active.kind}` ? (
+              <OwnerEditPanel
                 sectionId={sectionId}
-                banglaExplanation={items.filter((item) => item.kind === 'BANGLA_EXPLANATION')}
+                kind={active.kind as StudyKind}
+                onClose={() => setEditingKey(null)}
+                onPublished={() => {
+                  setEditingKey(null);
+                  refresh();
+                }}
               />
+            ) : active ? (
+              <>
+                {isOwner ? (
+                  <p className="owner-edit-bar">
+                    <button
+                      type="button"
+                      className="study-secondary"
+                      onClick={() => setEditingKey(`${sectionId}:${active.kind}`)}
+                    >
+                      Edit
+                    </button>
+                  </p>
+                ) : null}
+                <StudyItems
+                  kind={active.kind as StudyKind}
+                  items={items.filter((item) => item.kind === active.kind)}
+                  language={language}
+                  sectionId={sectionId}
+                  banglaExplanation={items.filter((item) => item.kind === 'BANGLA_EXPLANATION')}
+                />
+              </>
             ) : (
               <p className="muted">{t.noMaterial}</p>
             )}

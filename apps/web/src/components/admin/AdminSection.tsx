@@ -16,6 +16,7 @@ import {
 import type { AdminUnit, Lang } from '../../types/admin';
 import type { StudyKind } from '../../types/study';
 import { AdminGate } from './AdminGate';
+import { editHref } from '../../lib/routes';
 import { ContentFields, toBody, type FieldValues } from './ContentFields';
 import { StatusBadge } from './StatusBadge';
 
@@ -27,11 +28,6 @@ function preview(unit: AdminUnit): string {
     unit.languages.bn.published;
   const text = (revision?.text ?? revision?.note ?? '').replace(/\s+/g, ' ').trim();
   return text.length > 90 ? `${text.slice(0, 90)}…` : text || '(empty)';
-}
-
-function editHref(sectionId: string, itemId: string, language: Lang): string {
-  const query = new URLSearchParams({ section: sectionId, item: itemId, lang: language });
-  return `/admin/edit?${query.toString()}`;
 }
 
 function AddUnit({ sectionId }: { sectionId: string }) {

@@ -2268,3 +2268,25 @@ a.link-button {
 .rte-content .selectedCell {
   background: var(--blue-tint);
 }
+
+/* ---------- The Owner's in-place editor on study pages ---------- */
+.owner-edit-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.5rem;
+}
+.owner-edit-block {
+  margin: 0 0 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.owner-edit-block h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.owner-edit-actions {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding: 0.5rem 0;
+}

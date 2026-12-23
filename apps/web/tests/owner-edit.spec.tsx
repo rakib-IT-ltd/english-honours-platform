@@ -1,0 +1,186 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { AdminSection, Revision } from '../src/types/admin';
+
+const api = vi.hoisted(() => ({
+  getSection: vi.fn(),
+  saveDraft: vi.fn(),
+  act: vi.fn(),
+  decide: vi.fn(),
+}));
+vi.mock('../src/lib/adminApi', async () => {
+  const real = await vi.importActual<typeof import('../src/lib/adminApi')>('../src/lib/adminApi');
+  return { ...real, ...api };
+});
+// The formatting editor has its own tests; a plain box stands in for it here.
+vi.mock('../src/components/admin/RichTextEditor', () => ({
+  RichTextEditor: ({
+    id,
+    label,
+    value,
+    onChange,
+    disabled,
+  }: {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (html: string) => void;
+    disabled?: boolean;
+  }) => (
+    <textarea
+      id={id}
+      aria-label={label}
+      defaultValue={value.replace(/<[^>]+>/g, '')}
+      disabled={disabled}
+      onChange={(event) => onChange(`<p>${event.target.value}</p>`)}
+    />
+  ),
+}));
+
+import { OwnerEditPanel } from '../src/components/study/OwnerEditPanel';
+
+// Clearly labelled TEST data only: not real academic material.
+const revision = (over: Partial<Revision>): Revision => ({
+  id: 'r1',
+  itemId: 'u1',
+  language: 'en',
+  versionNumber: 1,
+  status: 'PUBLISHED',
+  text: 'Test published text',
+  note: null,
+  origin: 'HUMAN',
+  authorId: 'me',
+  lastEditedById: 'me',
+  reviewComment: null,
+  reviewerName: null,
+  submittedAt: null,
+  publishedAt: '2026-01-01T00:00:00.000Z',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-02T00:00:00.000Z',
+  ...over,
+});
+
+const section = (working: Revision | null): AdminSection => ({
+  id: 's1',
+  bookId: 'b1',
+  sequence: 1,
+  titleEn: 'Test section',
+  titleBn: null,
+  publicationStatus: 'PUBLISHED',
+  contentUpdatedAt: null,
+  units: [
+    {
+      id: 'u1',
+      kind: 'SUMMARY',
+      sequence: 1,
+      archivedAt: null,
+      supportsItemId: null,
+      languages: {
+        en: { published: revision({}), working },
+        bn: { published: null, working: null },
+      },
+    },
+  ],
+});
+
+beforeEach(() => {
+  Object.values(api).forEach((mock) => mock.mockReset());
+  api.getSection.mockResolvedValue(section(null));
+});
+afterEach(cleanup);
+
+const setup = () => {
+  const onClose = vi.fn();
+  const onPublished = vi.fn();
+  render(
+    <OwnerEditPanel sectionId="s1" kind="SUMMARY" onClose={onClose} onPublished={onPublished} />,
+  );
+  return { onClose, onPublished };
+};
+const type = async (value: string) =>
+  fireEvent.change(await screen.findByLabelText(/Summary/, { selector: '#owner-u1\\:en-text' }), {
+    target: { value },
+  });
+
+describe('the Owner editing a study page in place', () => {
+  it('opens with the published text', async () => {
+    setup();
+    const box = (await screen.findByLabelText(/Summary/, {
+      selector: '#owner-u1\\:en-text',
+    })) as HTMLTextAreaElement;
+    expect(box.value).toBe('Test published text');
+  });
+
+  it('keeps "Save changes" private: a draft is saved and nothing is published', async () => {
+    api.saveDraft.mockResolvedValue(revision({ status: 'DRAFT' }));
+    setup();
+    await type('Changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.saveDraft).toHaveBeenCalled());
+    expect(api.saveDraft).toHaveBeenCalledWith('u1', 'en', {
+      html: '<p>Changed</p>',
+      note: null,
+      expectedUpdatedAt: null,
+    });
+    expect(api.act).not.toHaveBeenCalled();
+    expect(api.decide).not.toHaveBeenCalled();
+  });
+
+  it('"Save and publish" saves, submits and approves in one go', async () => {
+    api.saveDraft.mockResolvedValue(revision({ id: 'r2', status: 'DRAFT' }));
+    api.act.mockResolvedValue(revision({ id: 'r2', status: 'SUBMITTED' }));
+    api.decide.mockResolvedValue(revision({ id: 'r2' }));
+    const { onPublished } = setup();
+    await type('Changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    await waitFor(() => expect(onPublished).toHaveBeenCalled());
+    expect(api.act).toHaveBeenCalledWith('r2', 'submit');
+    expect(api.decide).toHaveBeenCalledWith('r2', 'approve-and-publish', null);
+  });
+
+  it('updates the existing draft instead of creating another one', async () => {
+    api.getSection.mockResolvedValue(
+      section(revision({ id: 'r9', status: 'DRAFT', text: 'Test draft' })),
+    );
+    api.saveDraft.mockResolvedValue(revision({ id: 'r9', status: 'DRAFT' }));
+    setup();
+    await type('Again');
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.saveDraft).toHaveBeenCalled());
+    expect(api.saveDraft.mock.calls[0]?.[2].expectedUpdatedAt).toBe('2026-01-02T00:00:00.000Z');
+  });
+
+  it('shows the server message and does not close when saving fails', async () => {
+    const { AdminApiError } = await import('../src/lib/adminApi');
+    api.saveDraft.mockRejectedValue(new AdminApiError(403, 'Not allowed'));
+    const { onPublished } = setup();
+    await type('Changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Not allowed');
+    expect(onPublished).not.toHaveBeenCalled();
+  });
+
+  it('asks before throwing changes away, and closes at once when there are none', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onClose } = setup();
+    await screen.findByRole('button', { name: 'Cancel' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(confirm).not.toHaveBeenCalled();
+
+    await type('Changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(confirm).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not let a version that is waiting in review be edited here', async () => {
+    api.getSection.mockResolvedValue(section(revision({ id: 'r5', status: 'SUBMITTED' })));
+    setup();
+    expect(await screen.findByText(/waiting in review/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Summary/, { selector: '#owner-u1\\:en-text' })).toBeNull();
+  });
+});

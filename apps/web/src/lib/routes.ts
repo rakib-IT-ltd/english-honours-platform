@@ -48,3 +48,9 @@ export function suggestHref(bookId?: string, sectionId?: string): string {
   const text = query.toString();
   return text ? `/suggest?${text}` : '/suggest';
 }
+
+/** The admin editor for one part of a section in one language. */
+export function editHref(sectionId: string, itemId: string, language: 'en' | 'bn'): string {
+  const query = new URLSearchParams({ section: sectionId, item: itemId, lang: language });
+  return `/admin/edit?${query.toString()}`;
+}
