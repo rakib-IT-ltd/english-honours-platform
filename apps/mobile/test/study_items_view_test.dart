@@ -96,4 +96,22 @@ void main() {
     expect(find.text('Test original paragraph.'), findsOneWidget);
     expect(find.text('The Bangla version is not available yet.'), findsOneWidget);
   });
+  testWidgets('formatted text is drawn with its formatting; plain units are unchanged', (tester) async {
+    final section = sectionWith([
+      {
+        'id': 'f',
+        'kind': 'SUMMARY',
+        'sequence': 1,
+        'languages': {
+          'en': {'text': 'Test plain twin', 'html': '<p>Test <strong>formatted</strong> text</p>', 'note': null},
+          'bn': null,
+        },
+      },
+      unit('p', 'SUMMARY', en: 'Test plain unit'),
+    ]);
+    await tester.pumpWidget(Harness(section: section));
+    expect(find.textContaining('Test formatted text', findRichText: true), findsOneWidget);
+    expect(find.text('Test plain twin'), findsNothing);
+    expect(find.text('Test plain unit'), findsOneWidget);
+  });
 }

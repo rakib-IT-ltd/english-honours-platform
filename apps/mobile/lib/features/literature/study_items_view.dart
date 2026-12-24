@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/study.dart';
+import '../../shared/rich_text/rich_html.dart';
 
 /// The study material of one section, one expandable block per kind. Which language each unit shows
 /// is separate from the app language: the study-material setting is the default and each unit has its
@@ -87,7 +88,8 @@ class StudyItemsView extends StatelessWidget {
       case StudyKind.banglaExplanation:
         return [
           for (final item in items)
-            if (item.bn?.text != null) ..._paragraphs(context, item.bn!.text!, 'bn'),
+            if (item.bn?.text != null)
+              ..._paragraphs(context, item.bn!.text!, 'bn', html: item.bn!.html),
         ];
       case StudyKind.vocabulary:
         return [
@@ -140,12 +142,17 @@ class StudyItemsView extends StatelessWidget {
     String text,
     String language, {
     bool serif = false,
+    String? html,
   }) {
     final base = Theme.of(context).textTheme.bodyLarge;
     final style = base?.copyWith(
       fontFamily: serif ? serifFamily : null,
       height: language == 'bn' ? 1.85 : (serif ? 1.75 : 1.65),
     );
+    // Formatted text (from the website's editor) is drawn by the small reader; plain text as before.
+    if (html != null && html.trim().isNotEmpty) {
+      return [RichHtml(html: html, style: style)];
+    }
     return [
       for (final paragraph in text.split(RegExp(r'\n{2,}')).map((p) => p.trim()).where((p) => p.isNotEmpty))
         Padding(
@@ -195,7 +202,7 @@ class StudyItemsView extends StatelessWidget {
     final text = (shown == 'bn' ? bn : en)!.text!;
     final body = [
       if (en != null && bn != null) _switch(item.id, shown),
-      ..._paragraphs(context, text, shown),
+      ..._paragraphs(context, text, shown, html: (shown == 'bn' ? bn : en)!.html),
       if (shown != requested) _unavailable(context, requested),
     ];
     if (item.kind != StudyKind.centralIdea) return body;
@@ -234,10 +241,12 @@ class StudyItemsView extends StatelessWidget {
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
-        for (final item in explanation) ..._paragraphs(context, item.bn!.text!, 'bn'),
+        for (final item in explanation)
+          ..._paragraphs(context, item.bn!.text!, 'bn', html: item.bn!.html),
       ] else
         for (final item in items)
-          if (item.en?.text != null) ..._paragraphs(context, item.en!.text!, 'en', serif: true),
+          if (item.en?.text != null)
+            ..._paragraphs(context, item.en!.text!, 'en', serif: true, html: item.en!.html),
       if (missing) _unavailable(context, 'bn'),
     ];
   }

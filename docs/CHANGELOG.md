@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added (Formatted study text on Android)
+
+- The Android app now shows the website's formatted text: bold, italic, underline, strikethrough,
+  colours, highlight, headings, alignment, indent, spacing, bullet / numbered / nested lists, quotes,
+  dividers and tables, in English and Bangla. Plain units look exactly as before, and an older reply
+  without formatted text still reads.
+- Done with a small built-in reader for the few tags the server allows (no new package). Links are shown
+  but not yet opened (needs `url_launcher`, on the list). Quotation text, questions and vocabulary keep
+  showing as plain text for now.
+
 ### Added (The Owner edits study pages in place)
 
 - **An "Edit" button on the reading page, visible only to the Owner.** It swaps the reading text of the

@@ -28,9 +28,13 @@ String? _text(Object? value) => value is String ? value : null;
 
 /// One published version of a study unit in one language.
 class LanguageVersion {
-  const LanguageVersion({this.text, this.note});
+  const LanguageVersion({this.text, this.html, this.note});
 
+  /// Always the plain text (also the fallback when there is no formatted version).
   final String? text;
+
+  /// The formatted version, already cleaned by the server; null for plain units.
+  final String? html;
   final String? note;
 
   bool get isEmpty => (text == null || text!.isEmpty) && (note == null || note!.isEmpty);
@@ -53,7 +57,11 @@ class StudyItem {
       if (block is Map<String, dynamic>) {
         final sent = block[language];
         if (sent is Map<String, dynamic>) {
-          found = LanguageVersion(text: _text(sent['text']), note: _text(sent['note']));
+          found = LanguageVersion(
+            text: _text(sent['text']),
+            html: _text(sent['html']),
+            note: _text(sent['note']),
+          );
         }
       } else {
         found = LanguageVersion(text: _text(json[textKey]), note: _text(json[noteKey]));
