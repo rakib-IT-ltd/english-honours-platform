@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({
   saveDraft: vi.fn(),
   act: vi.fn(),
   decide: vi.fn(),
+  createUnit: vi.fn(),
 }));
 vi.mock('../src/lib/adminApi', async () => {
   const real = await vi.importActual<typeof import('../src/lib/adminApi')>('../src/lib/adminApi');
@@ -182,5 +183,58 @@ describe('the Owner editing a study page in place', () => {
     setup();
     expect(await screen.findByText(/waiting in review/)).toBeTruthy();
     expect(screen.queryByLabelText(/Summary/, { selector: '#owner-u1\\:en-text' })).toBeNull();
+  });
+});
+
+describe('adding a part from the study page', () => {
+  it('creates a new part and publishes it, for a resource that has nothing yet', async () => {
+    api.getSection.mockResolvedValue({ ...section(null), units: [] });
+    api.createUnit.mockResolvedValue({
+      itemId: 'u9',
+      sequence: 1,
+      revision: revision({ id: 'r9', itemId: 'u9', status: 'DRAFT' }),
+    });
+    api.act.mockResolvedValue(revision({ id: 'r9', status: 'SUBMITTED' }));
+    api.decide.mockResolvedValue(revision({ id: 'r9' }));
+    const { onPublished } = setup();
+    // with nothing there yet, the new-part box is already open
+    const box = await screen.findByLabelText(/Summary/, { selector: '#owner-new-text' });
+    fireEvent.change(box, { target: { value: 'Brand new' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    await waitFor(() => expect(onPublished).toHaveBeenCalled());
+    expect(api.createUnit).toHaveBeenCalledWith('s1', {
+      kind: 'SUMMARY',
+      language: 'en',
+      html: '<p>Brand new</p>',
+      note: null,
+    });
+    expect(api.act).toHaveBeenCalledWith('r9', 'submit');
+    expect(api.decide).toHaveBeenCalledWith('r9', 'approve-and-publish', null);
+  });
+
+  it('saves a new part as a private draft without publishing it', async () => {
+    api.createUnit.mockResolvedValue({
+      itemId: 'u9',
+      sequence: 2,
+      revision: revision({ id: 'r9', status: 'DRAFT' }),
+    });
+    setup();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a part' }));
+    fireEvent.change(await screen.findByLabelText(/Summary/, { selector: '#owner-new-text' }), {
+      target: { value: 'Another' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.createUnit).toHaveBeenCalled());
+    expect(api.act).not.toHaveBeenCalled();
+    expect(api.decide).not.toHaveBeenCalled();
+  });
+
+  it('does not create an empty part', async () => {
+    api.getSection.mockResolvedValue({ ...section(null), units: [] });
+    setup();
+    await screen.findByLabelText(/Summary/, { selector: '#owner-new-text' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
+    expect(await screen.findByText('Nothing to save.')).toBeTruthy();
+    expect(api.createUnit).not.toHaveBeenCalled();
   });
 });

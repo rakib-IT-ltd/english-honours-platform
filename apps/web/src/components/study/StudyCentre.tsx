@@ -10,7 +10,8 @@ import { STUDY_TEXT } from '../../lib/studyText';
 import { studyReadHref, studyResourceHref } from '../../lib/routes';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, type SectionSummary } from '../../types/study';
-import { useLanguage } from '../providers/AppProviders';
+import { useAuth, useLanguage } from '../providers/AppProviders';
+import { OwnerSectionList } from './OwnerSectionList';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
 
@@ -40,6 +41,8 @@ export function StudyCentre() {
   const backHref = rawBack && rawBack.startsWith('/') && !rawBack.startsWith('//') ? rawBack : '/';
   const { connected, book, sections } = useStudyBook(bookId);
   const mine = useMyStudy(bookId);
+  const { me } = useAuth();
+  const isOwner = me?.role === 'OWNER';
 
   const list = useMemo(() => (sections.status === 'ok' ? sections.data : []), [sections]);
   const available = useMemo(
@@ -124,7 +127,7 @@ export function StudyCentre() {
           <h2 className="study-h3">{t.studyResources}</h2>
           <div className="study-grid">
             {RESOURCES.map((resource) => {
-              const enabled = resource.kind === 'NOTES' || available.has(resource.kind);
+              const enabled = isOwner || resource.kind === 'NOTES' || available.has(resource.kind);
               const style = { background: resource.background, color: resource.accent };
               const inner = (
                 <>
@@ -189,11 +192,13 @@ export function StudyCentre() {
               </ol>
             </>
           ) : null}
+          {isOwner ? <OwnerSectionList bookId={bookId} /> : null}
           <p>
             <Link href={backHref}>← {STRINGS[language].backToSyllabus}</Link>
           </p>
         </>
       ) : null}
+      {isOwner && bookId && book.status === 'error' ? <OwnerSectionList bookId={bookId} /> : null}
     </StudyFrame>
   );
 }

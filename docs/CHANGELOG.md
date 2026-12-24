@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed (Header button, and every book can be filled in from the study pages)
+
+- **"Suggest an improvement" is now a gold button in the site menu, right beside Contact** (English and
+  Bangla), so it is easy to see from the home page and every other page.
+- **The Owner can now work on any book, not only the ones that already have material.** On the study
+  centre and on each resource page the Owner sees all study resources as open tiles and a list of every
+  section of the book, drafts included, with an "Add a section" form (new sections are private drafts).
+  A section that is not published opens for the Owner only, with every resource tab, the same editor and
+  a clear "only you can see it" notice. Inside any resource, "Add a part" creates a new part (saved as a
+  private draft, or saved and published). Students see no change: they still see only what is published.
+
 ### Added (Formatted study text on Android)
 
 - The Android app now shows the website's formatted text: bold, italic, underline, strikethrough,

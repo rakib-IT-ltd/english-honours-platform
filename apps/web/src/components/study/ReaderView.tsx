@@ -11,6 +11,7 @@ import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { CENTRAL_IDEA_COLOUR, RESOURCES, resourceBySlug, type StudyKind } from '../../types/study';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { OwnerDraftReader } from './OwnerDraftReader';
 import { OwnerEditPanel } from './OwnerEditPanel';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
@@ -44,8 +45,8 @@ export function ReaderView() {
   const items = section.status === 'ok' ? section.data.items : [];
   const kindsHere = new Set(items.map((item) => item.kind));
   const tabs = [
-    ...RESOURCES.filter((r) => r.kind === 'NOTES' || kindsHere.has(r.kind as StudyKind)),
-    ...(kindsHere.has('CENTRAL_IDEA')
+    ...RESOURCES.filter((r) => isOwner || r.kind === 'NOTES' || kindsHere.has(r.kind as StudyKind)),
+    ...(isOwner || kindsHere.has('CENTRAL_IDEA')
       ? [
           {
             kind: 'CENTRAL_IDEA' as const,
@@ -140,6 +141,11 @@ export function ReaderView() {
 
   const go = (id: string | null) =>
     id ? router.push(studyReadHref(bookId, id, active ? slugOf(active) : undefined)) : undefined;
+
+  // A section that is not published yet is private: only the Owner can open it, to write it.
+  if (isOwner && section.status === 'error' && sectionId && bookId) {
+    return <OwnerDraftReader bookId={bookId} sectionId={sectionId} />;
+  }
 
   return (
     <StudyFrame bookId={bookId} sectionId={sectionId} active="reading" header={header}>

@@ -2290,3 +2290,18 @@ a.link-button {
   background: #fff;
   padding: 0.5rem 0;
 }
+
+/* ---------- "Suggest an improvement": a clear button in the header menu, beside Contact ---------- */
+.main-nav a.nav-suggest {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.4rem 1rem;
+  text-decoration: none;
+}
+.main-nav a.nav-suggest:hover,
+.main-nav a.nav-suggest:focus-visible {
+  text-decoration: underline;
+}

@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
-import { act, AdminApiError, decide, getSection, saveDraft } from '../../lib/adminApi';
+import { act, AdminApiError, createUnit, decide, getSection, saveDraft } from '../../lib/adminApi';
 import { languagesOf, submissionProblems } from '../../lib/adminRules';
 import type { AdminSection, AdminUnit, Lang } from '../../types/admin';
 import type { StudyKind } from '../../types/study';
 import { ContentFields, toBody, type FieldValues } from '../admin/ContentFields';
 import { StatusBadge } from '../admin/StatusBadge';
 import { editHref } from '../../lib/routes';
+import { htmlIsEmpty, usesRichEditor } from '../../lib/richText';
 import { toValues } from '../admin/UnitEditor';
 
 const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', bn: 'বাংলা' };
@@ -58,6 +59,20 @@ function Editing({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // A new part (its own unit). Shown automatically when this resource has nothing yet.
+  const [adding, setAdding] = useState(blocks.length === 0);
+  const languages = languagesOf(kind);
+  const [newLanguage, setNewLanguage] = useState<Lang>(languages[0] ?? 'en');
+  const [fresh, setFresh] = useState<FieldValues>({ text: '', note: '', html: '' });
+  const freshLanguage: Lang = languages.includes(newLanguage)
+    ? newLanguage
+    : (languages[0] ?? 'en');
+  const freshHasContent =
+    (adding &&
+      (usesRichEditor(kind, freshLanguage)
+        ? !htmlIsEmpty(fresh.html)
+        : fresh.text.trim() !== '')) ||
+    (adding && fresh.note.trim() !== '');
 
   const isDirty = (block: Block) => {
     const now = values[block.key] ?? block.start;
@@ -67,7 +82,7 @@ function Editing({
       now.html !== block.start.html
     );
   };
-  const anyDirty = blocks.some(isDirty);
+  const anyDirty = blocks.some(isDirty) || freshHasContent;
 
   useEffect(() => {
     if (!anyDirty) return;
@@ -90,14 +105,21 @@ function Editing({
       if (working && working.status !== 'DRAFT') return false;
       return isDirty(block) || (publish && working?.status === 'DRAFT');
     });
-    if (todo.length === 0) {
+    if (todo.length === 0 && !freshHasContent) {
       setMessage('Nothing to save.');
       return;
     }
     if (publish) {
-      const problems = todo.flatMap((block) =>
-        submissionProblems(kind, block.language, values[block.key] ?? block.start).map(
-          (problem) => `${LANGUAGE_NAMES[block.language]}: ${problem}`,
+      const freshProblems = freshHasContent
+        ? submissionProblems(kind, freshLanguage, fresh).map(
+            (problem) => `New part (${LANGUAGE_NAMES[freshLanguage]}): ${problem}`,
+          )
+        : [];
+      const problems = freshProblems.concat(
+        todo.flatMap((block) =>
+          submissionProblems(kind, block.language, values[block.key] ?? block.start).map(
+            (problem) => `${LANGUAGE_NAMES[block.language]}: ${problem}`,
+          ),
         ),
       );
       if (problems.length > 0) {
@@ -121,6 +143,17 @@ function Editing({
           await decide(revision.id, 'approve-and-publish', null);
         }
       }
+      if (freshHasContent) {
+        const created = await createUnit(section.id, {
+          kind,
+          language: freshLanguage,
+          ...toBody(kind, freshLanguage, fresh),
+        });
+        if (publish) {
+          await act(created.revision.id, 'submit');
+          await decide(created.revision.id, 'approve-and-publish', null);
+        }
+      }
       if (publish) onPublished();
       else {
         onSaved();
@@ -131,17 +164,6 @@ function Editing({
     } finally {
       setBusy(false);
     }
-  }
-
-  if (blocks.length === 0) {
-    return (
-      <div className="owner-edit">
-        <p className="muted">There is nothing to edit here yet.</p>
-        <button type="button" className="study-secondary" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    );
   }
 
   return (
@@ -183,6 +205,51 @@ function Editing({
           </section>
         );
       })}
+      {adding ? (
+        <section className="owner-edit-block">
+          <h3>New part</h3>
+          {languages.length > 1 ? (
+            <div className="admin-field">
+              <label htmlFor="owner-new-language">Language</label>
+              <select
+                id="owner-new-language"
+                value={freshLanguage}
+                disabled={busy}
+                onChange={(event) => {
+                  setNewLanguage(event.target.value as Lang);
+                  setFresh({ text: '', note: '', html: '' });
+                }}
+              >
+                {languages.map((option) => (
+                  <option key={option} value={option}>
+                    {LANGUAGE_NAMES[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+          <ContentFields
+            key={`new-${kind}-${freshLanguage}`}
+            kind={kind}
+            language={freshLanguage}
+            values={fresh}
+            onChange={setFresh}
+            disabled={busy}
+            idPrefix="owner-new"
+          />
+        </section>
+      ) : (
+        <p>
+          <button
+            type="button"
+            className="study-secondary"
+            disabled={busy}
+            onClick={() => setAdding(true)}
+          >
+            Add a part
+          </button>
+        </p>
+      )}
       {error ? (
         <p role="alert" className="admin-error">
           {error}

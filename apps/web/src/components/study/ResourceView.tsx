@@ -10,7 +10,8 @@ import { studyHref, studyReadHref, studyResourceHref } from '../../lib/routes';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, resourceBySlug, type ResourceSection, type StudyKind } from '../../types/study';
-import { useLanguage } from '../providers/AppProviders';
+import { useAuth, useLanguage } from '../providers/AppProviders';
+import { OwnerSectionList } from './OwnerSectionList';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
 import { StudyItems } from './StudyItems';
@@ -25,6 +26,8 @@ export function ResourceView() {
   const resource = resourceBySlug(params.get('kind'));
   const { connected, book, sections } = useStudyBook(bookId);
   const mine = useMyStudy(bookId);
+  const { me } = useAuth();
+  const isOwner = me?.role === 'OWNER';
 
   const base = getApiBaseUrl();
   const isNotes = resource?.kind === 'NOTES';
@@ -137,6 +140,9 @@ export function ResourceView() {
             ))}
           </div>
         )
+      ) : null}
+      {isOwner && bookId && resource && !isNotes ? (
+        <OwnerSectionList bookId={bookId} view={resource.slug} />
       ) : null}
     </StudyFrame>
   );
