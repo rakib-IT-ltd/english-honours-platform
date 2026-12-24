@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { useApiList } from '../../hooks/useApiList';
 import { useMyStudy } from '../../hooks/useMyStudy';
 import { useStudyBook } from '../../hooks/useStudyBook';
@@ -11,7 +12,7 @@ import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, resourceBySlug, type ResourceSection, type StudyKind } from '../../types/study';
 import { useAuth, useLanguage } from '../providers/AppProviders';
-import { OwnerSectionList } from './OwnerSectionList';
+import { OwnerResourceSections } from './OwnerResourceSections';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
 import { StudyItems } from './StudyItems';
@@ -31,9 +32,15 @@ export function ResourceView() {
 
   const base = getApiBaseUrl();
   const isNotes = resource?.kind === 'NOTES';
+  // After the Owner publishes a change the students' copy is asked for again (a new address).
+  const [round, setRound] = useState(0);
   const url =
     base && bookId && resource && !isNotes
-      ? buildApiUrl(base, `books/${encodeURIComponent(bookId)}/resources/${resource.kind}`)
+      ? buildApiUrl(
+          base,
+          `books/${encodeURIComponent(bookId)}/resources/${resource.kind}`,
+          round > 0 ? { r: String(round) } : {},
+        )
       : null;
   const content = useApiList<ResourceSection>(url);
 
@@ -50,8 +57,8 @@ export function ResourceView() {
   let message: string | null = null;
   if (!resource || !bookId) message = t.loadError;
   else if (!connected) message = t.notConnected;
-  else if (!isNotes && content.status === 'loading') message = t.loading;
-  else if (!isNotes && content.status === 'error') message = t.loadError;
+  else if (!isNotes && !isOwner && content.status === 'loading') message = t.loading;
+  else if (!isNotes && !isOwner && content.status === 'error') message = t.loadError;
 
   return (
     <StudyFrame bookId={bookId} active={isNotes ? 'notes' : 'reading'} header={header}>
@@ -108,6 +115,14 @@ export function ResourceView() {
             </div>
           )}
         </>
+      ) : isOwner && bookId && resource ? (
+        <OwnerResourceSections
+          bookId={bookId}
+          kind={resource.kind as StudyKind}
+          accent={resource.accent}
+          published={content.status === 'ok' ? content.data : []}
+          onChanged={() => setRound((value) => value + 1)}
+        />
       ) : content.status === 'ok' ? (
         content.data.length === 0 ? (
           <p className="muted">{t.noMaterial}</p>
@@ -140,9 +155,6 @@ export function ResourceView() {
             ))}
           </div>
         )
-      ) : null}
-      {isOwner && bookId && resource && !isNotes ? (
-        <OwnerSectionList bookId={bookId} view={resource.slug} />
       ) : null}
     </StudyFrame>
   );

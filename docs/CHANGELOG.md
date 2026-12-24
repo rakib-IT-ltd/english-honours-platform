@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed (Owner: each resource page shows every section, with a place to write)
+
+- On a resource page (for example Original Text) the Owner now sees a card for every section of the
+  book (Section 1, Section 2, ...), drafts included, each with its published text and an **Edit** /
+  **Add text** button that opens the editor in place, and a clear **+ Add section** button (a new
+  section is a private draft called "Section N"). Works for books that have no material yet.
+  Students still see only what is published.
+
 ### Changed (Header button, and every book can be filled in from the study pages)
 
 - **"Suggest an improvement" is now a gold button in the site menu, right beside Contact** (English and
