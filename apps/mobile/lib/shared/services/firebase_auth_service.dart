@@ -51,10 +51,25 @@ class FirebaseAuthService implements AuthService {
     try {
       return await action();
     } on fb.FirebaseAuthException catch (error) {
-      throw AuthFailure(_kind(error.code), error.code);
+      final kind = _kind(error.code);
+      // For a problem the app does not recognise, keep Firebase's own wording too (shortened), so the
+      // real cause (a blocked API key, a missing fingerprint, a disabled method...) can be read.
+      throw AuthFailure(kind, kind == AuthErrorKind.unknown ? _withDetail(error) : error.code);
     } catch (error) {
-      throw AuthFailure(AuthErrorKind.unknown, error.runtimeType.toString());
+      throw AuthFailure(AuthErrorKind.unknown, _shorten('${error.runtimeType}: $error'));
     }
+  }
+
+  static String _withDetail(fb.FirebaseAuthException error) {
+    final message = error.message;
+    return message == null || message.isEmpty
+        ? error.code
+        : _shorten('${error.code}: $message');
+  }
+
+  static String _shorten(String text) {
+    final flat = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return flat.length <= 200 ? flat : '${flat.substring(0, 200)}…';
   }
 
   static AuthErrorKind _kind(String code) {
