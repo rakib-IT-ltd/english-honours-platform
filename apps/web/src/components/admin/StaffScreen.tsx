@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { BackLink } from '../ui/BackLink';
 import { useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
 import {
@@ -226,8 +226,8 @@ function Team() {
   const loadedOptions = options.state.status === 'ok' ? options.state.data : null;
   return (
     <>
-      <p>
-        <Link href="/admin">← Back</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin">Back</BackLink>
       </p>
       {options.state.status === 'ok' ? (
         <Invite options={options.state.data} onDone={list.reload} />

@@ -226,6 +226,40 @@ describe('Resource page', () => {
   });
 });
 
+describe('Back buttons', () => {
+  it('lead out of every study page to where the student came from', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+    stubApi();
+
+    search.value = 'book=b1&section=s1&view=vocabulary';
+    const reader = wrap(<ReaderView />);
+    const fromResource = await screen.findByRole('link', { name: 'Vocabulary' });
+    expect(fromResource.className).toContain('back-button');
+    expect(fromResource.getAttribute('href')).toBe('/study/resource?book=b1&kind=vocabulary');
+    reader.unmount();
+
+    search.value = 'book=b1&section=s1';
+    const direct = wrap(<ReaderView />);
+    const toCentre = await screen.findByRole('link', { name: 'Study centre' });
+    expect(toCentre.className).toContain('back-button');
+    expect(toCentre.getAttribute('href')).toBe('/study?book=b1');
+    direct.unmount();
+
+    search.value = 'book=b1&kind=vocabulary';
+    const resource = wrap(<ResourceView />);
+    expect((await screen.findByRole('link', { name: 'Study centre' })).className).toContain(
+      'back-button',
+    );
+    resource.unmount();
+
+    search.value = 'book=b1&back=/syllabus';
+    wrap(<StudyCentre />);
+    const toSyllabus = await screen.findByRole('link', { name: 'Back to syllabus' });
+    expect(toSyllabus.className).toContain('back-button');
+    expect(toSyllabus.getAttribute('href')).toBe('/syllabus');
+  });
+});
+
 describe('Guided reading', () => {
   it('shows only the resources this section has, keeps English and Bangla apart', async () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');

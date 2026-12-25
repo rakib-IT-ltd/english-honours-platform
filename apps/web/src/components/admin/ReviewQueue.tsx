@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
@@ -25,8 +26,8 @@ function Queue() {
   );
   return (
     <>
-      <p>
-        <Link href="/admin">← Back</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin">Back</BackLink>
       </p>
       <div role="tablist" aria-label="Show" className="admin-tabs">
         {FILTERS.map((option, index) => (

@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -184,8 +185,8 @@ function Units({ sectionId }: { sectionId: string }) {
   const section = state.data;
   return (
     <>
-      <p>
-        <Link href="/admin">← All sections</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin">All sections</BackLink>
       </p>
       <h2>
         {section.sequence}. {section.titleEn}

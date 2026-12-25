@@ -1,16 +1,29 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { BackLink } from '../ui/BackLink';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { useLanguage } from '../providers/AppProviders';
 
 /** Header + footer around a page. Sets the language on the wrapper for screen readers. */
-export function PageShell({ children }: { children: ReactNode }) {
+export function PageShell({
+  children,
+  back,
+}: {
+  children: ReactNode;
+  /** Where the page's back button goes (omit on the home page). */
+  back?: { href: string; label: string };
+}) {
   const { language } = useLanguage();
   return (
     <div lang={language} id="top">
       <SiteHeader />
+      {back ? (
+        <div className="back-bar">
+          <BackLink href={back.href}>{back.label}</BackLink>
+        </div>
+      ) : null}
       {children}
       <SiteFooter />
     </div>

@@ -11,6 +11,7 @@ import { studyReadHref, studyResourceHref } from '../../lib/routes';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, type SectionSummary } from '../../types/study';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { BackLink } from '../ui/BackLink';
 import { OwnerSectionList } from './OwnerSectionList';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
@@ -80,6 +81,9 @@ export function StudyCentre() {
 
   return (
     <StudyFrame bookId={bookId} active="reading" header={header}>
+      <p className="back-button-row">
+        <BackLink href={backHref}>{STRINGS[language].backToSyllabus}</BackLink>
+      </p>
       {message ? (
         <p role="status" className="notice">
           {message}
@@ -192,9 +196,6 @@ export function StudyCentre() {
             </>
           ) : null}
           {isOwner ? <OwnerSectionList bookId={bookId} /> : null}
-          <p>
-            <Link href={backHref}>← {STRINGS[language].backToSyllabus}</Link>
-          </p>
         </>
       ) : null}
       {isOwner && bookId && book.status === 'error' ? <OwnerSectionList bookId={bookId} /> : null}

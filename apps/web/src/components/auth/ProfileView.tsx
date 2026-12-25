@@ -113,7 +113,7 @@ export function ProfileView() {
   }
 
   return (
-    <PageShell>
+    <PageShell back={{ href: '/', label: t.backToHome }}>
       <main className="form-page wide">
         <h1>{t.profileTitle}</h1>
         <p className="muted">{t.profileIntro}</p>

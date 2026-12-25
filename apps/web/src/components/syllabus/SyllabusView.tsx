@@ -103,7 +103,7 @@ export function SyllabusView() {
   ] as const;
 
   return (
-    <PageShell>
+    <PageShell back={{ href: '/', label: t.backToHome }}>
       <main className="syl-page">
         <nav aria-label="Breadcrumb">
           <ol className="breadcrumb">

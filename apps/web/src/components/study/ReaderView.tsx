@@ -6,10 +6,11 @@ import { useEffect, useState } from 'react';
 import { useCachedSection } from '../../hooks/useCachedSection';
 import { useMyStudy } from '../../hooks/useMyStudy';
 import { useStudyBook } from '../../hooks/useStudyBook';
-import { studyHref, studyReadHref } from '../../lib/routes';
+import { studyHref, studyReadHref, studyResourceHref } from '../../lib/routes';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { CENTRAL_IDEA_COLOUR, RESOURCES, resourceBySlug, type StudyKind } from '../../types/study';
+import { BackLink } from '../ui/BackLink';
 import { useAuth, useLanguage } from '../providers/AppProviders';
 import { OwnerDraftReader } from './OwnerDraftReader';
 import { OwnerEditPanel } from './OwnerEditPanel';
@@ -42,6 +43,9 @@ export function ReaderView() {
     if (canSave && sectionId && section.status === 'ok') void markOpened(sectionId);
   }, [canSave, sectionId, section.status, markOpened]);
 
+  // Opened from a resource page: the back button returns to that page.
+  const origin = view && view !== 'ideas' ? resourceBySlug(view) : null;
+  const cameFrom = origin && origin.kind !== 'NOTES' ? origin : null;
   const items = section.status === 'ok' ? section.data.items : [];
   const kindsHere = new Set(items.map((item) => item.kind));
   const isBank = section.status === 'ok' && section.data.isQuestionBank === true;
@@ -156,6 +160,15 @@ export function ReaderView() {
 
   return (
     <StudyFrame bookId={bookId} sectionId={sectionId} active="reading" header={header}>
+      <p className="back-button-row">
+        {cameFrom ? (
+          <BackLink href={studyResourceHref(bookId, cameFrom.slug)}>
+            {t.resourceNames[cameFrom.kind]}
+          </BackLink>
+        ) : (
+          <BackLink href={studyHref(bookId)}>{t.studyCentre}</BackLink>
+        )}
+      </p>
       {message ? (
         <p role="status" className="notice">
           {message}

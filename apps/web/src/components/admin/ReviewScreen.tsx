@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -117,8 +118,10 @@ function Review({ id }: { id: string }) {
 
   return (
     <>
+      <p className="back-button-row">
+        <BackLink href="/admin/reviews">Review queue</BackLink>
+      </p>
       <p>
-        <Link href="/admin/reviews">← Review queue</Link> ·{' '}
         <Link
           href={`/admin/edit?${new URLSearchParams({ section: revision.sectionId, item: revision.itemId, lang: revision.language }).toString()}`}
         >

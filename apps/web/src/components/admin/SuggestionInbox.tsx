@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { BackLink } from '../ui/BackLink';
 import { useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
 import {
@@ -140,8 +140,8 @@ function Inbox() {
 
   return (
     <>
-      <p>
-        <Link href="/admin">← Back</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin">Back</BackLink>
       </p>
       <div role="tablist" aria-label="Status" className="admin-tabs">
         {[undefined, ...STATUSES].map((status) => {

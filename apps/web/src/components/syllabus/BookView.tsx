@@ -8,6 +8,7 @@ import { buildApiUrl, getApiBaseUrl } from '../../lib/api';
 import { STRINGS } from '../../lib/i18n';
 import { studyHref } from '../../lib/routes';
 import { STUDY_TEXT } from '../../lib/studyText';
+import { BackLink } from '../ui/BackLink';
 import type { SectionSummary } from '../../types/study';
 import { titleFor, type BookDetail } from '../../types/academic';
 import { useLanguage } from '../providers/AppProviders';
@@ -55,8 +56,8 @@ export function BookView() {
   return (
     <PageShell>
       <main className="form-page wide syllabus-page">
-        <p>
-          <Link href={back}>← {t.backToSyllabus}</Link>
+        <p className="back-button-row">
+          <BackLink href={back}>{t.backToSyllabus}</BackLink>
         </p>
         {message ? (
           <p role="status" className="notice">

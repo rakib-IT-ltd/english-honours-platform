@@ -67,7 +67,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <PageShell>
+    <PageShell back={{ href: '/', label: t.backToHome }}>
       <main className="form-page">
         <h1>{register ? t.signUpTitle : t.signInTitle}</h1>
 

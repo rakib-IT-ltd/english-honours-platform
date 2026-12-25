@@ -12,6 +12,7 @@ import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, resourceBySlug, type ResourceSection, type StudyKind } from '../../types/study';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { BackLink } from '../ui/BackLink';
 import { OwnerQuestionBank } from './OwnerQuestionBank';
 import { OwnerResourceSections } from './OwnerResourceSections';
 import { StudyIcon } from './icons';
@@ -63,8 +64,8 @@ export function ResourceView() {
 
   return (
     <StudyFrame bookId={bookId} active={isNotes ? 'notes' : 'reading'} header={header}>
-      <p>
-        <Link href={studyHref(bookId)}>← {t.studyCentre}</Link>
+      <p className="back-button-row">
+        <BackLink href={studyHref(bookId)}>{t.studyCentre}</BackLink>
       </p>
 
       {isNotes ? null : (

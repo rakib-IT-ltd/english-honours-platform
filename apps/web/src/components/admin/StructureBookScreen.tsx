@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -403,8 +404,8 @@ function BookScreen({ bookId }: { bookId: string }) {
   const book = state.data;
   return (
     <>
-      <p>
-        <Link href="/admin/structure">← All books</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin/structure">All books</BackLink>
       </p>
       <h2>{book.titleEn}</h2>
       <p className="admin-note">

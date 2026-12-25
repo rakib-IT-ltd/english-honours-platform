@@ -208,7 +208,7 @@ export function SuggestForm() {
   }
 
   return (
-    <PageShell>
+    <PageShell back={{ href: '/', label: t.back }}>
       <main className="form-page" id="main">
         <h1>{t.title}</h1>
         <p>{t.intro}</p>

@@ -2328,3 +2328,36 @@ a.link-button {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* The "back" button at the top of inner pages. */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem 0.4rem 0.65rem;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(11, 42, 91, 0.12);
+}
+.back-button:hover,
+.back-button:focus-visible {
+  background: var(--navy);
+  color: #fff;
+}
+.back-button:active {
+  transform: translateY(1px);
+}
+.back-bar {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.9rem 1rem 0;
+}
+.back-button-row {
+  margin: 0 0 0.9rem;
+}

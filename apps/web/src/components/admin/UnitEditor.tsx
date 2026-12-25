@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -285,10 +286,10 @@ function Editor({
         <summary>History</summary>
         <History itemId={unit.id} language={language} round={round} />
       </details>
-      <p className="admin-note">
-        <Link href={`/admin/section?id=${encodeURIComponent(sectionId)}`}>
-          ← Back to the section
-        </Link>
+      <p className="back-button-row">
+        <BackLink href={`/admin/section?id=${encodeURIComponent(sectionId)}`}>
+          Back to the section
+        </BackLink>
       </p>
     </div>
   );

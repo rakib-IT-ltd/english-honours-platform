@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from '../ui/BackLink';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -77,8 +78,8 @@ function Tree() {
         Courses come from the verified official syllabus and cannot be edited here. You can add and
         edit the books of a course and the sections of each book.
       </p>
-      <p>
-        <Link href="/admin">← Back</Link>
+      <p className="back-button-row">
+        <BackLink href="/admin">Back</BackLink>
       </p>
       {state.data.courses.map((course) => (
         <section key={course.id} aria-labelledby={`c-${course.id}`}>

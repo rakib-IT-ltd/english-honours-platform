@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Changed (a clear back button on every inner page)
+
+- **One back button style everywhere on the website**: a rounded outline button with an arrow
+  (`BackLink`), at the top of every inner page: sign in / register, profile, syllabus, book details,
+  suggest an improvement, the study centre, resource pages, the reader, and the admin screens. Pages
+  built on the shared page shell take a `back` option for it.
+- **The reader's back button remembers where you came from**: opened from a resource page
+  (for example Vocabulary), it goes back to that resource; otherwise to the study centre.
+- Android already has the system back arrow in every screen bar, so it is unchanged.
+
 ### Changed (Questions & Answers belong to the whole book)
 
 - **One list of questions per book**, not part by part. Every book now has one special "question
