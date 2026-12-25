@@ -49,6 +49,8 @@ export interface SectionSummary {
   subtitleEn: string | null;
   subtitleBn: string | null;
   isSample: boolean;
+  /** The book-wide holder of all its questions and answers (not a reading section). */
+  isQuestionBank?: boolean;
   availableKinds: StudyKind[];
 }
 
@@ -65,6 +67,7 @@ export interface ResourceSection {
   titleEn: string;
   titleBn: string | null;
   isSample: boolean;
+  isQuestionBank?: boolean;
   items: StudyItem[];
 }
 

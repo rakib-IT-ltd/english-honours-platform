@@ -33,11 +33,16 @@ export class StudyService {
       orderBy: { sequence: 'asc' },
       include: { items: { where: PUBLIC_ITEM, select: { kind: true } } },
     });
-    return sections.map(({ items, ...section }) => ({
-      ...section,
-      // A fixed order (the order of STUDY_KINDS), not whatever order the database returned them in.
-      availableKinds: STUDY_KINDS.filter((kind) => items.some((item) => item.kind === kind)),
-    }));
+    return (
+      sections
+        .map(({ items, ...section }) => ({
+          ...section,
+          // A fixed order (the order of STUDY_KINDS), not whatever order the database returned them in.
+          availableKinds: STUDY_KINDS.filter((kind) => items.some((item) => item.kind === kind)),
+        }))
+        // The book's question bank shows only once it has a question.
+        .filter((section) => !section.isQuestionBank || section.availableKinds.length > 0)
+    );
   }
 
   /** One section with all its items and its neighbours for guided reading. */
@@ -55,12 +60,22 @@ export class StudyService {
     if (!section) throw new NotFoundException(`Section ${id} not found`);
     const [previous, next] = await Promise.all([
       this.prisma.bookSection.findFirst({
-        where: { bookId: section.bookId, ...PUBLIC_SECTION, sequence: { lt: section.sequence } },
+        where: {
+          bookId: section.bookId,
+          ...PUBLIC_SECTION,
+          isQuestionBank: false,
+          sequence: { lt: section.sequence },
+        },
         orderBy: { sequence: 'desc' },
         select: { id: true },
       }),
       this.prisma.bookSection.findFirst({
-        where: { bookId: section.bookId, ...PUBLIC_SECTION, sequence: { gt: section.sequence } },
+        where: {
+          bookId: section.bookId,
+          ...PUBLIC_SECTION,
+          isQuestionBank: false,
+          sequence: { gt: section.sequence },
+        },
         orderBy: { sequence: 'asc' },
         select: { id: true },
       }),
@@ -85,6 +100,7 @@ export class StudyService {
         titleEn: true,
         titleBn: true,
         isSample: true,
+        isQuestionBank: true,
         items: {
           where: { kind, ...PUBLIC_ITEM },
           orderBy: [...ITEM_ORDER],

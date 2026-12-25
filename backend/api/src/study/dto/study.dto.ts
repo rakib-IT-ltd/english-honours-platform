@@ -11,6 +11,8 @@ export class SectionSummaryDto {
   @ApiProperty({ type: String, nullable: true }) subtitleBn!: string | null;
   @ApiProperty({ type: Boolean, description: 'Development sample content (labelled in the UI)' })
   isSample!: boolean;
+  @ApiProperty({ type: Boolean, description: 'The book-wide Questions & Answers holder' })
+  isQuestionBank!: boolean;
   @ApiProperty({ enum: STUDY_KINDS, isArray: true, description: 'Kinds of material available' })
   availableKinds!: string[];
 }
@@ -86,6 +88,7 @@ export class SectionDetailDto {
   @ApiProperty({ type: String, nullable: true }) subtitleEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) subtitleBn!: string | null;
   @ApiProperty({ type: Boolean }) isSample!: boolean;
+  @ApiProperty({ type: Boolean }) isQuestionBank!: boolean;
   @ApiProperty({ type: StudyItemDto, isArray: true }) items!: StudyItemDto[];
   @ApiProperty({ type: String, nullable: true }) previousSectionId!: string | null;
   @ApiProperty({ type: String, nullable: true }) nextSectionId!: string | null;
@@ -97,6 +100,7 @@ export class ResourceSectionDto {
   @ApiProperty({ type: String }) titleEn!: string;
   @ApiProperty({ type: String, nullable: true }) titleBn!: string | null;
   @ApiProperty({ type: Boolean }) isSample!: boolean;
+  @ApiProperty({ type: Boolean }) isQuestionBank!: boolean;
   @ApiProperty({ type: StudyItemDto, isArray: true }) items!: StudyItemDto[];
 }
 

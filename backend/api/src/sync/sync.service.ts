@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { PUBLIC_ITEM } from '../study/public-items.js';
 import { PrismaService } from '../database/prisma.service.js';
 
 const MAX_KNOWN = 500;
@@ -39,7 +40,12 @@ export class SyncService {
     });
     if (!book) throw new NotFoundException(`Book ${bookId} not found`);
     const sections = await this.prisma.bookSection.findMany({
-      where: { bookId, publicationStatus: 'PUBLISHED' },
+      where: {
+        bookId,
+        publicationStatus: 'PUBLISHED',
+        // The book's question bank is offered only once it has a published question.
+        OR: [{ isQuestionBank: false }, { items: { some: PUBLIC_ITEM } }],
+      },
       orderBy: { sequence: 'asc' },
       select: { id: true, sequence: true, contentUpdatedAt: true },
     });

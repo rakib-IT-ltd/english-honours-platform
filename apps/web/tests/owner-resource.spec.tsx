@@ -29,6 +29,7 @@ vi.mock('../src/components/admin/RichTextEditor', () => ({
   ),
 }));
 
+import { OwnerQuestionBank } from '../src/components/study/OwnerQuestionBank';
 import { OwnerResourceSections } from '../src/components/study/OwnerResourceSections';
 import { AppProviders } from '../src/components/providers/AppProviders';
 
@@ -124,5 +125,68 @@ describe('one resource as the Owner sees it', () => {
     fireEvent.click(buttons[1] as HTMLElement);
     expect(await screen.findByRole('button', { name: 'Cancel' })).toBeTruthy();
     expect(api.getSection).toHaveBeenCalledWith('s2');
+  });
+});
+
+describe('questions for the whole book', () => {
+  const bank = { ...sectionRow('qb', 3, 'PUBLISHED'), isQuestionBank: true };
+  const question = {
+    id: 'q1',
+    kind: 'QUESTION_ANSWER' as const,
+    sequence: 1,
+    textEn: 'TEST question one?',
+    textBn: null,
+    noteEn: 'TEST answer one.',
+    noteBn: null,
+    questionType: 'BRIEF' as const,
+  };
+
+  it('does not list the question bank as a section of a reading resource', async () => {
+    api.getStructureBook.mockResolvedValue(book([sectionRow('s1', 1), bank]));
+    show();
+    expect((await screen.findAllByRole('button', { name: 'Add text' })).length).toBe(1);
+    expect(screen.queryByText('Section 3')).toBeNull();
+  });
+
+  it('numbers a new section after the reading sections, not after the question bank', async () => {
+    api.getStructureBook
+      .mockResolvedValueOnce(book([sectionRow('s1', 1), bank]))
+      .mockResolvedValue(book([sectionRow('s1', 1), sectionRow('s2', 2), bank]));
+    api.addSection.mockResolvedValue({ id: 's2' });
+    api.getSection.mockResolvedValue(adminSection('s2'));
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: '+ Add section' }));
+    await waitFor(() =>
+      expect(api.addSection).toHaveBeenCalledWith('b1', { titleEn: 'Section 2' }),
+    );
+  });
+
+  it('shows one list of questions with no section card, and opens the editor on the bank', async () => {
+    api.getStructureBook.mockResolvedValue(book([sectionRow('s1', 1), bank]));
+    api.getSection.mockResolvedValue({ ...adminSection('qb'), units: [] });
+    render(
+      <AppProviders>
+        <OwnerQuestionBank
+          bookId="b1"
+          published={[
+            {
+              id: 'qb',
+              sequence: 3,
+              titleEn: 'Q',
+              titleBn: null,
+              isSample: false,
+              items: [question],
+            },
+          ]}
+          onChanged={vi.fn()}
+        />
+      </AppProviders>,
+    );
+    expect(await screen.findByText('TEST question one?')).toBeTruthy();
+    expect(screen.getByText('Brief questions')).toBeTruthy();
+    expect(screen.queryByText(/Introduction|Section 1/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add or edit questions' }));
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(api.getSection).toHaveBeenCalledWith('qb');
   });
 });

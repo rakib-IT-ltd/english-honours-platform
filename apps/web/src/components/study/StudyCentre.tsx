@@ -44,11 +44,10 @@ export function StudyCentre() {
   const { me } = useAuth();
   const isOwner = me?.role === 'OWNER';
 
-  const list = useMemo(() => (sections.status === 'ok' ? sections.data : []), [sections]);
-  const available = useMemo(
-    () => new Set(list.flatMap((section) => section.availableKinds)),
-    [list],
-  );
+  const all = useMemo(() => (sections.status === 'ok' ? sections.data : []), [sections]);
+  // Reading parts only: the book's question bank is not a part to read or to finish.
+  const list = useMemo(() => all.filter((section) => !section.isQuestionBank), [all]);
+  const available = useMemo(() => new Set(all.flatMap((section) => section.availableKinds)), [all]);
   const current = pickCurrentSection(list, mine.data.completedSectionIds, mine.data.lastSectionId);
   const percent = list.length
     ? Math.round(

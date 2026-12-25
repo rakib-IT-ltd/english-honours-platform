@@ -44,8 +44,15 @@ export function ReaderView() {
 
   const items = section.status === 'ok' ? section.data.items : [];
   const kindsHere = new Set(items.map((item) => item.kind));
+  const isBank = section.status === 'ok' && section.data.isQuestionBank === true;
   const tabs = [
-    ...RESOURCES.filter((r) => isOwner || r.kind === 'NOTES' || kindsHere.has(r.kind as StudyKind)),
+    ...RESOURCES.filter(
+      (r) =>
+        // Questions belong to the whole book: the Owner only meets them in a reading part when it has some.
+        (isOwner && (r.kind !== 'QUESTION_ANSWER' || isBank || kindsHere.has(r.kind))) ||
+        r.kind === 'NOTES' ||
+        kindsHere.has(r.kind as StudyKind),
+    ),
     ...(isOwner || kindsHere.has('CENTRAL_IDEA')
       ? [
           {

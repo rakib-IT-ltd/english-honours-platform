@@ -166,6 +166,7 @@ export class StructureService {
             subtitleBn: true,
             publicationStatus: true,
             isSample: true,
+            isQuestionBank: true,
             updatedAt: true,
             _count: { select: { items: true } },
           },
@@ -199,6 +200,18 @@ export class StructureService {
           publicationStatus: 'DRAFT',
           ...fields,
           titleEn: fields.titleEn as string,
+        },
+      });
+      // Every book gets its one question bank (all the book's questions and answers live there).
+      await tx.bookSection.create({
+        data: {
+          bookId: book.id,
+          sequence: 1,
+          titleEn: 'Questions & Answers',
+          titleBn: 'প্রশ্ন ও উত্তর',
+          publicationStatus: 'PUBLISHED',
+          isSample: false,
+          isQuestionBank: true,
         },
       });
       await this.event(tx, 'BOOK', book.id, 'BOOK_CREATED', actor.id, book.titleEn, null, 'DRAFT');
@@ -281,10 +294,23 @@ export class StructureService {
         orderBy: { sequence: 'desc' },
         select: { sequence: true },
       });
+      // A new reading section goes before the book's question bank, which stays last.
+      const bank = await tx.bookSection.findFirst({
+        where: { bookId, isQuestionBank: true },
+        select: { id: true, sequence: true },
+      });
+      let sequence = (last?.sequence ?? 0) + 1;
+      if (bank) {
+        sequence = bank.sequence;
+        await tx.bookSection.update({
+          where: { id: bank.id },
+          data: { sequence: (last?.sequence ?? bank.sequence) + 1 },
+        });
+      }
       const section = await tx.bookSection.create({
         data: {
           bookId,
-          sequence: (last?.sequence ?? 0) + 1,
+          sequence,
           publicationStatus: 'DRAFT',
           isSample: false,
           ...fields,
@@ -381,12 +407,15 @@ export class StructureService {
     return this.prisma.$transaction(async (tx) => {
       const section = await tx.bookSection.findUnique({
         where: { id: sectionId },
-        select: { id: true, bookId: true, sequence: true },
+        select: { id: true, bookId: true, sequence: true, isQuestionBank: true },
       });
       if (!section) throw new NotFoundException('Section not found');
+      if (section.isQuestionBank)
+        throw new ConflictException('The Questions & Answers section always stays last');
       const neighbour = await tx.bookSection.findFirst({
         where: {
           bookId: section.bookId,
+          isQuestionBank: false,
           sequence: direction === 'up' ? { lt: section.sequence } : { gt: section.sequence },
         },
         orderBy: { sequence: direction === 'up' ? 'desc' : 'asc' },

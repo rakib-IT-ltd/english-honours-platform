@@ -84,6 +84,7 @@ export function OwnerSectionList({ bookId, view }: { bookId: string; view?: stri
     );
   }
   const book = state.data;
+  const readingSections = book.sections.filter((section) => !section.isQuestionBank);
   const hidden =
     book.publicationStatus !== 'PUBLISHED' || book.course.publicationStatus !== 'PUBLISHED';
   return (
@@ -100,11 +101,11 @@ export function OwnerSectionList({ bookId, view }: { bookId: string; view?: stri
           .
         </p>
       ) : null}
-      {book.sections.length === 0 ? (
+      {readingSections.length === 0 ? (
         <p className="admin-note">No sections yet. Add the first one below.</p>
       ) : (
         <ol className="owner-section-list">
-          {book.sections.map((section) => (
+          {readingSections.map((section) => (
             <li key={section.id}>
               <Link href={studyReadHref(book.id, section.id, view)}>
                 <strong>

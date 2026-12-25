@@ -253,7 +253,8 @@ function Editing({
               </div>
             ) : null}
             <h3>
-              Part {block.unit.sequence} · {LANGUAGE_NAMES[block.language]}{' '}
+              {isQuestions ? 'Question' : 'Part'} {block.unit.sequence} ·{' '}
+              {LANGUAGE_NAMES[block.language]}{' '}
               {working ? <StatusBadge status={working.status} /> : null}
             </h3>
             {!working && !published ? (
@@ -286,7 +287,7 @@ function Editing({
       })}
       {adding ? (
         <section className="owner-edit-block">
-          <h3>New part</h3>
+          <h3>{isQuestions ? 'New question' : 'New part'}</h3>
           {isQuestions ? (
             <div className="admin-field">
               <label htmlFor="owner-new-type">Question type</label>

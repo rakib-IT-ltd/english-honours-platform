@@ -210,6 +210,7 @@ export interface StructureSection {
   subtitleBn: string | null;
   publicationStatus: PublicationStatus;
   isSample: boolean;
+  isQuestionBank?: boolean;
   updatedAt: string;
   unitCount: number;
 }

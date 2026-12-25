@@ -169,7 +169,13 @@ describe.skipIf(!url)('structure editing (real database)', () => {
     expect(b.subtitleEn).toBe('sub');
     expect(a).toMatchObject({ publicationStatus: 'DRAFT', isSample: false });
     const order = async () =>
-      (await structure.book(owner, book.id)).sections.map((section) => section.titleEn);
+      (await structure.book(owner, book.id)).sections
+        .filter((section) => !section.isQuestionBank)
+        .map((section) => section.titleEn);
+    // Every book has one question bank, and it stays after the reading sections.
+    const all = (await structure.book(owner, book.id)).sections;
+    expect(all.filter((section) => section.isQuestionBank)).toHaveLength(1);
+    expect(all.at(-1)).toMatchObject({ isQuestionBank: true, sequence: 4 });
 
     await structure.moveSection(owner, c.id, 'up');
     expect(await order()).toEqual(['One', 'Three', 'Two']);
@@ -183,7 +189,7 @@ describe.skipIf(!url)('structure editing (real database)', () => {
     );
     // numbers stay 1..n, no gaps or duplicates
     expect((await structure.book(owner, book.id)).sections.map((s) => s.sequence)).toEqual([
-      1, 2, 3,
+      1, 2, 3, 4,
     ]);
 
     const edited = await structure.updateSection(
@@ -246,6 +252,47 @@ describe.skipIf(!url)('structure editing (real database)', () => {
       'DRAFT>PUBLISHED',
       'PUBLISHED>IN_REVIEW',
     ]);
+  });
+
+  it("a book's question bank is hidden until it has a question, and is never a reading neighbour", async () => {
+    const book = await structure.createBook(owner, course, { titleEn: 'Question bank book' });
+    const section = await structure.createSection(owner, book.id, { titleEn: 'Reading part' });
+    await sql(
+      `INSERT INTO "StudyItem" ("id","sectionId","kind","sequence","textEn","updatedAt") VALUES ($1,$2,'SUMMARY'::"StudyResourceKind",1,'Legacy',now())`,
+      [id('qb-summary'), section.id],
+    );
+    const sync = new SyncService(prisma);
+    await structure.setSectionStatus(owner, section.id, 'PUBLISHED');
+    await structure.setBookStatus(owner, book.id, 'PUBLISHED');
+    const bank = (await structure.book(owner, book.id)).sections.find((s) => s.isQuestionBank);
+    expect(bank).toBeDefined();
+
+    const listed = async () => (await study.listSections(book.id)).map((s) => s.id);
+    expect(await listed()).toEqual([section.id]); // empty bank: not offered
+    expect((await sync.manifest(book.id, [])).sections.map((s) => s.id)).toEqual([section.id]);
+
+    await sql(
+      `INSERT INTO "StudyItem" ("id","sectionId","kind","sequence","textEn","updatedAt") VALUES ($1,$2,'QUESTION_ANSWER'::"StudyResourceKind",1,'Legacy question',now())`,
+      [id('question'), bank?.id],
+    );
+    await sql(
+      `INSERT INTO "ContentRevision" ("id","itemId","language","versionNumber","text","status","origin","updatedAt")
+       VALUES ($1,$2,'en',1,'A question','PUBLISHED'::"RevisionStatus",'HUMAN'::"RevisionOrigin",now())`,
+      [id('question-rev'), id('question')],
+    );
+    expect(await listed()).toEqual([section.id, bank?.id]);
+    expect((await sync.manifest(book.id, [])).sections.map((s) => s.id)).toEqual([
+      section.id,
+      bank?.id,
+    ]);
+    // reading the last part never leads into the bank
+    expect((await study.getSection(section.id)).nextSectionId).toBeNull();
+    const resource = await study.listResource(book.id, 'QUESTION_ANSWER');
+    expect(resource).toHaveLength(1);
+    expect(resource[0]).toMatchObject({ id: bank?.id, isQuestionBank: true });
+    await expect(structure.moveSection(owner, bank?.id ?? '', 'up')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('the sync manifest lists only public sections, refreshes neighbours, and names removed ids', async () => {

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Changed (Questions & Answers belong to the whole book)
+
+- **One list of questions per book**, not part by part. Every book now has one special "question
+  bank" section (new column `BookSection.isQuestionBank`, migration
+  `20261225200000_question_bank_section`) that holds all the book's questions. The migration moved the
+  existing questions into it, keeping their order, and gave every book one (new books get theirs when
+  they are created). Student and Owner pages show the questions as a single list in brief / short /
+  broad groups, with no "Introduction" card and no "New part" wording ("Question 1", "New question").
+- The question bank is hidden from reading lists, progress and next/previous navigation, and from
+  the sync list until it has a published question. It always stays last; new reading sections are
+  numbered before it and it cannot be moved.
+- Android keeps working unchanged: it sees the bank as one more section called "Questions & Answers".
+- Note: re-running `db:load-content` would put questions back into reading sections; do not re-load
+  question content from the old SQL files.
+
 ### Added (pictures in study text, Slice 4)
 
 - **The Owner can put pictures into study text.** The formatting editor has an "Insert picture"

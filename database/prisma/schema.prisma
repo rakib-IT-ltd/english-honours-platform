@@ -384,6 +384,9 @@ model BookSection {
   publicationStatus PublicationStatus @default(DRAFT)
   /// True for development sample content. The website labels it clearly; never for real material.
   isSample          Boolean           @default(false)
+  /// The one section per book that holds all of the book's questions and answers (not a reading part:
+  /// the study pages hide it from section lists and show its questions as one list for the whole book).
+  isQuestionBank    Boolean           @default(false)
   /// Bumped whenever published content inside the section changes; drives student sync.
   contentUpdatedAt  DateTime          @default(now())
   createdAt         DateTime          @default(now())

@@ -49,6 +49,7 @@ export function OwnerResourceSections({
     );
   }
   const book = state.data;
+  const readingSections = book.sections.filter((section) => !section.isQuestionBank);
   const hidden =
     book.publicationStatus !== 'PUBLISHED' || book.course.publicationStatus !== 'PUBLISHED';
 
@@ -56,7 +57,7 @@ export function OwnerResourceSections({
     setBusy(true);
     setError(null);
     try {
-      const next = book.sections.reduce((top, section) => Math.max(top, section.sequence), 0) + 1;
+      const next = readingSections.reduce((top, section) => Math.max(top, section.sequence), 0) + 1;
       const created = await addSection(book.id, { titleEn: `Section ${next}` });
       reload();
       setEditing(created.id);
@@ -81,12 +82,12 @@ export function OwnerResourceSections({
         </p>
       ) : null}
 
-      {book.sections.length === 0 ? (
+      {readingSections.length === 0 ? (
         <p className="muted">No sections yet. Add the first section, then write its text.</p>
       ) : null}
 
       <div className="study-list">
-        {book.sections.map((section) => {
+        {readingSections.map((section) => {
           const items = published.find((entry) => entry.id === section.id)?.items ?? [];
           const open = editing === section.id;
           return (

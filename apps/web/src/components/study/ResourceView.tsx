@@ -12,6 +12,7 @@ import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
 import { RESOURCES, resourceBySlug, type ResourceSection, type StudyKind } from '../../types/study';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { OwnerQuestionBank } from './OwnerQuestionBank';
 import { OwnerResourceSections } from './OwnerResourceSections';
 import { StudyIcon } from './icons';
 import { StudyFrame } from './StudyFrame';
@@ -115,6 +116,13 @@ export function ResourceView() {
             </div>
           )}
         </>
+      ) : isOwner && bookId && resource?.kind === 'QUESTION_ANSWER' ? (
+        <OwnerQuestionBank
+          bookId={bookId}
+          accent={resource.accent}
+          published={content.status === 'ok' ? content.data : []}
+          onChanged={() => setRound((value) => value + 1)}
+        />
       ) : isOwner && bookId && resource ? (
         <OwnerResourceSections
           bookId={bookId}
@@ -126,6 +134,15 @@ export function ResourceView() {
       ) : content.status === 'ok' ? (
         content.data.length === 0 ? (
           <p className="muted">{t.noMaterial}</p>
+        ) : resource?.kind === 'QUESTION_ANSWER' ? (
+          // Questions belong to the whole book: one list, not part by part.
+          <article className="study-card" style={{ borderTopColor: resource.accent }}>
+            <StudyItems
+              kind="QUESTION_ANSWER"
+              items={content.data.flatMap((section) => section.items)}
+              language={language}
+            />
+          </article>
         ) : (
           <div className="study-list">
             {content.data.map((section) => (

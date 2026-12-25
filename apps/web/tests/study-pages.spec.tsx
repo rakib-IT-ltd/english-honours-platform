@@ -177,6 +177,46 @@ describe('Resource page', () => {
     expect(open.getAttribute('href')).toBe('/study/read?book=b1&section=s1&view=vocabulary');
   });
 
+  it('shows the questions of a book as one list, with no section card or section link', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+    search.value = 'book=b1&kind=qa';
+    stubApi({
+      '/books/b1/resources/QUESTION_ANSWER': [
+        {
+          id: 'qb',
+          sequence: 3,
+          titleEn: 'Questions & Answers',
+          titleBn: null,
+          isSample: false,
+          isQuestionBank: true,
+          items: [
+            item('QUESTION_ANSWER', 1, { textEn: 'Test brief question?', noteEn: 'Test answer.' }),
+          ],
+        },
+      ],
+    });
+    wrap(<ResourceView />);
+    expect(await screen.findByText('Test brief question?')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Open section/ })).toBeNull();
+    expect(screen.queryByText('Test Section 1')).toBeNull();
+  });
+
+  it('keeps the question bank out of the reading sections and progress', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+    search.value = 'book=b1';
+    stubApi({
+      '/books/b1/sections': [
+        section('s1', 1, ['ORIGINAL_TEXT']),
+        { ...section('qb', 2, ['QUESTION_ANSWER']), isQuestionBank: true },
+      ],
+    });
+    wrap(<StudyCentre />);
+    expect((await screen.findAllByText(/Test Section 1/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Test Section 2/)).toBeNull();
+    // the Questions & Answers tile still works because the bank has questions
+    expect(screen.getByRole('link', { name: /Questions & Answers/ })).toBeTruthy();
+  });
+
   it('offers the sign-in prompt for notes when signed out', async () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
     search.value = 'book=b1&kind=notes';
