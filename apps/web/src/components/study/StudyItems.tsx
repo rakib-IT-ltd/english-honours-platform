@@ -3,7 +3,13 @@
 import type { ReactNode } from 'react';
 import type { SupportedLanguage } from '@ehp/shared-types';
 import { STUDY_TEXT } from '../../lib/studyText';
-import { versionOf, type LanguageVersion, type StudyItem, type StudyKind } from '../../types/study';
+import {
+  QUESTION_TYPES,
+  versionOf,
+  type LanguageVersion,
+  type StudyItem,
+  type StudyKind,
+} from '../../types/study';
 import { useContentLanguage } from '../providers/AppProviders';
 import { LanguageSwitch } from './LanguageSwitch';
 
@@ -336,10 +342,29 @@ export function StudyItems({
   }
 
   if (kind === 'QUESTION_ANSWER') {
+    // Three groups: brief, short and broad questions; questions not sorted yet come last.
+    const t = STUDY_TEXT[language];
+    const groups: { key: 'BRIEF' | 'SHORT' | 'BROAD' | 'OTHER'; rows: StudyItem[] }[] = [
+      ...QUESTION_TYPES.map((type) => ({
+        key: type,
+        rows: items.filter((item) => item.questionType === type),
+      })),
+      { key: 'OTHER' as const, rows: items.filter((item) => !item.questionType) },
+    ].filter((group) => group.rows.length > 0);
     return (
-      <div className="study-list">
-        {items.map((item) => (
-          <QuestionAnswer key={item.id} item={item} interfaceLanguage={language} />
+      <div className="study-question-groups">
+        {groups.map((group) => (
+          <section key={group.key} className="study-question-group">
+            {/* a book that has no sorted questions keeps its old look: no headings */}
+            {groups.length === 1 && group.key === 'OTHER' ? null : (
+              <h3 className="study-h3">{t.questionGroups[group.key]}</h3>
+            )}
+            <div className="study-list">
+              {group.rows.map((item) => (
+                <QuestionAnswer key={item.id} item={item} interfaceLanguage={language} />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
     );

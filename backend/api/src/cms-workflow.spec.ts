@@ -17,6 +17,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AdminActor } from './admin/actor.js';
 import { AdminReadService } from './admin/admin-read.service.js';
+import { parseQuestionType } from './admin/dto/parse.js';
 import { RevisionsService } from './admin/revisions.service.js';
 import { ScopeService } from './admin/scope.service.js';
 import { PrismaService } from './database/prisma.service.js';
@@ -370,6 +371,66 @@ describe.skipIf(!url)('CMS workflow and editor scope (real database)', () => {
     });
   });
 
+  // ---------- question types ----------
+
+  describe('question types', () => {
+    it('sorts questions into brief, short and broad; only the Owner can re-sort', async () => {
+      const created = await revisions.createUnit(ann, sectionA, {
+        kind: 'QUESTION_ANSWER',
+        language: 'en',
+        text: 'Test question?',
+        note: 'Test answer',
+        questionType: 'BRIEF',
+      });
+      createdItems.push(created.itemId);
+      await revisions.transition(ann, created.revision.id, 'submit');
+      await revisions.approveAndPublish(owner, created.revision.id);
+      const shown = (await study.getSection(sectionA)).items.find((i) => i.id === created.itemId);
+      expect(shown?.questionType).toBe('BRIEF');
+
+      await expect(revisions.setQuestionType(ann, created.itemId, 'BROAD')).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      await revisions.setQuestionType(owner, created.itemId, 'BROAD');
+      const moved = (await study.getSection(sectionA)).items.find((i) => i.id === created.itemId);
+      expect(moved?.questionType).toBe('BROAD');
+      await revisions.setQuestionType(owner, created.itemId, null);
+      const cleared = (await study.getSection(sectionA)).items.find((i) => i.id === created.itemId);
+      expect(cleared?.questionType).toBeNull();
+      const changes = await prisma.contentEvent.count({
+        where: { entityType: 'SECTION', entityId: sectionA, action: 'UNIT_TYPE_CHANGED' },
+      });
+      expect(changes).toBeGreaterThanOrEqual(2);
+    });
+
+    it('refuses a question type on anything that is not a question', async () => {
+      await expect(
+        revisions.createUnit(ann, sectionA, {
+          kind: 'CENTRAL_IDEA',
+          language: 'en',
+          text: 'Test idea',
+          questionType: 'SHORT',
+        }),
+      ).rejects.toBeInstanceOf(UnprocessableEntityException);
+      const idea = await revisions.createUnit(ann, sectionA, {
+        kind: 'CENTRAL_IDEA',
+        language: 'en',
+        text: 'Test idea',
+      });
+      createdItems.push(idea.itemId);
+      await expect(revisions.setQuestionType(owner, idea.itemId, 'SHORT')).rejects.toBeInstanceOf(
+        UnprocessableEntityException,
+      );
+    });
+
+    it('reads only known types from a request', () => {
+      expect(parseQuestionType(undefined)).toBeNull();
+      expect(parseQuestionType('SHORT')).toBe('SHORT');
+      expect(() => parseQuestionType('LONG')).toThrow();
+      expect(() => parseQuestionType(3)).toThrow();
+    });
+  });
+
   // ---------- rich text ----------
 
   describe('formatted text', () => {
@@ -630,7 +691,9 @@ describe.skipIf(!url)('CMS workflow and editor scope (real database)', () => {
         where: { entityType: 'SECTION', entityId: sectionA },
         orderBy: { createdAt: 'asc' },
       });
-      expect(trail.map((event) => event.action)).toEqual(['UNIT_ARCHIVED', 'UNIT_UNARCHIVED']);
+      expect(
+        trail.map((event) => event.action).filter((action) => action !== 'UNIT_TYPE_CHANGED'),
+      ).toEqual(['UNIT_ARCHIVED', 'UNIT_UNARCHIVED']);
     });
   });
 

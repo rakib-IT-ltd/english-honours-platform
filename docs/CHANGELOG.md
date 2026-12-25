@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added (Questions & Answers in three groups)
+
+- **Brief, short and broad questions.** A question now has a type (new column `StudyItem.questionType`,
+  migration `20261224100000_question_types`; existing questions stay "not sorted" until the Owner
+  sorts them). Students see the Questions & Answers resource in three groups: Brief questions, Short
+  questions and Broad questions (questions not sorted yet follow under "Other questions"; a section
+  with no sorted questions looks exactly as before). The public API adds `questionType` to every unit.
+- **For the Owner**, in the in-place editor: the questions are listed in the same three groups, there
+  are "Add a brief / short / broad question" buttons, and each question has a "Question type" picker.
+  Sorting an existing question is Owner-only on the server and recorded in the audit trail; it shows to
+  students as soon as it is saved. Only a question can have a type (the database enforces it).
+- Android still lists questions in one list for now (it ignores the new field).
+
 ### Changed (Owner: each resource page shows every section, with a place to write)
 
 - On a resource page (for example Original Text) the Owner now sees a card for every section of the

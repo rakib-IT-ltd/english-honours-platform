@@ -209,6 +209,7 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
         'POST admin/revisions/:id/restore',
         'POST admin/units/:itemId/archive',
         'POST admin/units/:itemId/unarchive',
+        'POST admin/units/:itemId/question-type',
         'GET admin/staff',
         'GET admin/staff/options',
         'POST admin/staff',

@@ -68,11 +68,27 @@ export function parseDraftBody(body: unknown): DraftInput {
   };
 }
 
+const QUESTION_TYPES = ['BRIEF', 'SHORT', 'BROAD'] as const;
+export type QuestionTypeName = (typeof QUESTION_TYPES)[number];
+
+export function parseQuestionType(value: unknown): QuestionTypeName | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' && (QUESTION_TYPES as readonly string[]).includes(value)) {
+    return value as QuestionTypeName;
+  }
+  throw new BadRequestException("questionType must be 'BRIEF', 'SHORT' or 'BROAD'");
+}
+
+export function parseQuestionTypeBody(body: unknown): QuestionTypeName | null {
+  return parseQuestionType(asObject(body)['questionType']);
+}
+
 export function parseNewUnitBody(body: unknown): NewUnitInput {
   const object = asObject(body);
   refuseServerFields(object);
   if (!isStudyKind(object['kind'])) throw new BadRequestException('kind is not a known kind');
   return {
+    questionType: parseQuestionType(object['questionType']),
     kind: object['kind'],
     language: parseLanguage(object['language']),
     text: optionalText(object, 'text'),

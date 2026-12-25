@@ -3,15 +3,31 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAdminLoad } from '../../hooks/useAdminLoad';
-import { act, AdminApiError, createUnit, decide, getSection, saveDraft } from '../../lib/adminApi';
+import {
+  act,
+  AdminApiError,
+  createUnit,
+  decide,
+  getSection,
+  saveDraft,
+  setQuestionType,
+} from '../../lib/adminApi';
 import { languagesOf, submissionProblems } from '../../lib/adminRules';
 import type { AdminSection, AdminUnit, Lang } from '../../types/admin';
-import type { StudyKind } from '../../types/study';
+import { QUESTION_TYPES, type QuestionType, type StudyKind } from '../../types/study';
+import { STUDY_TEXT } from '../../lib/studyText';
+import { useLanguage } from '../providers/AppProviders';
 import { ContentFields, toBody, type FieldValues } from '../admin/ContentFields';
 import { StatusBadge } from '../admin/StatusBadge';
 import { editHref } from '../../lib/routes';
 import { htmlIsEmpty, usesRichEditor } from '../../lib/richText';
 import { toValues } from '../admin/UnitEditor';
+
+const ADD_QUESTION: Record<QuestionType, string> = {
+  BRIEF: 'Add a brief question',
+  SHORT: 'Add a short question',
+  BROAD: 'Add a broad question',
+};
 
 const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', bn: 'বাংলা' };
 
@@ -61,6 +77,16 @@ function Editing({
   const [message, setMessage] = useState<string | null>(null);
   // A new part (its own unit). Shown automatically when this resource has nothing yet.
   const [adding, setAdding] = useState(blocks.length === 0);
+  const isQuestions = kind === 'QUESTION_ANSWER';
+  const { language: interfaceLanguage } = useLanguage();
+  const groupNames = STUDY_TEXT[interfaceLanguage].questionGroups;
+  // the type of each question (sorting changes apply at once), and the type of a new question
+  const [types, setTypes] = useState<Record<string, QuestionType | ''>>(() =>
+    Object.fromEntries(blocks.map((block) => [block.unit.id, block.unit.questionType ?? ''])),
+  );
+  const [newType, setNewType] = useState<QuestionType | ''>('');
+  const typeChanged = (unit: AdminUnit) => (types[unit.id] ?? '') !== (unit.questionType ?? '');
+  const typesChanged = isQuestions && blocks.some((block) => typeChanged(block.unit));
   const languages = languagesOf(kind);
   const [newLanguage, setNewLanguage] = useState<Lang>(languages[0] ?? 'en');
   const [fresh, setFresh] = useState<FieldValues>({ text: '', note: '', html: '' });
@@ -82,7 +108,7 @@ function Editing({
       now.html !== block.start.html
     );
   };
-  const anyDirty = blocks.some(isDirty) || freshHasContent;
+  const anyDirty = blocks.some(isDirty) || freshHasContent || typesChanged;
 
   useEffect(() => {
     if (!anyDirty) return;
@@ -96,6 +122,16 @@ function Editing({
     onClose();
   };
 
+  // Questions are listed in three groups (brief, short, broad, then not sorted), as students see them.
+  const groupRank = (block: Block) => {
+    const type = types[block.unit.id] ?? '';
+    const rank = type === '' ? QUESTION_TYPES.length : QUESTION_TYPES.indexOf(type);
+    return rank;
+  };
+  const orderedBlocks = isQuestions
+    ? [...blocks].sort((a, b) => groupRank(a) - groupRank(b))
+    : blocks;
+
   async function save(publish: boolean) {
     setError(null);
     setMessage(null);
@@ -105,7 +141,7 @@ function Editing({
       if (working && working.status !== 'DRAFT') return false;
       return isDirty(block) || (publish && working?.status === 'DRAFT');
     });
-    if (todo.length === 0 && !freshHasContent) {
+    if (todo.length === 0 && !freshHasContent && !typesChanged) {
       setMessage('Nothing to save.');
       return;
     }
@@ -129,6 +165,14 @@ function Editing({
     }
     setBusy(true);
     try {
+      if (typesChanged) {
+        const done = new Set<string>();
+        for (const block of blocks) {
+          if (done.has(block.unit.id) || !typeChanged(block.unit)) continue;
+          done.add(block.unit.id);
+          await setQuestionType(block.unit.id, types[block.unit.id] || null);
+        }
+      }
       for (const block of todo) {
         const { working } = block.unit.languages[block.language];
         let revision = working;
@@ -148,6 +192,7 @@ function Editing({
           kind,
           language: freshLanguage,
           ...toBody(kind, freshLanguage, fresh),
+          ...(isQuestions && newType ? { questionType: newType } : {}),
         });
         if (publish) {
           await act(created.revision.id, 'submit');
@@ -168,11 +213,45 @@ function Editing({
 
   return (
     <div className="owner-edit">
-      {blocks.map((block) => {
+      {isQuestions && typesChanged ? (
+        <p className="admin-note">
+          Changing a question type shows to students as soon as you save.
+        </p>
+      ) : null}
+      {orderedBlocks.map((block, position) => {
         const { working, published } = block.unit.languages[block.language];
+        const group = (types[block.unit.id] || 'OTHER') as QuestionType | 'OTHER';
+        const startsGroup =
+          isQuestions &&
+          (position === 0 ||
+            ((types[orderedBlocks[position - 1]?.unit.id ?? ''] || 'OTHER') as string) !== group);
         const locked = Boolean(working && working.status !== 'DRAFT');
         return (
           <section key={block.key} className="owner-edit-block">
+            {startsGroup ? <h2 className="study-h3">{groupNames[group]}</h2> : null}
+            {isQuestions && block.language === languages[0] ? (
+              <div className="admin-field">
+                <label htmlFor={`owner-type-${block.unit.id}`}>Question type</label>
+                <select
+                  id={`owner-type-${block.unit.id}`}
+                  value={types[block.unit.id] ?? ''}
+                  disabled={busy}
+                  onChange={(event) =>
+                    setTypes((current) => ({
+                      ...current,
+                      [block.unit.id]: event.target.value as QuestionType | '',
+                    }))
+                  }
+                >
+                  <option value="">Not sorted yet</option>
+                  {QUESTION_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {groupNames[type]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <h3>
               Part {block.unit.sequence} · {LANGUAGE_NAMES[block.language]}{' '}
               {working ? <StatusBadge status={working.status} /> : null}
@@ -208,6 +287,24 @@ function Editing({
       {adding ? (
         <section className="owner-edit-block">
           <h3>New part</h3>
+          {isQuestions ? (
+            <div className="admin-field">
+              <label htmlFor="owner-new-type">Question type</label>
+              <select
+                id="owner-new-type"
+                value={newType}
+                disabled={busy}
+                onChange={(event) => setNewType(event.target.value as QuestionType | '')}
+              >
+                <option value="">Not sorted yet</option>
+                {QUESTION_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {groupNames[type]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           {languages.length > 1 ? (
             <div className="admin-field">
               <label htmlFor="owner-new-language">Language</label>
@@ -238,6 +335,23 @@ function Editing({
             idPrefix="owner-new"
           />
         </section>
+      ) : isQuestions ? (
+        <p className="owner-add-question">
+          {QUESTION_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              className="study-secondary"
+              disabled={busy}
+              onClick={() => {
+                setNewType(type);
+                setAdding(true);
+              }}
+            >
+              {ADD_QUESTION[type]}
+            </button>
+          ))}
+        </p>
       ) : (
         <p>
           <button

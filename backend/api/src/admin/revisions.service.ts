@@ -42,6 +42,8 @@ export interface NewUnitInput {
   text?: string | null;
   html?: string | null;
   note?: string | null;
+  /** Only for a question: brief, short or broad. */
+  questionType?: 'BRIEF' | 'SHORT' | 'BROAD' | null;
 }
 
 const UNIQUE_VIOLATION = 'P2002';
@@ -336,6 +338,9 @@ export class RevisionsService {
     if (!rule) {
       throw new UnprocessableEntityException(`${input.kind} has no ${input.language} version`);
     }
+    if (input.questionType && input.kind !== 'QUESTION_ANSWER') {
+      throw new UnprocessableEntityException('Only a question has a question type');
+    }
     const resolved = resolveRich(input);
     const html = resolved.html;
     const { content, problems } = checkContent(rule, resolved.input, false);
@@ -353,6 +358,7 @@ export class RevisionsService {
             sectionId: place.sectionId,
             kind: input.kind,
             sequence: (last?.sequence ?? 0) + 1,
+            ...(input.questionType ? { questionType: input.questionType } : {}),
           },
         });
         const revision = await tx.contentRevision.create({
@@ -539,6 +545,31 @@ export class RevisionsService {
   }
 
   /** Hides a unit from students (published units are never hard-deleted), or brings it back. */
+  /** Sorts a question into brief, short or broad (or back to unsorted). Owner only: it changes what students see. */
+  async setQuestionType(
+    actor: AdminActor,
+    itemId: string,
+    questionType: 'BRIEF' | 'SHORT' | 'BROAD' | null,
+  ) {
+    assertOwner(actor, 'To change a question type');
+    const context = await this.scope.requireItem(actor, itemId);
+    if (context.kind !== 'QUESTION_ANSWER') {
+      throw new UnprocessableEntityException('Only a question has a question type');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.studyItem.update({ where: { id: itemId }, data: { questionType } });
+      await this.touch(tx, context);
+      await this.event(tx, {
+        entityType: 'SECTION',
+        entityId: context.sectionId,
+        action: 'UNIT_TYPE_CHANGED',
+        actorId: actor.id,
+        comment: `unit ${itemId}: ${questionType ?? 'not sorted'}`,
+      });
+    });
+    return { itemId, questionType };
+  }
+
   async setArchived(
     actor: AdminActor,
     itemId: string,

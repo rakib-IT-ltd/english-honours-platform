@@ -20,6 +20,7 @@ export const PUBLIC_ITEM_SELECT = {
   kind: true,
   sequence: true,
   supportsItemId: true,
+  questionType: true,
   createdAt: true,
   updatedAt: true,
   revisions: {
@@ -51,6 +52,7 @@ export interface PublicItemRow {
   kind: string;
   sequence: number;
   supportsItemId: string | null;
+  questionType?: string | null;
   createdAt: Date;
   updatedAt: Date;
   revisions: PublishedRevisionRow[];
@@ -84,6 +86,7 @@ export function shapePublicItem(item: PublicItemRow) {
   const bn = revisions.find((r) => r.language === 'bn');
   return {
     ...rest,
+    questionType: rest.questionType ?? null,
     textEn: en?.text ?? null,
     noteEn: en?.note ?? null,
     textBn: bn?.text ?? null,

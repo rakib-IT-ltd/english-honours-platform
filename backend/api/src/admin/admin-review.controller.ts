@@ -11,7 +11,13 @@ import {
 import { AuthGuard } from '../authentication/auth.guard.js';
 import { CurrentActor, type AdminActor } from './actor.js';
 import { AdminReadService } from './admin-read.service.js';
-import { parseArchiveBody, parseComment, parseId, parseStatuses } from './dto/parse.js';
+import {
+  parseArchiveBody,
+  parseComment,
+  parseId,
+  parseQuestionTypeBody,
+  parseStatuses,
+} from './dto/parse.js';
 import { Roles, RolesGuard } from './roles.guard.js';
 import { RevisionsService } from './revisions.service.js';
 
@@ -117,6 +123,21 @@ export class AdminReviewController {
       parseId(itemId, 'itemId'),
       true,
       parseArchiveBody(body),
+    );
+  }
+
+  @Post('units/:itemId/question-type')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Sort a question as brief, short or broad (Owner only)' })
+  questionType(
+    @CurrentActor() actor: AdminActor,
+    @Param('itemId') itemId: string,
+    @Body() body: unknown,
+  ) {
+    return this.revisions.setQuestionType(
+      actor,
+      parseId(itemId, 'itemId'),
+      parseQuestionTypeBody(body),
     );
   }
 

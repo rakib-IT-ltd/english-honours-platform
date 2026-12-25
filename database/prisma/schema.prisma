@@ -415,6 +415,8 @@ model StudyItem {
   /// For a BANGLA_EXPLANATION unit: the original-text unit it explains (set by the editor in a later
   /// phase; the existing explanations are per section and are NOT aligned to paragraphs).
   supportsItemId   String?
+  /// For a QUESTION_ANSWER unit: which kind of exam question it is (null = not sorted yet).
+  questionType     QuestionType?
   /// Soft delete: a published unit is never hard-deleted.
   archivedAt       DateTime?
   contentUpdatedAt DateTime          @default(now())
@@ -428,6 +430,13 @@ model StudyItem {
 
   @@unique([sectionId, kind, sequence])
   @@index([supportsItemId])
+}
+
+/// The three kinds of exam question shown as three groups in the Questions & Answers resource.
+enum QuestionType {
+  BRIEF
+  SHORT
+  BROAD
 }
 
 /// Where a content revision stands. Students only ever see PUBLISHED.

@@ -108,6 +108,7 @@ export class AdminReadService {
             sequence: true,
             archivedAt: true,
             supportsItemId: true,
+            questionType: true,
             revisions: {
               where: { status: { in: ['PUBLISHED', ...OPEN_STATUSES] } },
             },

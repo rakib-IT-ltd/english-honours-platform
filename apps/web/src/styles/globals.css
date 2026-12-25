@@ -2305,3 +2305,13 @@ a.link-button {
 .main-nav a.nav-suggest:focus-visible {
   text-decoration: underline;
 }
+
+/* ---------- Questions & Answers in three groups ---------- */
+.study-question-group {
+  margin: 0 0 1.25rem;
+}
+.owner-add-question {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

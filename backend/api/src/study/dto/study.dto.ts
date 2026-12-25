@@ -45,6 +45,13 @@ export class StudyItemDto {
   @ApiProperty({ type: String, description: 'Stable content id of the unit' }) id!: string;
   @ApiProperty({ enum: STUDY_KINDS }) kind!: string;
   @ApiProperty({ type: Number }) sequence!: number;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['BRIEF', 'SHORT', 'BROAD'],
+    description: 'For a question: brief, short or broad (null = not sorted yet)',
+  })
+  questionType!: string | null;
   @ApiProperty({ type: String, nullable: true }) textEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) textBn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteEn!: string | null;

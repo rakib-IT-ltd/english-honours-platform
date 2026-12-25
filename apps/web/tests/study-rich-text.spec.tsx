@@ -53,3 +53,54 @@ describe('formatted study text', () => {
     expect(container.querySelector('p')?.textContent).toBe('Test plain text');
   });
 });
+
+describe('questions in three groups', () => {
+  const question = (
+    id: string,
+    type: 'BRIEF' | 'SHORT' | 'BROAD' | null,
+    text: string,
+  ): StudyItem => ({
+    ...unit(null),
+    id,
+    kind: 'QUESTION_ANSWER',
+    questionType: type,
+    textEn: text,
+    languages: {
+      en: { text, html: null, note: 'Test answer', version: 1, publishedAt: null },
+      bn: null,
+    },
+  });
+  const render3 = (items: StudyItem[]) =>
+    render(
+      <AppProviders>
+        <StudyItems kind="QUESTION_ANSWER" language="en" items={items} />
+      </AppProviders>,
+    );
+
+  it('shows brief, then short, then broad questions under their own headings', () => {
+    const { container } = render3([
+      question('c', 'BROAD', 'Test broad one?'),
+      question('a', 'BRIEF', 'Test brief one?'),
+      question('b', 'SHORT', 'Test short one?'),
+    ]);
+    const headings = Array.from(container.querySelectorAll('h3')).map((h) => h.textContent);
+    expect(headings).toEqual(['Brief questions', 'Short questions', 'Broad questions']);
+    const text = container.textContent ?? '';
+    expect(text.indexOf('Test brief one?')).toBeLessThan(text.indexOf('Test short one?'));
+    expect(text.indexOf('Test short one?')).toBeLessThan(text.indexOf('Test broad one?'));
+  });
+
+  it('keeps questions that are not sorted yet together, and shows no headings if none are sorted', () => {
+    const mixed = render3([
+      question('a', 'BRIEF', 'Test brief one?'),
+      question('z', null, 'Test old one?'),
+    ]);
+    expect(Array.from(mixed.container.querySelectorAll('h3')).map((h) => h.textContent)).toEqual([
+      'Brief questions',
+      'Other questions',
+    ]);
+    cleanup();
+    const old = render3([question('z', null, 'Test old one?')]);
+    expect(old.container.querySelectorAll('h3').length).toBe(0);
+  });
+});

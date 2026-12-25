@@ -1,4 +1,4 @@
-import type { StudyKind } from './study';
+import type { QuestionType, StudyKind } from './study';
 
 export type Lang = 'en' | 'bn';
 
@@ -56,6 +56,7 @@ export interface AdminUnit {
   sequence: number;
   archivedAt: string | null;
   supportsItemId: string | null;
+  questionType?: QuestionType | null;
   languages: Record<Lang, UnitLanguage>;
 }
 

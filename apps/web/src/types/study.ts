@@ -20,10 +20,16 @@ export interface LanguageVersion {
   publishedAt: string | null;
 }
 
+/** The three kinds of exam question, shown as three groups. */
+export type QuestionType = 'BRIEF' | 'SHORT' | 'BROAD';
+export const QUESTION_TYPES: QuestionType[] = ['BRIEF', 'SHORT', 'BROAD'];
+
 export interface StudyItem {
   id: string;
   kind: StudyKind;
   sequence: number;
+  /** For a question: brief, short or broad; null/absent = not sorted yet. */
+  questionType?: QuestionType | null;
   /** Flat fields kept for older callers; the `languages` block is the source of truth. */
   textEn: string | null;
   textBn: string | null;

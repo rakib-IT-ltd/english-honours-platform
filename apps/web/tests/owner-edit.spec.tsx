@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render as plainRender, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import type { AdminSection, Revision } from '../src/types/admin';
 
 const api = vi.hoisted(() => ({
@@ -8,6 +9,7 @@ const api = vi.hoisted(() => ({
   act: vi.fn(),
   decide: vi.fn(),
   createUnit: vi.fn(),
+  setQuestionType: vi.fn(),
 }));
 vi.mock('../src/lib/adminApi', async () => {
   const real = await vi.importActual<typeof import('../src/lib/adminApi')>('../src/lib/adminApi');
@@ -39,6 +41,9 @@ vi.mock('../src/components/admin/RichTextEditor', () => ({
 }));
 
 import { OwnerEditPanel } from '../src/components/study/OwnerEditPanel';
+import { AppProviders } from '../src/components/providers/AppProviders';
+
+const render = (ui: ReactElement) => plainRender(<AppProviders>{ui}</AppProviders>);
 
 // Clearly labelled TEST data only: not real academic material.
 const revision = (over: Partial<Revision>): Revision => ({
@@ -236,5 +241,74 @@ describe('adding a part from the study page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save and publish' }));
     expect(await screen.findByText('Nothing to save.')).toBeTruthy();
     expect(api.createUnit).not.toHaveBeenCalled();
+  });
+});
+
+describe('questions in three groups', () => {
+  const qa = (type: 'BRIEF' | 'SHORT' | 'BROAD' | null): AdminSection => ({
+    ...section(null),
+    units: [
+      {
+        id: 'q1',
+        kind: 'QUESTION_ANSWER',
+        sequence: 1,
+        archivedAt: null,
+        supportsItemId: null,
+        questionType: type,
+        languages: {
+          en: {
+            published: revision({ itemId: 'q1', text: 'Test question?', note: 'Test answer' }),
+            working: null,
+          },
+          bn: { published: null, working: null },
+        },
+      },
+    ],
+  });
+  const setupQa = () => {
+    render(
+      <OwnerEditPanel
+        sectionId="s1"
+        kind="QUESTION_ANSWER"
+        onClose={vi.fn()}
+        onPublished={vi.fn()}
+      />,
+    );
+  };
+
+  it('adds a new brief question with its type', async () => {
+    api.getSection.mockResolvedValue(qa('BROAD'));
+    api.createUnit.mockResolvedValue({
+      itemId: 'q9',
+      sequence: 2,
+      revision: revision({ id: 'r9', itemId: 'q9', status: 'DRAFT' }),
+    });
+    setupQa();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a brief question' }));
+    fireEvent.change(await screen.findByLabelText(/Question/, { selector: '#owner-new-text' }), {
+      target: { value: 'New test question?' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.createUnit).toHaveBeenCalled());
+    expect(api.createUnit.mock.calls[0]?.[1]).toMatchObject({
+      kind: 'QUESTION_ANSWER',
+      questionType: 'BRIEF',
+    });
+  });
+
+  it('sorts an existing question into a group', async () => {
+    api.getSection.mockResolvedValue(qa(null));
+    api.setQuestionType.mockResolvedValue({ itemId: 'q1', questionType: 'SHORT' });
+    setupQa();
+    fireEvent.change(await screen.findByLabelText('Question type'), { target: { value: 'SHORT' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(api.setQuestionType).toHaveBeenCalledWith('q1', 'SHORT'));
+    expect(api.saveDraft).not.toHaveBeenCalled();
+  });
+
+  it('lists the existing questions under their group heading', async () => {
+    api.getSection.mockResolvedValue(qa('BROAD'));
+    setupQa();
+    expect(await screen.findByRole('heading', { name: 'Broad questions' })).toBeTruthy();
   });
 });

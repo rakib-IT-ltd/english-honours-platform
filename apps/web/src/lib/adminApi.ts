@@ -25,7 +25,7 @@ import type {
   SuggestionStatus,
   Workspace,
 } from '../types/admin';
-import type { StudyKind } from '../types/study';
+import type { QuestionType, StudyKind } from '../types/study';
 
 /** A failed admin request: the HTTP status and the server's own explanation (when it gave one). */
 export class AdminApiError extends Error {
@@ -95,6 +95,7 @@ export const createUnit = (
     text?: string | null;
     html?: string | null;
     note: string | null;
+    questionType?: QuestionType | null;
   },
 ) =>
   call<{ itemId: string; sequence: number; revision: Revision }>(
@@ -228,3 +229,11 @@ export const decideSuggestion = (
     status,
     ...(reviewNote === undefined ? {} : { reviewNote }),
   });
+
+/** Owner only: sort a question as brief, short or broad (null = not sorted). */
+export const setQuestionType = (itemId: string, questionType: QuestionType | null) =>
+  call<{ itemId: string; questionType: QuestionType | null }>(
+    'POST',
+    `admin/units/${enc(itemId)}/question-type`,
+    { questionType },
+  );
