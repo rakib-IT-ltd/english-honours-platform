@@ -22,6 +22,10 @@ const STYLES = {
   'margin-bottom': [LENGTH],
 };
 
+export const STUDY_IMAGE_PATH = '/study-images';
+const STUDY_IMAGE_SRC =
+  /(?:^|\/)study-images\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[?#].*)?$/i;
+
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     'p',
@@ -52,10 +56,12 @@ const OPTIONS: sanitizeHtml.IOptions = {
     'tr',
     'th',
     'td',
+    'img',
   ],
   allowedAttributes: {
     a: ['href', 'target', 'rel', 'title'],
     ol: ['start'],
+    img: ['src', 'alt'],
     th: ['colspan', 'rowspan', 'style'],
     td: ['colspan', 'rowspan', 'style'],
     '*': ['style', 'lang'],
@@ -64,7 +70,20 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   allowProtocolRelative: false,
   disallowedTagsMode: 'discard',
+  // An <img> survives only when it points at one of OUR stored pictures; its address is rewritten to
+  // the canonical form `/study-images/<id>` (each client adds its own API address in front).
+  exclusiveFilter: (frame) => frame.tag === 'img' && !frame.attribs['src'],
   transformTags: {
+    img: (tagName, attribs) => {
+      const id = STUDY_IMAGE_SRC.exec(attribs['src'] ?? '')?.[1];
+      const clean: Record<string, string> = id
+        ? {
+            src: `${STUDY_IMAGE_PATH}/${id.toLowerCase()}`,
+            alt: (attribs['alt'] ?? '').slice(0, 300),
+          }
+        : {};
+      return { tagName, attribs: clean };
+    },
     a: (tagName, attribs) => ({
       tagName,
       attribs: {
@@ -133,6 +152,6 @@ export interface RichContent {
 export function richContent(input: string): RichContent {
   const html = sanitiseHtml(input);
   const text = htmlToPlainText(html);
-  if (text === '' && !/<(hr|table)\b/i.test(html)) return { html: null, text: null };
+  if (text === '' && !/<(hr|table|img)\b/i.test(html)) return { html: null, text: null };
   return { html, text: text === '' ? null : text };
 }

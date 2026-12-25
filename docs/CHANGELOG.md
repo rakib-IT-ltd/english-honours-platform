@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Added (pictures in study text, Slice 4)
+
+- **The Owner can put pictures into study text.** The formatting editor has an "Insert picture"
+  button: choose a JPEG, PNG or WebP file, type a short description (required, for readers who cannot
+  see the picture) and add it. The website shrinks the picture first (longest side 1600 px); the
+  server accepts at most 1.5 MB and checks the file's real type from its bytes (no SVG, no GIF).
+- **Where pictures live.** In the existing database (new table `StudyImage`, migration
+  `20261225100000_study_images`), not a new service: no card or Firebase Storage needed. A picture is
+  served publicly at `/study-images/<random id>`; the API and its tests are in `study-images/`.
+  Only the Owner can upload (`POST admin/images`).
+- **Safe by construction.** The text cleaner keeps an `<img>` only when it points at one of our stored
+  pictures (the address is rewritten to `/study-images/<id>`); pictures from anywhere else, `data:`
+  pictures and every other picture attribute are removed. A unit still needs some words: a picture
+  with no text cannot be submitted.
+- **Android** draws the pictures inside formatted text (only ever from our own API).
+
 ### Added (Questions & Answers in three groups)
 
 - **Brief, short and broad questions.** A question now has a type (new column `StudyItem.questionType`,

@@ -19,6 +19,7 @@ import { AdminStructureController } from '../src/admin/admin-structure.controlle
 import { StructureService } from '../src/admin/structure.service.js';
 import { RevisionsService } from '../src/admin/revisions.service.js';
 import { IdTokenVerifier } from '../src/authentication/id-token-verifier.js';
+import { StudyImagesService } from '../src/study-images/study-images.service.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 
 const USERS: Record<string, { role: string; disabledAt: Date | null }> = {
@@ -158,6 +159,8 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
       .useValue(recorder(StaffService, 'staff'))
       .overrideProvider(StructureService)
       .useValue(recorder(StructureService, 'structure'))
+      .overrideProvider(StudyImagesService)
+      .useValue(recorder(StudyImagesService, 'images'))
       .overrideProvider(SuggestionsService)
       .useValue(recorder(SuggestionsService, 'suggestions'))
       .compile();
@@ -189,6 +192,7 @@ describe('Admin API permission matrix (e2e, database and Firebase stubbed)', () 
     expect(routes.map((r) => r.key).sort()).toEqual(
       [
         'GET admin/workspace',
+        'POST admin/images',
         'GET admin/sections/:sectionId',
         'POST admin/sections/:sectionId/units',
         'PUT admin/units/:itemId/revisions/:language',

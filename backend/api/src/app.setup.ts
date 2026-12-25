@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { cacheHeaders } from './common/cache-headers.js';
+import { rawBody } from './common/raw-body.js';
 import { createRateLimiter, type RateLimitOptions } from './common/rate-limit.js';
 import { securityHeaders } from './common/security-headers.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -26,6 +27,11 @@ export function configureApp(app: INestApplication, options: AppSetupOptions): v
     exposedHeaders: ['ETag'],
   });
   app.use(cacheHeaders);
+  // Picture uploads arrive as the raw file (read before the JSON parser, which would skip them).
+  app.use(
+    `/${API_PREFIX}/admin/images`,
+    rawBody(['image/jpeg', 'image/png', 'image/webp'], 2_000_000),
+  );
 
   if (options.enableSwagger) {
     const document = SwaggerModule.createDocument(

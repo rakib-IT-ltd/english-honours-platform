@@ -2315,3 +2315,16 @@ a.link-button {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* Pictures inside study text and in the editor. */
+.rich-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 6px;
+}
+.rte-picture {
+  flex-wrap: wrap;
+  gap: 8px;
+}

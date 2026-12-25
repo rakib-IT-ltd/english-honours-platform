@@ -121,3 +121,45 @@ describe('plain text from HTML', () => {
     );
   });
 });
+
+describe('pictures in study text', () => {
+  const id = '3f2b8c1e-5d4a-4b7e-9c10-0a1b2c3d4e5f';
+
+  it('keeps a picture of ours and rewrites its address to the canonical path', () => {
+    for (const src of [
+      `/study-images/${id}`,
+      `https://ehp-api.onrender.com/api/v1/study-images/${id}`,
+      `http://localhost:3001/api/v1/study-images/${id.toUpperCase()}?x=1`,
+    ]) {
+      expect(sanitiseHtml(`<p><img src="${src}" alt="A portrait" onerror="x()"></p>`)).toBe(
+        `<p><img src="/study-images/${id}" alt="A portrait" /></p>`,
+      );
+    }
+  });
+
+  it('removes pictures from anywhere else, and any other attribute', () => {
+    for (const html of [
+      '<img src="https://evil.example/x.png" alt="x">',
+      '<img src="data:image/png;base64,AAAA">',
+      '<img src="javascript:alert(1)">',
+      `<img src="https://evil.example/study-images/${id}/../x">`,
+      '<img alt="no source">',
+    ]) {
+      expect(sanitiseHtml(`<p>a</p>${html}`), html).toBe('<p>a</p>');
+    }
+    expect(
+      sanitiseHtml(`<img src="/study-images/${id}" style="position:fixed" width="9999">`),
+    ).toBe(`<img src="/study-images/${id}" alt="" />`);
+  });
+
+  it('counts a picture on its own as content, with no plain text', () => {
+    const result = richContent(`<p><img src="/study-images/${id}" alt="Map"></p>`);
+    expect(result.html).toContain('<img');
+    expect(result.text).toBeNull();
+  });
+
+  it('limits the alternative text', () => {
+    const clean = sanitiseHtml(`<img src="/study-images/${id}" alt="${'a'.repeat(500)}">`);
+    expect(clean).toContain(`alt="${'a'.repeat(300)}"`);
+  });
+});

@@ -637,3 +637,14 @@ model Suggestion {
   @@index([bookId, status])
   @@index([sectionId])
 }
+
+/// A picture the Owner inserted into study text. The bytes live in the database (small files only;
+/// the editor shrinks them first). Served publicly by its random id at /study-images/:id.
+model StudyImage {
+  id           String   @id @default(uuid())
+  mimeType     String
+  byteSize     Int
+  data         Bytes
+  uploadedById String?
+  createdAt    DateTime @default(now())
+}

@@ -18,6 +18,7 @@ import {
   parseQuestionTypeBody,
   parseStatuses,
 } from './dto/parse.js';
+import { StudyImagesService } from '../study-images/study-images.service.js';
 import { Roles, RolesGuard } from './roles.guard.js';
 import { RevisionsService } from './revisions.service.js';
 
@@ -40,7 +41,18 @@ export class AdminReviewController {
   constructor(
     private readonly revisions: RevisionsService,
     private readonly reads: AdminReadService,
+    private readonly images: StudyImagesService,
   ) {}
+
+  @Post('images')
+  @HttpCode(201)
+  @ApiOperation({
+    summary: 'Upload a picture for study text (the file itself is the body)',
+    description: 'JPEG, PNG or WebP, up to 1.5 MB. Returns the picture path to put in the text.',
+  })
+  uploadImage(@CurrentActor() actor: AdminActor, @Body() body: unknown) {
+    return this.images.upload(actor, body);
+  }
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Counts by status, staff count and the latest activity' })

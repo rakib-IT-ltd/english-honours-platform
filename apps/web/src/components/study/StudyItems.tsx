@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { SupportedLanguage } from '@ehp/shared-types';
+import { withImageBase } from '../../lib/richText';
 import { STUDY_TEXT } from '../../lib/studyText';
 import {
   QUESTION_TYPES,
@@ -28,7 +29,7 @@ function Paragraphs({
       <div
         lang={lang}
         className={`rich-text${lang === 'bn' ? ' study-bn' : ''}`}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: withImageBase(html) }}
       />
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/palette.dart';
 
 /// A small reader for the formatted study text the server sends (`html`). The server only lets a short
@@ -158,8 +159,42 @@ TextAlign _align(String? value) {
 }
 
 const Set<String> _blockTags = {
-  'p', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'hr', 'table', 'div',
+  'p', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'hr', 'table', 'div', 'img',
 };
+
+/// The full address of one of our stored pictures (`/study-images/<id>`), or null for anything else:
+/// the app never loads a picture from another address.
+String? pictureUrl(String? src, {String base = AppConfig.apiBaseUrl}) {
+  if (src == null || !src.startsWith('/study-images/') || src.length <= 14) return null;
+  final root = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+  return '$root$src';
+}
+
+Widget _picture(HtmlNode node, TextStyle base, double bottom) {
+  final url = pictureUrl(node.attrs['src']);
+  if (url == null) return const SizedBox.shrink();
+  final alt = node.attrs['alt'] ?? '';
+  return Padding(
+    padding: EdgeInsets.only(bottom: bottom),
+    child: Center(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Image.network(
+          url,
+          fit: BoxFit.contain,
+          semanticLabel: alt,
+          errorBuilder: (context, error, stackTrace) => Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              alt.isEmpty ? 'Picture' : alt,
+              style: base.copyWith(color: AppColors.muted, fontStyle: FontStyle.italic),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 /// Formatted study text, drawn with the same text style the plain paragraphs use.
 class RichHtml extends StatelessWidget {
@@ -238,6 +273,8 @@ Widget _block(HtmlNode node, TextStyle base, double bottom) {
       );
     case 'table':
       return _table(node, base, bottom);
+    case 'img':
+      return _picture(node, base, bottom);
     default: // div, and a list item found outside a list
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

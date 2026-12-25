@@ -1,6 +1,6 @@
 'use client';
 
-import { Extension } from '@tiptap/core';
+import { Extension, Node } from '@tiptap/core';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { TextAlign } from '@tiptap/extension-text-align';
@@ -8,6 +8,8 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { useState } from 'react';
+import { IMAGE_ACCEPT, uploadPicture } from '../../lib/imageUpload';
+import { pictureUrl, stripImageBase, withImageBase } from '../../lib/richText';
 
 /** Indent and paragraph spacing, stored as the margins the server's sanitiser allows. */
 const BlockSpacing = Extension.create({
@@ -31,6 +33,23 @@ const BlockSpacing = Extension.create({
         attributes: { ...style('margin-bottom', 'spaceAfter') },
       },
     ];
+  },
+});
+
+/** A picture on its own line. Its address and description are all the server keeps. */
+const Picture = Node.create({
+  name: 'picture',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return { src: { default: null }, alt: { default: '' } };
+  },
+  parseHTML() {
+    return [{ tag: 'img[src]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['img', HTMLAttributes];
   },
 });
 
@@ -169,6 +188,11 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   const state = useToolbarState(editor);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
+  const [pictureOpen, setPictureOpen] = useState(false);
+  const [pictureFile, setPictureFile] = useState<File | null>(null);
+  const [pictureAlt, setPictureAlt] = useState('');
+  const [pictureBusy, setPictureBusy] = useState(false);
+  const [pictureError, setPictureError] = useState<string | null>(null);
   const chain = () => editor.chain().focus();
 
   const shiftIndent = (step: number) => {
@@ -197,6 +221,28 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
     }
     setLinkOpen(false);
     setLinkUrl('');
+  };
+
+  const insertPicture = async () => {
+    if (!pictureFile || pictureAlt.trim() === '' || pictureBusy) return;
+    setPictureBusy(true);
+    setPictureError(null);
+    try {
+      const path = await uploadPicture(pictureFile);
+      chain()
+        .insertContent({
+          type: 'picture',
+          attrs: { src: pictureUrl(path), alt: pictureAlt.trim().slice(0, 300) },
+        })
+        .run();
+      setPictureOpen(false);
+      setPictureFile(null);
+      setPictureAlt('');
+    } catch (error) {
+      setPictureError(error instanceof Error ? error.message : 'The picture could not be added.');
+    } finally {
+      setPictureBusy(false);
+    }
   };
 
   return (
@@ -431,6 +477,13 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
           🔗
         </Button>
         <Button
+          label="Insert picture"
+          disabled={disabled}
+          onClick={() => setPictureOpen((open) => !open)}
+        >
+          🖼
+        </Button>
+        <Button
           label="Insert table"
           disabled={disabled}
           onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
@@ -486,6 +539,46 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
           Tx
         </Button>
       </div>
+      {pictureOpen ? (
+        <div className="rte-link rte-picture">
+          <label>
+            Picture (JPEG, PNG or WebP)
+            <input
+              type="file"
+              accept={IMAGE_ACCEPT}
+              onChange={(event) => {
+                setPictureFile(event.target.files?.[0] ?? null);
+                setPictureError(null);
+              }}
+            />
+          </label>
+          <label>
+            Description of the picture (required, for readers who cannot see it)
+            <input
+              type="text"
+              value={pictureAlt}
+              maxLength={300}
+              onChange={(event) => setPictureAlt(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="admin-button"
+            disabled={!pictureFile || pictureAlt.trim() === '' || pictureBusy}
+            onClick={() => void insertPicture()}
+          >
+            {pictureBusy ? 'Adding…' : 'Add picture'}
+          </button>
+          <button type="button" className="admin-button" onClick={() => setPictureOpen(false)}>
+            Close
+          </button>
+          {pictureError ? (
+            <p role="alert" className="admin-error">
+              {pictureError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {linkOpen ? (
         <div className="rte-link">
           <label>
@@ -531,7 +624,7 @@ export function RichTextEditor({
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
-    content: value,
+    content: withImageBase(value),
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: false } }),
       TextStyleKit,
@@ -542,6 +635,7 @@ export function RichTextEditor({
       TableHeader,
       TableCell,
       BlockSpacing,
+      Picture,
     ],
     editorProps: {
       attributes: {
@@ -553,7 +647,8 @@ export function RichTextEditor({
         class: 'rte-content rich-text',
       },
     },
-    onUpdate: ({ editor: current }) => onChange(current.isEmpty ? '' : current.getHTML()),
+    onUpdate: ({ editor: current }) =>
+      onChange(current.isEmpty ? '' : stripImageBase(current.getHTML())),
   });
 
   if (!editor) return <div className="rte rte-loading">Loading editor…</div>;

@@ -237,3 +237,32 @@ export const setQuestionType = (itemId: string, questionType: QuestionType | nul
     `admin/units/${enc(itemId)}/question-type`,
     { questionType },
   );
+
+/** Uploads one picture (the bytes are the body). Owner only. Returns its path, `/study-images/<id>`. */
+export async function uploadImage(image: Blob): Promise<{ id: string; path: string }> {
+  const base = getApiBaseUrl();
+  if (!base) throw new AdminApiError(0, 'The API is not connected');
+  const token = await getIdToken();
+  if (!token) throw new AdminApiError(401, 'You are signed out. Sign in again.');
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(base, 'admin/images'), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': image.type },
+      body: image,
+    });
+  } catch {
+    throw new AdminApiError(0, 'Could not reach the server. Check your connection.');
+  }
+  let parsed: unknown = null;
+  try {
+    parsed = await response.json();
+  } catch {
+    // an empty or non-JSON body
+  }
+  if (!response.ok) {
+    const owner = response.status === 403 ? 'Only the Owner can add pictures.' : null;
+    throw new AdminApiError(response.status, owner ?? explain(response.status, parsed));
+  }
+  return parsed as { id: string; path: string };
+}

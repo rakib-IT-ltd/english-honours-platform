@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
+import { StudyImagesModule } from '../study-images/study-images.module.js';
 import { SuggestionsModule } from '../suggestions/suggestions.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AdminContentController } from './admin-content.controller.js';
@@ -16,7 +17,7 @@ import { StructureService } from './structure.service.js';
 
 /** The academic CMS API for staff (editors and the Owner). Students never reach these routes. */
 @Module({
-  imports: [AuthenticationModule, UsersModule, SuggestionsModule],
+  imports: [AuthenticationModule, UsersModule, SuggestionsModule, StudyImagesModule],
   controllers: [
     AdminContentController,
     AdminReviewController,

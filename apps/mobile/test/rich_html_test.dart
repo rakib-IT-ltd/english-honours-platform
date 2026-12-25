@@ -1,3 +1,4 @@
+import 'package:english_honours_app/core/config/app_config.dart';
 import 'package:english_honours_app/shared/models/study.dart';
 import 'package:english_honours_app/shared/rich_text/rich_html.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,36 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Inner', findRichText: true), findsOneWidget);
       expect(find.textContaining('both marked red', findRichText: true), findsOneWidget);
+    });
+  });
+
+  group('pictures', () {
+    test('only our own stored pictures get an address', () {
+      expect(
+        pictureUrl('/study-images/abc', base: 'https://api.example/api/v1'),
+        'https://api.example/api/v1/study-images/abc',
+      );
+      expect(
+        pictureUrl('/study-images/abc', base: 'https://api.example/api/v1/'),
+        'https://api.example/api/v1/study-images/abc',
+      );
+      expect(pictureUrl('https://evil.example/x.png'), isNull);
+      expect(pictureUrl('data:image/png;base64,AAAA'), isNull);
+      expect(pictureUrl('/study-images/'), isNull);
+      expect(pictureUrl(null), isNull);
+    });
+
+    testWidgets('draws a stored picture between paragraphs, and nothing for other addresses',
+        (tester) async {
+      await tester.pumpWidget(host(
+        '<p>Before</p><img src="/study-images/abc" alt="A map">'
+        '<img src="https://evil.example/x.png" alt="bad"><p>After</p>',
+      ));
+      expect(find.byType(Image), findsOneWidget);
+      final image = tester.widget<Image>(find.byType(Image));
+      expect((image.image as NetworkImage).url, '${AppConfig.apiBaseUrl}/study-images/abc');
+      expect(find.text('Before', findRichText: true), findsOneWidget);
+      expect(find.text('After', findRichText: true), findsOneWidget);
     });
   });
 
