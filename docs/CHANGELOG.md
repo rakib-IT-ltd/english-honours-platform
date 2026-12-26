@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (the platform logo)
+
+- The supplied logo, cropped to a circle with a white background, replaces the placeholder open-book
+  mark: website header, footer and tab icon (`logo.png`, `icon.png`, `apple-icon.png`), the Android
+  app's header and footer, and the Android launcher icon. Nothing of the picture is cut off.
+
 ### Changed (Android: questions grouped by type)
 
 - The app now shows questions under **Brief / Short / Broad** headings, like the website, with

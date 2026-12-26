@@ -16,55 +16,20 @@ final ValueNotifier<String?> homeAnchor = ValueNotifier<String?>(null);
 
 const TextStyle _serif = TextStyle(fontFamily: serifFamily);
 
-/// The website's open-book logo mark (an original drawing, drawn the same way as on the website).
+/// The platform logo (a circular picture, the same file as the website's `logo.png`).
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 48});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: size, height: size, child: CustomPaint(painter: _BrandPainter()));
-}
-
-class _BrandPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 64, size.height / 64);
-    final left = Path()
-      ..moveTo(32, 20)
-      ..cubicTo(26, 15, 17, 14, 8, 16)
-      ..lineTo(8, 49)
-      ..cubicTo(17, 47, 26, 48, 32, 53)
-      ..close();
-    final right = Path()
-      ..moveTo(32, 20)
-      ..cubicTo(38, 15, 47, 14, 56, 16)
-      ..lineTo(56, 49)
-      ..cubicTo(47, 47, 38, 48, 32, 53)
-      ..close();
-    canvas.drawPath(left, Paint()..color = const Color(0xFFF0A830));
-    canvas.drawPath(right, Paint()..color = const Color(0xFFF7C566));
-    final line = Paint()
-      ..color = AppColors.navy
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    canvas.drawLine(const Offset(32, 20), const Offset(32, 53), line);
-    final curve = Path()
-      ..moveTo(8, 52)
-      ..cubicTo(16, 50, 25, 51, 32, 56)
-      ..cubicTo(39, 51, 48, 50, 56, 52);
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..color = const Color(0xFFDFE8F6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) => Image.asset(
+        'assets/images/logo.png',
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
 }
 
 /// Name and tagline next to the logo, as in the website's header and footer.
