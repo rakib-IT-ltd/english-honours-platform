@@ -27,7 +27,7 @@ const List<StudyResource> studyResources = [
 
 /// Only in the reader (a section's central ideas have no resource page of their own).
 const StudyResource centralIdeaResource =
-    StudyResource('CENTRAL_IDEA', StudyKind.centralIdea, Color(0xFFE9F1FA), Color(0xFF0B2A5B));
+    StudyResource('CENTRAL_IDEA', StudyKind.centralIdea, Color(0xFFE9F1FA), Color(0xFF1F3864));
 
 StudyResource get notesResource => studyResources.last;
 

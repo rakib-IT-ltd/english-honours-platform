@@ -731,7 +731,7 @@ class _BookRow extends StatelessWidget {
                 child: Text(
                   title.isEmpty ? '' : title.substring(0, 1).toUpperCase(),
                   style: _serif.copyWith(
-                    color: const Color(0xFFF7E4B3),
+                    color: const Color(0xFFFFE0C7),
                     fontSize: 28.8,
                     fontWeight: FontWeight.w700,
                   ),

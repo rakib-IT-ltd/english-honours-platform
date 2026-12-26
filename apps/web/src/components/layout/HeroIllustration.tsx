@@ -8,12 +8,12 @@ export function HeroIllustration() {
   ];
   return (
     <svg viewBox="0 0 420 300" aria-hidden="true" focusable="false" className="hero-art">
-      <ellipse cx="215" cy="268" rx="190" ry="16" fill="#0b2a5b" opacity="0.12" />
+      <ellipse cx="215" cy="268" rx="190" ry="16" fill="#2f5597" opacity="0.12" />
       {spines.map((book, index) => (
         <g key={book.label} transform={`translate(${index % 2 === 0 ? 0 : 10} 0)`}>
           <rect x="150" y={book.y} width="210" height="38" rx="4" fill={book.fill} />
           <rect x="150" y={book.y + 33} width="210" height="5" fill="#f3e6c4" />
-          <rect x="164" y={book.y + 8} width="4" height="22" fill="#f0a830" />
+          <rect x="164" y={book.y + 8} width="4" height="22" fill="#ed7d31" />
           <text x="182" y={book.y + 25} fill="#f7e4b3" fontSize="17" fontFamily="Georgia, serif">
             {book.label}
           </text>

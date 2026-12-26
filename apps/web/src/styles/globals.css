@@ -1,7 +1,7 @@
 :root {
-  --navy: #0b2a5b;
-  --navy-2: #123a7a;
-  --gold: #f0a830;
+  --navy: #2f5597;
+  --navy-2: #1f3864;
+  --gold: #ed7d31;
   --bg: #ffffff;
   --band: #eef4fc;
   --text: #1c2740;
@@ -11,7 +11,7 @@
   --green-tint: #e8f6f0;
   --green: #0f7a58;
   --ok: #1d6b3a;
-  --warn: #8a5a00;
+  --warn: #9c4a0c;
   --serif: Georgia, 'Noto Serif', 'Noto Serif Bengali', 'Times New Roman', serif;
   --sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', 'Nirmala UI', 'Kalpurush',
@@ -155,7 +155,7 @@ button:focus-visible {
 
 /* ---------- Hero ---------- */
 .hero {
-  background: linear-gradient(100deg, #fffaf0 0%, #f3f8ff 60%, #e6f0fd 100%);
+  background: linear-gradient(100deg, #fff6ee 0%, #f3f8ff 60%, #e6f0fd 100%);
 }
 
 .hero-inner {
@@ -851,7 +851,7 @@ a.link-button {
   .is-open .main-nav a {
     padding: 0.8rem 0;
     min-height: 44px;
-    border-bottom: 1px solid #25457f;
+    border-bottom: 1px solid #5a80cc;
   }
 
   .is-open .header-actions {
@@ -1030,7 +1030,7 @@ a.link-button {
 }
 
 .stat:nth-child(n + 3) {
-  background: #fdf3e0;
+  background: #fff1e6;
 }
 
 .stat span {
@@ -1074,7 +1074,7 @@ a.link-button {
   display: grid;
   place-items: center;
   background: linear-gradient(160deg, var(--navy-2), var(--navy));
-  color: #f7e4b3;
+  color: #ffe0c7;
   font-family: var(--serif);
   font-size: 1.8rem;
   font-weight: 700;
@@ -1330,9 +1330,9 @@ a.link-button {
   margin: 0.5rem 0;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: #fff4d6;
-  border: 1px dashed #c99a1e;
-  color: #6b4b00;
+  background: #fff0e3;
+  border: 1px dashed #c55a11;
+  color: #7a3a09;
   font-size: 0.85rem;
 }
 .study-signin {
@@ -1356,7 +1356,7 @@ a.link-button {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   background: #cfe0fb;
-  color: #24539f;
+  color: #2f5597;
   border-radius: 999px;
   padding: 0.15rem 0.55rem;
 }
@@ -1479,7 +1479,7 @@ a.link-button {
   height: 1.7rem;
   border-radius: 0.45rem;
   background: #e2ecfb;
-  color: #24539f;
+  color: #2f5597;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -1612,7 +1612,7 @@ a.link-button {
   display: grid;
   gap: 0.1rem;
   padding: 0.55rem 0.75rem;
-  background: #fffaea;
+  background: #fff6ee;
   border-radius: 0.6rem;
 }
 .study-vocab small {
@@ -1744,7 +1744,7 @@ a.link-button {
   padding: 0 0.7rem;
   border: 0;
   background: transparent;
-  color: #0b2a5b;
+  color: #1f3864;
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
@@ -1753,7 +1753,7 @@ a.link-button {
   border-left: 1px solid #b9c4d6;
 }
 .lang-switch button[aria-pressed='true'] {
-  background: #0b2a5b;
+  background: #1f3864;
   color: #fff;
 }
 .lang-switch button:focus-visible {
@@ -1769,9 +1769,9 @@ a.link-button {
 .study-unavailable {
   margin: 0.4rem 0 0;
   padding: 0.35rem 0.6rem;
-  border-left: 3px solid #c99a1e;
-  background: #fff9e8;
-  color: #6b4b00;
+  border-left: 3px solid #c55a11;
+  background: #fff6ee;
+  color: #7a3a09;
   font-size: 0.85rem;
 }
 .study-label {
@@ -1855,7 +1855,7 @@ a.link-button {
 }
 .admin-badge-submitted,
 .admin-badge-in_review {
-  background: #fff4d6;
+  background: #fff0e3;
   color: var(--warn);
 }
 .admin-field {
@@ -1922,7 +1922,7 @@ a.link-button {
 }
 .admin-feedback {
   border-left: 4px solid var(--gold);
-  background: #fff9ea;
+  background: #fff6ee;
   padding: 0.6rem 0.9rem;
   margin: 0.75rem 0;
 }
@@ -2031,7 +2031,7 @@ a.link-button {
   color: var(--ok);
 }
 .admin-staff-pending {
-  background: #fff4d6;
+  background: #fff0e3;
   color: var(--warn);
 }
 .admin-staff-disabled,
@@ -2294,7 +2294,7 @@ a.link-button {
 /* ---------- "Suggest an improvement": a clear button in the header menu, beside Contact ---------- */
 .main-nav a.nav-suggest {
   background: var(--gold);
-  color: var(--navy);
+  color: var(--navy-2);
   font-weight: 700;
   border: 0;
   border-radius: 10px;

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (colours taken from the logo)
+
+- The website and the Android app now use the logo's blue (primary, deeper shade for headings and
+  hover) and orange (accents, the Suggest button, bookmarks, notices) instead of navy and gold. Tints
+  for notices became soft orange. Text colours were chosen for readable contrast (blue on white 7:1).
+  Only colour values changed; layouts are the same.
+
 ### Changed (the app is now called "Master English")
 
 - New name in the website header, footer, study header, page title and home heading, and in the

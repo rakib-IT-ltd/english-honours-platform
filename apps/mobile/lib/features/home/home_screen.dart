@@ -127,7 +127,7 @@ class _Hero extends StatelessWidget {
           begin: Alignment(-1, -0.2),
           end: Alignment(1, 0.2),
           stops: [0, 0.6, 1],
-          colors: [Color(0xFFFFFAF0), Color(0xFFF3F8FF), Color(0xFFE6F0FD)],
+          colors: [Color(0xFFFFF6EE), Color(0xFFF3F8FF), Color(0xFFE6F0FD)],
         ),
       ),
       padding: const EdgeInsets.fromLTRB(16, 26, 16, 26),

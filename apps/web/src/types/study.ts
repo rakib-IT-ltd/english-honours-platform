@@ -91,7 +91,7 @@ export const RESOURCES: readonly {
   background: string;
   accent: string;
 }[] = [
-  { kind: 'ORIGINAL_TEXT', slug: 'original', background: '#E7F0FF', accent: '#24539f' },
+  { kind: 'ORIGINAL_TEXT', slug: 'original', background: '#E7F0FF', accent: '#2f5597' },
   { kind: 'BANGLA_EXPLANATION', slug: 'bangla', background: '#F0EAFE', accent: '#5a3fa6' },
   { kind: 'SUMMARY', slug: 'summary', background: '#E5F5EA', accent: '#1d7342' },
   { kind: 'CRITICAL_ANALYSIS', slug: 'analysis', background: '#FFF0E3', accent: '#a64f17' },
@@ -109,7 +109,7 @@ export function resourceByKind(kind: StudyKind | 'NOTES') {
   return RESOURCES.find((resource) => resource.kind === kind);
 }
 
-export const CENTRAL_IDEA_COLOUR = { background: '#E9F1FA', accent: '#0b2a5b' };
+export const CENTRAL_IDEA_COLOUR = { background: '#E9F1FA', accent: '#1f3864' };
 
 /** Bangla text when the language is Bangla and it exists; otherwise English (and the reverse). */
 export function pickText(
