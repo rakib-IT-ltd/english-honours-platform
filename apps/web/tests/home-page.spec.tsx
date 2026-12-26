@@ -56,9 +56,7 @@ describe('HomePage without an API (static preview)', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     renderHome();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'English Honours Learning Platform' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Master English' })).toBeTruthy();
     expect(document.querySelector('p[lang="bn"]')).toBeNull();
     expect(screen.queryByText('ইংরেজি অনার্স লার্নিং প্ল্যাটফর্ম')).toBeNull();
     expect(screen.getByRole('status').textContent).toContain('not connected');

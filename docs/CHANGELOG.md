@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (the app is now called "Master English")
+
+- New name in the website header, footer, study header, page title and home heading, and in the
+  Android app (launcher name, header, home heading), in English and Bangla screens alike. The
+  descriptive text that says the content is for English Honours students is unchanged.
+
 ### Changed (the platform logo)
 
 - The supplied logo, cropped to a circle with a white background, replaces the placeholder open-book

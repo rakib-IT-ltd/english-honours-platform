@@ -35,7 +35,7 @@ export function StudyFrame({
               <StudyIcon name="ORIGINAL_TEXT" size={18} />
             </span>
             <span>
-              <strong>ENGLISH HONOURS</strong>
+              <strong>MASTER ENGLISH</strong>
               <small>LEARN · UNDERSTAND · EXCEL</small>
             </span>
           </Link>

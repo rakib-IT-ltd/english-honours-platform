@@ -15,7 +15,7 @@ void main() {
     });
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
-    expect(find.text('English Honours Learning Platform'), findsOneWidget);
+    expect(find.text('Master English'), findsOneWidget);
     expect(find.text('Your Academic Journey Starts Here'), findsOneWidget);
     expect(find.text('Choose your university'), findsOneWidget);
     expect(find.text('Test University'), findsOneWidget);

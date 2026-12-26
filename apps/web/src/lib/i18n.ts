@@ -145,7 +145,7 @@ export interface Strings {
 // NOTE: Bangla wording is a first draft and must be reviewed by a language/academic reviewer.
 export const STRINGS: Record<SupportedLanguage, Strings> = {
   en: {
-    brand: 'ENGLISH HONOURS',
+    brand: 'MASTER ENGLISH',
     tagline: 'Learn • Read • Understand',
     navHome: 'Home',
     navAbout: 'About',
@@ -155,7 +155,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     signIn: 'Sign In',
     comingSoon: 'Coming soon',
     heroBadge: 'Your Academic Journey Starts Here',
-    heroTitle: 'English Honours Learning Platform',
+    heroTitle: 'Master English',
     heroText:
       'Study literature, language and criticism with clear English lessons and Bangla explanations.',
     heroPoints: ['Better Understanding', 'Stronger Critical Thinking', 'Brighter Future'],
@@ -304,7 +304,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
       'This syllabus applies to the session shown above. If your session is different, check with your department.',
   },
   bn: {
-    brand: 'ইংরেজি অনার্স',
+    brand: 'MASTER ENGLISH',
     tagline: 'শিখুন • পড়ুন • বুঝুন',
     navHome: 'হোম',
     navAbout: 'পরিচিতি',
@@ -314,7 +314,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     signIn: 'সাইন ইন',
     comingSoon: 'শীঘ্রই আসছে',
     heroBadge: 'আপনার একাডেমিক যাত্রা শুরু হোক এখানে',
-    heroTitle: 'English Honours Learning Platform',
+    heroTitle: 'Master English',
     heroText: 'সহজ ইংরেজি পাঠ ও বাংলা ব্যাখ্যার মাধ্যমে সাহিত্য, ভাষা ও সমালোচনা শিখুন।',
     heroPoints: ['ভালো বোঝাপড়া', 'শক্তিশালী সমালোচনামূলক চিন্তা', 'উজ্জ্বল ভবিষ্যৎ'],
     step1Title: 'আপনার বিশ্ববিদ্যালয় নির্বাচন করুন',

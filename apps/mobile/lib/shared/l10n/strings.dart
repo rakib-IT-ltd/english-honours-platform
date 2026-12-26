@@ -23,7 +23,7 @@ class Strings {
 
   static const Map<String, String> _en = {
     ...webTextEn,
-    'app.title': 'English Honours',
+    'app.title': 'Master English',
     'app.tagline': 'Learn • Read • Understand',
     'home.choose': 'Choose your course of study',
     'home.university': 'University',
@@ -145,7 +145,7 @@ class Strings {
 
   static const Map<String, String> _bn = {
     ...webTextBn,
-    'app.title': 'ইংরেজি অনার্স',
+    'app.title': 'Master English',
     'app.tagline': 'শিখুন • পড়ুন • বুঝুন',
     'home.choose': 'আপনার পাঠক্রম বেছে নিন',
     'home.university': 'বিশ্ববিদ্যালয়',

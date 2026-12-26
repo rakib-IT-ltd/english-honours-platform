@@ -5,7 +5,7 @@ import { AppProviders } from '../components/providers/AppProviders';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'English Honours Learning Platform',
+  title: 'Master English',
   description: 'Bilingual academic learning platform for English Honours students in Bangladesh.',
 };
 
