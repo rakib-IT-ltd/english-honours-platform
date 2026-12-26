@@ -110,6 +110,32 @@ class AccountController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Saves the optional personal and study details. An empty text clears that detail.
+  /// Throws [ApiException] when the server refuses (for example a malformed phone number).
+  Future<void> updateDetails({
+    required String phone,
+    required String collegeName,
+    required String sessionLabel,
+    required String rollNumber,
+    required String registrationNumber,
+  }) async {
+    String? clean(String value) => value.trim().isEmpty ? null : value.trim();
+    final json = await _api.sendJson(
+      'PATCH',
+      'me',
+      body: {
+        'phone': clean(phone),
+        'collegeName': clean(collegeName),
+        'sessionLabel': clean(sessionLabel),
+        'rollNumber': clean(rollNumber),
+        'registrationNumber': clean(registrationNumber),
+      },
+      token: await _token(),
+    );
+    _me = _parseMe(json);
+    notifyListeners();
+  }
+
   /// Saves the course in the profile and as the course shown in the Study tab.
   Future<void> saveCourse(CourseChoice choice) async {
     final json = await _api.sendJson(

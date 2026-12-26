@@ -93,6 +93,15 @@ class Strings {
     'account.cancel': 'Cancel',
     'account.saved': 'Saved.',
     'account.saveError': 'Could not save. Please try again.',
+    'account.details': 'My details',
+    'account.detailsNone': 'No details added yet.',
+    'account.editDetails': 'Edit details',
+    'account.phone': 'Phone number',
+    'account.college': 'College',
+    'account.session': 'Session (for example 2023-24)',
+    'account.roll': 'Roll number',
+    'account.registration': 'Registration number',
+    'account.phoneInvalid': 'Could not save. Check that the phone number has 7 to 15 digits.',
     'account.course': 'My course',
     'account.courseNone': 'No course saved yet. Choose your university, program and level.',
     'account.changeCourse': 'Choose or change my course',
@@ -202,6 +211,15 @@ class Strings {
     'account.cancel': 'বাতিল', // to review
     'account.saved': 'সংরক্ষণ করা হয়েছে।', // to review
     'account.saveError': 'সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    'account.details': 'আমার তথ্য', // to review
+    'account.detailsNone': 'এখনও কোনো তথ্য যোগ করা হয়নি।', // to review
+    'account.editDetails': 'তথ্য বদলান', // to review
+    'account.phone': 'ফোন নম্বর', // to review
+    'account.college': 'কলেজ', // to review
+    'account.session': 'সেশন (যেমন ২০২৩-২৪)', // to review
+    'account.roll': 'রোল নম্বর', // to review
+    'account.registration': 'রেজিস্ট্রেশন নম্বর', // to review
+    'account.phoneInvalid': 'সংরক্ষণ করা যায়নি। ফোন নম্বরে ৭ থেকে ১৫টি অঙ্ক আছে কি না দেখুন।', // to review
     'account.course': 'আমার পাঠক্রম', // to review
     'account.courseNone': 'এখনও কোনো পাঠক্রম সংরক্ষণ করা হয়নি। আপনার বিশ্ববিদ্যালয়, প্রোগ্রাম ও স্তর বেছে নিন।', // to review
     'account.changeCourse': 'আমার পাঠক্রম বেছে নিন বা বদলান', // to review

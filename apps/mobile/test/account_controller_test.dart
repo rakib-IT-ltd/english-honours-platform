@@ -71,6 +71,37 @@ void main() {
     expect((jsonDecode(patch.body) as Map)['displayName'], 'Test Student');
   });
 
+  test('saving details sends trimmed values, an empty one clears, and the reply is kept', () async {
+    final env = await buildServices({
+      'me': meJson(),
+      'PATCH me': {
+        ...meJson(),
+        'phone': '+8801700000000',
+        'collegeName': 'Test College',
+        'rollNumber': null,
+      },
+    });
+    final account = env.services.account;
+    await account.signInWithEmail('a@x.test', 'secret1');
+    await pumpEventQueue();
+
+    await account.updateDetails(
+      phone: ' +8801700000000 ',
+      collegeName: 'Test College',
+      sessionLabel: '',
+      rollNumber: '  ',
+      registrationNumber: '',
+    );
+
+    final body = jsonDecode(env.server.sent.lastWhere((r) => r.method == 'PATCH').body) as Map;
+    expect(body['phone'], '+8801700000000');
+    expect(body['sessionLabel'], isNull);
+    expect(body['rollNumber'], isNull);
+    expect(account.me?.phone, '+8801700000000');
+    expect(account.me?.collegeName, 'Test College');
+    expect(account.me?.rollNumber, isNull);
+  });
+
   test('saving the course sends the ids and remembers the choice on the phone', () async {
     final env = await buildServices({
       'me': meJson(),

@@ -28,6 +28,11 @@ class Me {
     this.displayName,
     this.emailVerified = false,
     this.profile,
+    this.phone,
+    this.collegeName,
+    this.sessionLabel,
+    this.rollNumber,
+    this.registrationNumber,
   });
 
   factory Me.fromJson(Map<String, dynamic> json) => Me(
@@ -39,6 +44,11 @@ class Me {
         profile: json['profile'] is Map<String, dynamic>
             ? StudentProfile.fromJson(json['profile'] as Map<String, dynamic>)
             : null,
+        phone: _text(json['phone']),
+        collegeName: _text(json['collegeName']),
+        sessionLabel: _text(json['sessionLabel']),
+        rollNumber: _text(json['rollNumber']),
+        registrationNumber: _text(json['registrationNumber']),
       );
 
   final String id;
@@ -49,6 +59,13 @@ class Me {
   final String role;
   final bool emailVerified;
   final StudentProfile? profile;
+
+  /// Optional details the student chose to add (all may be absent).
+  final String? phone;
+  final String? collegeName;
+  final String? sessionLabel;
+  final String? rollNumber;
+  final String? registrationNumber;
 
   bool get isStaff => role == 'OWNER' || role == 'EDITOR';
 }

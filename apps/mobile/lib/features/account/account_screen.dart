@@ -122,6 +122,8 @@ class _AccountScreenState extends State<AccountScreen> {
                     ),
                   ] else ...[
                     _identity(context, strings, me),
+                    const SizedBox(height: 12),
+                    _details(context, strings, me),
                     const SizedBox(height: 8),
                     AcademicSelector(
                       key: ValueKey(
@@ -247,6 +249,91 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
+  /// Optional phone, college, session, roll and registration, edited in one dialog.
+  Widget _details(BuildContext context, Strings strings, Me me) {
+    final rows = <MapEntry<String, String?>>[
+      MapEntry(strings['account.phone'], me.phone),
+      MapEntry(strings['account.college'], me.collegeName),
+      MapEntry(strings['account.session'], me.sessionLabel),
+      MapEntry(strings['account.roll'], me.rollNumber),
+      MapEntry(strings['account.registration'], me.registrationNumber),
+    ].where((row) => (row.value ?? '').isNotEmpty).toList();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.band),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings['account.details'],
+                  style: const TextStyle(
+                    color: AppColors.navy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => _editDetails(context, strings, me),
+                child: Text(strings['account.editDetails']),
+              ),
+            ],
+          ),
+          if (rows.isEmpty)
+            Text(strings['account.detailsNone'], style: const TextStyle(color: AppColors.muted))
+          else
+            for (final row in rows)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${row.key}: ',
+                        style: const TextStyle(color: AppColors.muted),
+                      ),
+                      TextSpan(text: row.value),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editDetails(BuildContext context, Strings strings, Me me) async {
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => _DetailsDialog(strings: strings, me: me),
+    );
+    if (result == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await services.account.updateDetails(
+        phone: result[0],
+        collegeName: result[1],
+        sessionLabel: result[2],
+        rollNumber: result[3],
+        registrationNumber: result[4],
+      );
+      messenger.showSnackBar(SnackBar(content: Text(strings['account.saved'])));
+    } on ApiException catch (error) {
+      final bad = error.statusCode == 400;
+      messenger.showSnackBar(SnackBar(
+        content: Text(strings[bad ? 'account.phoneInvalid' : 'account.saveError']),
+      ));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(strings['account.saveError'])));
+    }
+  }
+
   Future<void> _editName(BuildContext context, Strings strings, String current) async {
     final name = await showDialog<String>(
       context: context,
@@ -300,6 +387,73 @@ class _NameDialogState extends State<_NameDialog> {
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
           child: Text(widget.strings['account.save']),
+        ),
+      ],
+    );
+  }
+}
+
+class _DetailsDialog extends StatefulWidget {
+  const _DetailsDialog({required this.strings, required this.me});
+
+  final Strings strings;
+  final Me me;
+
+  @override
+  State<_DetailsDialog> createState() => _DetailsDialogState();
+}
+
+class _DetailsDialogState extends State<_DetailsDialog> {
+  late final List<TextEditingController> _controllers = [
+    widget.me.phone,
+    widget.me.collegeName,
+    widget.me.sessionLabel,
+    widget.me.rollNumber,
+    widget.me.registrationNumber,
+  ].map((value) => TextEditingController(text: value ?? '')).toList();
+
+  @override
+  void dispose() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = widget.strings;
+    final labels = [
+      strings['account.phone'],
+      strings['account.college'],
+      strings['account.session'],
+      strings['account.roll'],
+      strings['account.registration'],
+    ];
+    return AlertDialog(
+      title: Text(strings['account.editDetails']),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < _controllers.length; i++)
+              TextField(
+                controller: _controllers[i],
+                maxLength: i == 0 ? 20 : 100,
+                keyboardType: i == 0 ? TextInputType.phone : TextInputType.text,
+                decoration: InputDecoration(labelText: labels[i]),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings['account.cancel']),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop([for (final c in _controllers) c.text]),
+          child: Text(strings['account.save']),
         ),
       ],
     );

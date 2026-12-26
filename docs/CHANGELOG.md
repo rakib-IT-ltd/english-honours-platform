@@ -15,7 +15,14 @@
 - **Details:** new `User` columns `phone`, `rollNumber`, `registrationNumber`, `sessionLabel`
   (the session as the student writes it; the official session table is unchanged) and `collegeName`,
   saved with `PATCH /me`. A phone number must be 7 to 15 digits (a leading + is allowed).
-- No address is collected. Android does not show the new fields yet.
+- No address is collected. Android now shows and edits the text details (see below); the photo is
+  website-only for now.
+
+### Added (Android: profile details)
+
+- The profile page in the app shows a **My details** card (phone, college, session, roll, registration)
+  with an **Edit details** dialog, saved with `PATCH /me`. Empty fields clear that detail. The profile
+  photo is not in the app yet because it needs a new picker dependency.
 
 ### Changed (a clear back button on every inner page)
 
