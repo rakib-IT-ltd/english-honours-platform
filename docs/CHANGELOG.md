@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed (Android: questions grouped by type)
+
+- The app now shows questions under **Brief / Short / Broad** headings, like the website, with
+  questions not sorted yet last. A book with no sorted question keeps the plain list.
+
 ### Added (a proper student profile)
 
 - **My profile page** now has a header card with the student's round **photo** (or initials), name and

@@ -58,6 +58,10 @@ class Strings {
     'reader.next': 'Next',
     'reader.gone': 'This section is no longer available.',
     'reader.question': 'Question',
+    'questions.BRIEF': 'Brief questions',
+    'questions.SHORT': 'Short questions',
+    'questions.BROAD': 'Broad questions',
+    'questions.OTHER': 'Other questions',
     'reader.answer': 'Answer',
     'reader.meaning': 'Meaning',
     'reader.answerNotAdded': 'No answer has been added yet.',
@@ -176,6 +180,10 @@ class Strings {
     'reader.next': 'পরের',
     'reader.gone': 'এই অংশটি আর পাওয়া যাচ্ছে না।', // to review
     'reader.question': 'প্রশ্ন',
+    'questions.BRIEF': 'অতি সংক্ষিপ্ত প্রশ্ন', // to review
+    'questions.SHORT': 'সংক্ষিপ্ত প্রশ্ন', // to review
+    'questions.BROAD': 'রচনামূলক প্রশ্ন', // to review
+    'questions.OTHER': 'অন্যান্য প্রশ্ন', // to review
     'reader.answer': 'উত্তর',
     'reader.meaning': 'অর্থ',
     'reader.answerNotAdded': 'এখনো কোনো উত্তর যোগ করা হয়নি।',

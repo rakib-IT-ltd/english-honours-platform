@@ -124,7 +124,7 @@ class StudyItemsView extends StatelessWidget {
       case StudyKind.quotation:
         return [for (final item in items) _quotation(context, item)];
       case StudyKind.questionAnswer:
-        return [for (final item in items) _questionAnswer(context, item)];
+        return _questionGroups(context, items);
       case StudyKind.summary:
       case StudyKind.criticalAnalysis:
       case StudyKind.centralIdea:
@@ -295,6 +295,35 @@ class StudyItemsView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Brief, short and broad questions under their own headings; questions not sorted yet come last.
+  /// A book with no sorted question keeps the plain list, without headings.
+  List<Widget> _questionGroups(BuildContext context, List<StudyItem> items) {
+    final groups = [
+      for (final type in const ['BRIEF', 'SHORT', 'BROAD'])
+        (key: type, rows: items.where((item) => item.questionType == type).toList()),
+      (key: 'OTHER', rows: items.where((item) => item.questionType == null).toList()),
+    ].where((group) => group.rows.isNotEmpty).toList();
+    final plain = groups.length == 1 && groups.first.key == 'OTHER';
+    return [
+      for (final group in groups) ...[
+        if (!plain)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 12, 0, 6),
+            child: Text(
+              strings['questions.${group.key}'],
+              style: const TextStyle(
+                fontFamily: serifFamily,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
+              ),
+            ),
+          ),
+        for (final item in group.rows) _questionAnswer(context, item),
+      ],
+    ];
   }
 
   Widget _questionAnswer(BuildContext context, StudyItem item) {

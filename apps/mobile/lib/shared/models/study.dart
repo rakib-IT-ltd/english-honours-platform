@@ -47,6 +47,7 @@ class StudyItem {
     required this.sequence,
     this.en,
     this.bn,
+    this.questionType,
   });
 
   /// Reads the `languages` block (the source of truth); falls back to the flat fields of older replies.
@@ -75,12 +76,19 @@ class StudyItem {
       sequence: json['sequence'] is int ? json['sequence'] as int : 0,
       en: version('en', 'textEn', 'noteEn'),
       bn: version('bn', 'textBn', 'noteBn'),
+      questionType: switch (json['questionType']) {
+        'BRIEF' || 'SHORT' || 'BROAD' => json['questionType'] as String,
+        _ => null,
+      },
     );
   }
 
   final String id;
   final StudyKind kind;
   final int sequence;
+
+  /// For a question: 'BRIEF', 'SHORT' or 'BROAD'; null when not sorted yet (or not a question).
+  final String? questionType;
   final LanguageVersion? en;
   final LanguageVersion? bn;
 

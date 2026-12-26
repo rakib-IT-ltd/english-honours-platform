@@ -50,6 +50,31 @@ SectionDetail sectionWith(List<Map<String, dynamic>> items) =>
     SectionDetail.fromJson(testSection('s1', items: items));
 
 void main() {
+  testWidgets('questions sit under brief, short and broad headings; unsorted ones come last', (tester) async {
+    final section = sectionWith([
+      {...unit('q1', 'QUESTION_ANSWER', en: 'Test other question'), 'sequence': 1},
+      {...unit('q2', 'QUESTION_ANSWER', en: 'Test broad question'), 'sequence': 2, 'questionType': 'BROAD'},
+      {...unit('q3', 'QUESTION_ANSWER', en: 'Test brief question'), 'sequence': 3, 'questionType': 'BRIEF'},
+    ]);
+    await tester.pumpWidget(Harness(section: section));
+
+    expect(find.text('Brief questions'), findsOneWidget);
+    expect(find.text('Broad questions'), findsOneWidget);
+    expect(find.text('Short questions'), findsNothing); // an empty group is not shown
+    expect(find.text('Other questions'), findsOneWidget);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Brief questions'), lessThan(top('Broad questions')));
+    expect(top('Broad questions'), lessThan(top('Other questions')));
+  });
+
+  testWidgets('a book with no sorted question keeps the plain list without headings', (tester) async {
+    final section = sectionWith([unit('q1', 'QUESTION_ANSWER', en: 'Test question')]);
+    await tester.pumpWidget(Harness(section: section));
+
+    expect(find.textContaining('Test question'), findsOneWidget);
+    expect(find.text('Other questions'), findsNothing);
+  });
+
   testWidgets('one unit switches on its own, the others stay', (tester) async {
     final section = sectionWith([
       unit('a', 'SUMMARY', en: 'Test summary A', bn: 'পরীক্ষা এ'),
