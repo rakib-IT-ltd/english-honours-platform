@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { STRINGS } from '../../lib/i18n';
+import { SEARCH_TEXT } from '../../lib/searchText';
 import { SUGGEST_TEXT } from '../../lib/suggestText';
 import { useAuth, useLanguage } from '../providers/AppProviders';
 import { BrandMark } from './BrandMark';
@@ -45,6 +46,7 @@ export function SiteHeader() {
           <Link className="nav-suggest" href="/suggest">
             {SUGGEST_TEXT[language].link}
           </Link>
+          <Link href="/search">{SEARCH_TEXT[language].link}</Link>
         </nav>
 
         <div className="header-actions">

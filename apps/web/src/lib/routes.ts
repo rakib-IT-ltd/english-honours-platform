@@ -54,3 +54,9 @@ export function editHref(sectionId: string, itemId: string, language: 'en' | 'bn
   const query = new URLSearchParams({ section: sectionId, item: itemId, lang: language });
   return `/admin/edit?${query.toString()}`;
 }
+
+/** The search page, optionally with a search already typed in. */
+export function searchHref(query?: string): string {
+  const text = (query ?? '').trim();
+  return text ? `/search?${new URLSearchParams({ q: text }).toString()}` : '/search';
+}

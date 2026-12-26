@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added (search)
+
+- New **Search** page (link in the website menu, `/search?q=…`): finds published **books** (title or
+  author), **parts of books** (titles) and **study material** (the text or note of any unit, including
+  the question and the answer), in English or Bangla, upper or lower case. Each result links to its
+  place: the book, the section on the matching tab, or the book's question list.
+- New public endpoint `GET /search?q=` (2 to 80 characters; at most 5 books, 10 parts and 30 units; one
+  hit per unit). It reads only what students can already read: a draft, archived or hidden section,
+  book or unit never appears. `%`, `_` and `\` typed by a student only ever match themselves.
+- Android does not have search yet.
+
 ### Changed (colours taken from the logo)
 
 - The website and the Android app now use the logo's blue (primary, deeper shade for headings and

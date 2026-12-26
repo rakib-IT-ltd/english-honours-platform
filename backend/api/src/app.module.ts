@@ -11,6 +11,7 @@ import { DepartmentsModule } from './departments/departments.module.js';
 import { HealthModule } from './health/health.module.js';
 import { StudyImagesModule } from './study-images/study-images.module.js';
 import { SuggestionsModule } from './suggestions/suggestions.module.js';
+import { SearchModule } from './search/search.module.js';
 import { StudyModule } from './study/study.module.js';
 import { SyllabusesModule } from './syllabuses/syllabuses.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -36,6 +37,7 @@ import { PrismaModule } from './database/prisma.module.js';
     CoursesModule,
     BooksModule,
     StudyModule,
+    SearchModule,
     SuggestionsModule,
     StudyImagesModule,
     UsersModule,
