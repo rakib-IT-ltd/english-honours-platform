@@ -262,12 +262,21 @@ model User {
   /// Academic content language: 'en' or 'bn' (CHECK constraint in the migration SQL). Independent of
   /// the interface language above.
   contentLanguage   String    @default("en")
+  /// Contact and study details the student chose to give (all optional, shown only to them).
+  phone              String?
+  rollNumber         String?
+  registrationNumber String?
+  /// The session as the student writes it (e.g. 2022-23); not the official session table.
+  sessionLabel       String?
+  /// The college or institution the student attends (National University students belong to one).
+  collegeName        String?
   /// Set to switch an account off (staff or student) without deleting it.
   disabledAt        DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
   profile         StudentProfile?
+  photo           ProfilePhoto?
   bookmarks       Bookmark[]
   studyNotes      StudyNote[]
   sectionProgress SectionProgress[]
@@ -650,4 +659,16 @@ model StudyImage {
   data         Bytes
   uploadedById String?
   createdAt    DateTime @default(now())
+}
+
+/// A student's profile photo (one per user; small files only, shrunk by the app before sending).
+/// Never public: it is read only through the signed-in student's own `GET /me/photo`.
+model ProfilePhoto {
+  userId    String   @id
+  mimeType  String
+  byteSize  Int
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

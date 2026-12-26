@@ -82,6 +82,23 @@ export interface Strings {
   profileSaveError: string;
   profileNeedsSignIn: string;
   profileNeedsApi: string;
+  profilePersonalTitle: string;
+  profileName: string;
+  profilePhone: string;
+  profilePhoneHint: string;
+  profilePhoneInvalid: string;
+  profileStudyTitle: string;
+  profileAcademicTitle: string;
+  profileCollege: string;
+  profileRoll: string;
+  profileRegistration: string;
+  profileSession: string;
+  profilePhotoAdd: string;
+  profilePhotoChange: string;
+  profilePhotoRemove: string;
+  profilePhotoHelp: string;
+  profilePhotoError: string;
+  profilePrivate: string;
   backToHome: string;
   departmentLabel: string;
   viewSyllabus: string;
@@ -217,13 +234,31 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     continueWithGoogle: 'Continue with Google',
     orDivider: 'or',
     googleHint: 'If the Google window does not open, open this page in Chrome or Safari.',
-    profileTitle: 'Your academic identity',
-    profileIntro: 'Tell us where you study, so you always see the right syllabus.',
+    profileTitle: 'My profile',
+    profileIntro: 'Your details and where you study, so you always see the right syllabus.',
     profileSave: 'Save my profile',
     profileSaved: 'Your profile has been saved.',
     profileSaveError: 'Could not save your profile. Please try again.',
     profileNeedsSignIn: 'Please sign in to set up your profile.',
     profileNeedsApi: 'The platform API is not connected, so profiles cannot be saved yet.',
+    profilePersonalTitle: 'Personal details',
+    profileName: 'Full name',
+    profilePhone: 'Phone number',
+    profilePhoneHint: 'For example 01712345678 or +8801712345678',
+    profilePhoneInvalid: 'Enter a phone number with 7 to 15 digits.',
+    profileStudyTitle: 'Study details',
+    profileAcademicTitle: 'University, program and level',
+    profileCollege: 'College or institution',
+    profileRoll: 'Class roll number',
+    profileRegistration: 'Registration number',
+    profileSession: 'Session (for example 2022-23)',
+    profilePhotoAdd: 'Add a photo',
+    profilePhotoChange: 'Change photo',
+    profilePhotoRemove: 'Remove photo',
+    profilePhotoHelp:
+      'JPEG, PNG or WebP. It is cropped to a square and stays private: only you can see it.',
+    profilePhotoError: 'Could not save the photo. Please try another picture.',
+    profilePrivate: 'Only you can see these details.',
     backToHome: 'Back to home',
     departmentLabel: 'Department',
     viewSyllabus: 'View syllabus and books',
@@ -357,13 +392,32 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     continueWithGoogle: 'গুগল দিয়ে চালিয়ে যান',
     orDivider: 'অথবা',
     googleHint: 'গুগলের উইন্ডো না খুললে এই পাতাটি ক্রোম বা সাফারিতে খুলুন।',
-    profileTitle: 'আপনার একাডেমিক পরিচয়',
-    profileIntro: 'আপনি কোথায় পড়েন তা জানান, যাতে সবসময় সঠিক সিলেবাস দেখতে পান।',
+    profileTitle: 'আমার প্রোফাইল',
+    profileIntro: 'আপনার তথ্য এবং আপনি কোথায় পড়েন, যাতে সবসময় সঠিক সিলেবাস দেখতে পান।',
     profileSave: 'আমার প্রোফাইল সংরক্ষণ করুন',
     profileSaved: 'আপনার প্রোফাইল সংরক্ষণ করা হয়েছে।',
     profileSaveError: 'প্রোফাইল সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
     profileNeedsSignIn: 'প্রোফাইল তৈরি করতে অনুগ্রহ করে সাইন ইন করুন।',
     profileNeedsApi: 'প্ল্যাটফর্মের API যুক্ত নেই, তাই এখনও প্রোফাইল সংরক্ষণ করা যাচ্ছে না।',
+    // to review: the Bangla wording of the new profile page
+    profilePersonalTitle: 'ব্যক্তিগত তথ্য',
+    profileName: 'পূর্ণ নাম',
+    profilePhone: 'ফোন নম্বর',
+    profilePhoneHint: 'যেমন 01712345678 বা +8801712345678',
+    profilePhoneInvalid: '৭ থেকে ১৫ অঙ্কের একটি ফোন নম্বর দিন।',
+    profileStudyTitle: 'পড়াশোনার তথ্য',
+    profileAcademicTitle: 'বিশ্ববিদ্যালয়, প্রোগ্রাম ও স্তর',
+    profileCollege: 'কলেজ বা প্রতিষ্ঠান',
+    profileRoll: 'ক্লাস রোল নম্বর',
+    profileRegistration: 'রেজিস্ট্রেশন নম্বর',
+    profileSession: 'সেশন (যেমন ২০২২-২৩)',
+    profilePhotoAdd: 'ছবি যোগ করুন',
+    profilePhotoChange: 'ছবি বদলান',
+    profilePhotoRemove: 'ছবি সরান',
+    profilePhotoHelp:
+      'JPEG, PNG বা WebP। ছবিটি বর্গাকারে কাটা হবে এবং গোপন থাকবে: শুধু আপনি দেখতে পাবেন।',
+    profilePhotoError: 'ছবিটি সংরক্ষণ করা যায়নি। অন্য একটি ছবি দিয়ে চেষ্টা করুন।',
+    profilePrivate: 'এই তথ্য শুধু আপনি দেখতে পাবেন।',
     backToHome: 'হোমে ফিরে যান',
     departmentLabel: 'বিভাগ',
     viewSyllabus: 'সিলেবাস ও বইয়ের তালিকা দেখুন',

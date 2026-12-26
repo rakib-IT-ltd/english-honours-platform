@@ -21,6 +21,23 @@ export interface UpdateMeInput {
   preferredLanguage?: SupportedLanguage;
   /** Academic content language: which language study material opens in (separate from the interface). */
   contentLanguage?: SupportedLanguage;
+  /** Contact and study details; null clears one. */
+  phone?: string | null;
+  rollNumber?: string | null;
+  registrationNumber?: string | null;
+  sessionLabel?: string | null;
+  collegeName?: string | null;
+}
+
+const DETAIL_FIELDS = ['rollNumber', 'registrationNumber', 'sessionLabel', 'collegeName'] as const;
+
+/** A phone number kept as the student typed it, minus spaces and dashes: 7-15 digits, maybe a leading +. */
+export function parsePhone(value: string): string {
+  const cleaned = value.replace(/[\s-]/g, '');
+  if (!/^\+?\d{7,15}$/.test(cleaned)) {
+    throw new BadRequestException('phone must be a phone number of 7 to 15 digits');
+  }
+  return cleaned;
 }
 
 export function parseUpdateMe(body: unknown): UpdateMeInput {
@@ -54,6 +71,27 @@ export function parseUpdateMe(body: unknown): UpdateMeInput {
       throw new BadRequestException("contentLanguage must be 'en' or 'bn'");
     }
     result.contentLanguage = value;
+  }
+  if ('phone' in input) {
+    const value = input['phone'];
+    if (value === null || (typeof value === 'string' && value.trim() === '')) {
+      result.phone = null;
+    } else if (typeof value === 'string') {
+      result.phone = parsePhone(value.trim());
+    } else {
+      throw new BadRequestException('phone must be text or null');
+    }
+  }
+  for (const field of DETAIL_FIELDS) {
+    if (!(field in input)) continue;
+    const value = input[field];
+    if (value === null || (typeof value === 'string' && value.trim() === '')) {
+      result[field] = null;
+    } else if (typeof value === 'string' && value.trim().length <= 100) {
+      result[field] = value.trim();
+    } else {
+      throw new BadRequestException(`${field} must be at most 100 characters or null`);
+    }
   }
   if (Object.keys(result).length === 0) {
     throw new BadRequestException('Nothing to update');

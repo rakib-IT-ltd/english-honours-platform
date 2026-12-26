@@ -1,15 +1,20 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
+  PayloadTooLargeException,
   UnauthorizedException,
   UnprocessableEntityException,
+  UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import type { VerifiedIdToken } from '../authentication/id-token-verifier.js';
+import { MAX_PHOTO_BYTES, sniffImageType } from '../study-images/image-rules.js';
 import type { SaveProfileInput, UpdateMeInput } from './dto/parse.js';
 
-const WITH_PROFILE = { profile: true } as const;
+const WITH_PROFILE = { profile: true, photo: { select: { updatedAt: true } } } as const;
 
 /** Prisma error code for a foreign key violation. */
 const FOREIGN_KEY_VIOLATION = 'P2003';
@@ -91,6 +96,37 @@ export class UsersService {
     });
   }
 
+  /** Stores (or replaces) the student's own profile photo; only JPEG, PNG or WebP, kept small. */
+  async savePhoto(userId: string, body: unknown) {
+    if (!Buffer.isBuffer(body) || body.length === 0)
+      throw new BadRequestException('Send the photo as the request body (JPEG, PNG or WebP).');
+    if (body.length > MAX_PHOTO_BYTES)
+      throw new PayloadTooLargeException('The photo is too large (limit 400 KB).');
+    const mimeType = sniffImageType(body);
+    if (!mimeType) throw new UnsupportedMediaTypeException('Only JPEG, PNG and WebP photos.');
+    const data = new Uint8Array(body);
+    await this.prisma.profilePhoto.upsert({
+      where: { userId },
+      update: { mimeType, byteSize: body.length, data },
+      create: { userId, mimeType, byteSize: body.length, data },
+    });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: WITH_PROFILE });
+  }
+
+  async readPhoto(userId: string): Promise<{ mimeType: string; data: Buffer }> {
+    const row = await this.prisma.profilePhoto.findUnique({
+      where: { userId },
+      select: { mimeType: true, data: true },
+    });
+    if (!row) throw new NotFoundException('No profile photo');
+    return { mimeType: row.mimeType, data: Buffer.from(row.data) };
+  }
+
+  async removePhoto(userId: string) {
+    await this.prisma.profilePhoto.deleteMany({ where: { userId } });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: WITH_PROFILE });
+  }
+
   /**
    * Saves the student's academic identity. The database also enforces these rules through
    * composite foreign keys; the checks here exist to return a clear message.
@@ -144,8 +180,19 @@ export class UsersService {
 
 export type UserWithProfile = Awaited<ReturnType<UsersService['findOrCreate']>>;
 
+const OPTIONAL_DETAILS = [
+  'photo',
+  'phone',
+  'rollNumber',
+  'registrationNumber',
+  'sessionLabel',
+  'collegeName',
+] as const;
+type MeSource = Omit<UserWithProfile, (typeof OPTIONAL_DETAILS)[number]> &
+  Partial<Pick<UserWithProfile, (typeof OPTIONAL_DETAILS)[number]>>;
+
 /** Public shape of the current user (never exposes the Firebase uid). */
-export function toMe(user: UserWithProfile, emailVerified = false) {
+export function toMe(user: MeSource, emailVerified = false) {
   return {
     id: user.id,
     email: user.email,
@@ -153,6 +200,13 @@ export function toMe(user: UserWithProfile, emailVerified = false) {
     role: user.role,
     preferredLanguage: user.preferredLanguage,
     contentLanguage: user.contentLanguage,
+    phone: user.phone ?? null,
+    rollNumber: user.rollNumber ?? null,
+    registrationNumber: user.registrationNumber ?? null,
+    sessionLabel: user.sessionLabel ?? null,
+    collegeName: user.collegeName ?? null,
+    hasPhoto: Boolean(user.photo),
+    photoUpdatedAt: user.photo ? user.photo.updatedAt.toISOString() : null,
     /** Whether the sign-in provider has confirmed the e-mail address (needed to activate a staff invitation). */
     emailVerified,
     profile: user.profile

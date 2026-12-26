@@ -42,6 +42,7 @@ const programs = [
 const levels = [
   { id: 'l1', code: 'HONOURS_1', sequence: 1, nameEn: 'Honours 1st Year', nameBn: null },
 ];
+let photoStored = false;
 const me = (profile: unknown) => ({
   id: 'user-1',
   email: 'student@example.test',
@@ -49,6 +50,8 @@ const me = (profile: unknown) => ({
   role: 'STUDENT',
   preferredLanguage: 'en',
   profile,
+  hasPhoto: photoStored,
+  photoUpdatedAt: photoStored ? '2026-12-25T00:00:00.000Z' : null,
 });
 
 function stubApi(initialProfile: unknown = null) {
@@ -78,6 +81,10 @@ function stubApi(initialProfile: unknown = null) {
         const sent = JSON.parse(init?.body as string) as Record<string, string>;
         profile = { ...sent, academicSessionId: null };
         body = me(profile);
+      } else if (url.pathname.endsWith('/me/photo')) {
+        if (method === 'PUT') photoStored = true;
+        if (method === 'DELETE') photoStored = false;
+        body = me(profile);
       } else if (url.pathname.endsWith('/me')) body = me(profile);
       return Promise.resolve({ ok: true, json: () => Promise.resolve(body) });
     }),
@@ -85,9 +92,15 @@ function stubApi(initialProfile: unknown = null) {
   return calls;
 }
 
+vi.mock('../src/lib/photoUpload', () => ({
+  PHOTO_ACCEPT: 'image/jpeg,image/png,image/webp',
+  preparePhoto: () => Promise.resolve(new Blob([new Uint8Array([9])], { type: 'image/webp' })),
+}));
+
 const wrap = (node: React.ReactNode) => render(<AppProviders>{node}</AppProviders>);
 
 beforeEach(() => {
+  photoStored = false;
   fake.configured = true;
   fake.user = null;
   fake.signIn.mockReset().mockResolvedValue(undefined);
@@ -215,6 +228,64 @@ describe('profile page', () => {
     expect(
       (screen.getByRole('button', { name: 'Save my profile' }) as HTMLButtonElement).disabled,
     ).toBe(true);
+  });
+});
+
+describe('profile page: personal and study details', () => {
+  it('saves a phone number and study details, sending only what changed', async () => {
+    fake.user = { email: 'student@example.test', displayName: 'Test Student' };
+    const calls = stubApi();
+    wrap(<ProfileView />);
+    fireEvent.change(await screen.findByLabelText(/^Phone number/), {
+      target: { value: '01712 345-678' },
+    });
+    fireEvent.change(screen.getByLabelText('Class roll number'), { target: { value: ' 214055 ' } });
+    fireEvent.change(screen.getByLabelText('College or institution'), {
+      target: { value: 'Test College' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save my profile' }));
+    await waitFor(() => expect(screen.getByText(/Your profile has been saved/)).toBeTruthy());
+    const patch = calls.find((call) => call.method === 'PATCH');
+    expect(patch?.url).toBe('http://api.test/api/v1/me');
+    expect(patch?.headers['Authorization']).toBe('Bearer test-token');
+    expect(JSON.parse(patch?.body ?? '{}')).toEqual({
+      phone: '01712345678',
+      rollNumber: '214055',
+      collegeName: 'Test College',
+    });
+    // no university chosen, so the academic identity is not sent
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+  });
+
+  it('refuses a phone number that is not a phone number', async () => {
+    fake.user = { email: 'student@example.test', displayName: 'Test Student' };
+    stubApi();
+    wrap(<ProfileView />);
+    fireEvent.change(await screen.findByLabelText(/^Phone number/), { target: { value: '12ab' } });
+    expect(screen.getByRole('alert').textContent).toContain('7 to 15 digits');
+    expect(
+      (screen.getByRole('button', { name: 'Save my profile' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it('adds and removes a profile photo', async () => {
+    fake.user = { email: 'student@example.test', displayName: 'Test Student' };
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} }),
+    );
+    const calls = stubApi();
+    wrap(<ProfileView />);
+    const input = await screen.findByLabelText('Add a photo');
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1, 2, 3])], 'me.png', { type: 'image/png' })] },
+    });
+    expect(await screen.findByText('Remove photo')).toBeTruthy();
+    const put = calls.find((call) => call.url.endsWith('/me/photo') && call.method === 'PUT');
+    expect(put?.headers['Content-Type']).toBe('image/webp');
+    fireEvent.click(screen.getByText('Remove photo'));
+    await waitFor(() => expect(screen.queryByText('Remove photo')).toBeNull());
+    expect(calls.some((call) => call.method === 'DELETE')).toBe(true);
   });
 });
 

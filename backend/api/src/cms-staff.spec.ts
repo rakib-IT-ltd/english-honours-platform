@@ -261,7 +261,7 @@ describe.skipIf(!url)('staff invitations and access (real database)', () => {
     const ownerIdentity = identity('owner', true, owner.email);
     const ownerUser = await prisma.user.findUniqueOrThrow({
       where: { id: owner.id },
-      include: { profile: true },
+      include: { profile: true, photo: { select: { updatedAt: true } } },
     });
     expect((await users.claimInvitation(ownerUser, ownerIdentity)).role).toBe('OWNER');
   });

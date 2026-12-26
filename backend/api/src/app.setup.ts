@@ -32,6 +32,7 @@ export function configureApp(app: INestApplication, options: AppSetupOptions): v
     `/${API_PREFIX}/admin/images`,
     rawBody(['image/jpeg', 'image/png', 'image/webp'], 2_000_000),
   );
+  app.use(`/${API_PREFIX}/me/photo`, rawBody(['image/jpeg', 'image/png', 'image/webp'], 450_000));
 
   if (options.enableSwagger) {
     const document = SwaggerModule.createDocument(

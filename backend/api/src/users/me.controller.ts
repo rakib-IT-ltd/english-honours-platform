@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Patch, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Put, Res, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -46,6 +47,35 @@ export class MeController {
     const input = parseUpdateMe(body);
     const user = await this.users.findOrCreate(auth);
     return toMe(await this.users.updateAccount(user.id, input), auth.emailVerified);
+  }
+
+  @Get('photo')
+  @ApiOperation({ summary: "The signed-in student's own profile photo (never public)" })
+  async getPhoto(@CurrentAuth() auth: VerifiedIdToken, @Res() response: Response) {
+    const user = await this.users.findOrCreate(auth);
+    const photo = await this.users.readPhoto(user.id);
+    response.setHeader('Content-Type', photo.mimeType);
+    response.setHeader('Cache-Control', 'private, max-age=3600');
+    response.send(photo.data);
+  }
+
+  @Put('photo')
+  @ApiOperation({
+    summary:
+      'Save the profile photo (the image file itself is the body: JPEG, PNG or WebP, 400 KB)',
+  })
+  @ApiOkResponse({ type: MeDto })
+  async savePhoto(@CurrentAuth() auth: VerifiedIdToken, @Body() body: unknown) {
+    const user = await this.users.findOrCreate(auth);
+    return toMe(await this.users.savePhoto(user.id, body), auth.emailVerified);
+  }
+
+  @Delete('photo')
+  @ApiOperation({ summary: 'Remove the profile photo' })
+  @ApiOkResponse({ type: MeDto })
+  async removePhoto(@CurrentAuth() auth: VerifiedIdToken) {
+    const user = await this.users.findOrCreate(auth);
+    return toMe(await this.users.removePhoto(user.id), auth.emailVerified);
   }
 
   @Put('profile')

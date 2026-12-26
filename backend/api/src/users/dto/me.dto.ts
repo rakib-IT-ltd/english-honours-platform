@@ -26,6 +26,16 @@ export class MeDto {
   })
   emailVerified!: boolean;
   @ApiProperty({ type: StudentProfileDto, nullable: true }) profile!: StudentProfileDto | null;
+  @ApiProperty({ type: String, nullable: true }) phone!: string | null;
+  @ApiProperty({ type: String, nullable: true }) rollNumber!: string | null;
+  @ApiProperty({ type: String, nullable: true }) registrationNumber!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Session as the student writes it' })
+  sessionLabel!: string | null;
+  @ApiProperty({ type: String, nullable: true }) collegeName!: string | null;
+  @ApiProperty({ type: Boolean, description: 'Whether a profile photo is stored (GET /me/photo)' })
+  hasPhoto!: boolean;
+  @ApiProperty({ type: String, nullable: true, description: 'When the photo last changed' })
+  photoUpdatedAt!: string | null;
 }
 
 export class UpdateMeBody {
@@ -33,6 +43,16 @@ export class UpdateMeBody {
   displayName?: string | null;
   @ApiProperty({ enum: SUPPORTED_LANGUAGES, required: false }) preferredLanguage?: string;
   @ApiProperty({ enum: SUPPORTED_LANGUAGES, required: false }) contentLanguage?: string;
+  @ApiProperty({ type: String, nullable: true, required: false, description: '7-15 digits' })
+  phone?: string | null;
+  @ApiProperty({ type: String, nullable: true, required: false, maxLength: 100 })
+  rollNumber?: string | null;
+  @ApiProperty({ type: String, nullable: true, required: false, maxLength: 100 })
+  registrationNumber?: string | null;
+  @ApiProperty({ type: String, nullable: true, required: false, maxLength: 100 })
+  sessionLabel?: string | null;
+  @ApiProperty({ type: String, nullable: true, required: false, maxLength: 100 })
+  collegeName?: string | null;
 }
 
 export class SaveProfileBody {

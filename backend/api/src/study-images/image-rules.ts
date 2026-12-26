@@ -1,6 +1,9 @@
 /** Pictures inserted into study text: what is accepted. The editor shrinks files first. */
 export const MAX_IMAGE_BYTES = 1_500_000;
 
+/** A profile photo is smaller still: the app shrinks it to a small square first. */
+export const MAX_PHOTO_BYTES = 400_000;
+
 export type ImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
 
 /** The real type of the bytes (never the file name or the header the browser sent), or null. */

@@ -7,7 +7,7 @@ import type { NextFunction, Request, Response } from 'express';
 export function rawBody(types: readonly string[], limitBytes: number) {
   return function read(request: Request, response: Response, next: NextFunction): void {
     const type = (request.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-    if (request.method !== 'POST' || !types.includes(type)) {
+    if ((request.method !== 'POST' && request.method !== 'PUT') || !types.includes(type)) {
       next();
       return;
     }
@@ -19,7 +19,7 @@ export function rawBody(types: readonly string[], limitBytes: number) {
       size += chunk.length;
       if (size > limitBytes) {
         rejected = true;
-        response.status(413).json({ statusCode: 413, message: 'The picture is too large.' });
+        response.status(413).json({ statusCode: 413, message: 'The file is too large.' });
         request.destroy();
         return;
       }

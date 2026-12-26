@@ -46,7 +46,7 @@ describe('UsersService.findOrCreate', () => {
       where: { firebaseUid: 'f1' },
       update: {},
       create: { firebaseUid: 'f1', email: 'student@example.test', displayName: 'Test Student' },
-      include: { profile: true },
+      include: { profile: true, photo: { select: { updatedAt: true } } },
     });
   });
 

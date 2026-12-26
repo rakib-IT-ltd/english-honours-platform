@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added (a proper student profile)
+
+- **My profile page** now has a header card with the student's round **photo** (or initials), name and
+  e-mail, a **Personal details** card (full name, phone number) and a **Study details** card
+  (university, program and level as before, plus college or institution, session, class roll number
+  and registration number). Everything is optional and only the student sees it.
+- **Photo:** the website crops it to a square, shrinks it (400 px, at most 350 KB) and stores it in the
+  database (new table `ProfilePhoto`, migration `20261225300000_profile_details`). It is never public:
+  it is read only by its owner through `GET /me/photo` (with the sign-in token). `PUT /me/photo` and
+  `DELETE /me/photo` save and remove it; only JPEG, PNG and WebP are accepted, checked by their bytes.
+- **Details:** new `User` columns `phone`, `rollNumber`, `registrationNumber`, `sessionLabel`
+  (the session as the student writes it; the official session table is unchanged) and `collegeName`,
+  saved with `PATCH /me`. A phone number must be 7 to 15 digits (a leading + is allowed).
+- No address is collected. Android does not show the new fields yet.
+
 ### Changed (a clear back button on every inner page)
 
 - **One back button style everywhere on the website**: a rounded outline button with an arrow

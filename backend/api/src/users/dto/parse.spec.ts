@@ -37,6 +37,32 @@ describe('parseUpdateMe', () => {
   });
 });
 
+describe('parseUpdateMe contact and study details', () => {
+  it('cleans a phone number and trims the other details', () => {
+    expect(
+      parseUpdateMe({ phone: ' +880 1712-345 678 ', rollNumber: ' 12 ', collegeName: 'X College' }),
+    ).toEqual({ phone: '+8801712345678', rollNumber: '12', collegeName: 'X College' });
+  });
+
+  it('clears a detail with null or an empty string', () => {
+    expect(parseUpdateMe({ phone: null, sessionLabel: '  ' })).toEqual({
+      phone: null,
+      sessionLabel: null,
+    });
+  });
+
+  it.each([
+    { phone: '12345' },
+    { phone: '1234567890123456' },
+    { phone: '01712-ABC' },
+    { phone: 5 },
+    { rollNumber: 5 },
+    { sessionLabel: 'x'.repeat(101) },
+  ])('rejects %j', (body) => {
+    expect(() => parseUpdateMe(body)).toThrow(BadRequestException);
+  });
+});
+
 describe('parseSaveProfile', () => {
   const valid = { universityId: 'u', academicProgramId: 'p', academicLevelId: 'l' };
 
