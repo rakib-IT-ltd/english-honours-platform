@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/network/api_client.dart';
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/me.dart';

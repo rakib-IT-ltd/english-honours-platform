@@ -18,6 +18,10 @@
 - No address is collected. Android now shows and edits the text details (see below); the photo is
   website-only for now.
 
+### Fixed (Android build)
+
+- The profile screen was missing an import, so the Android tests did not compile; fixed.
+
 ### Added (Android: profile details)
 
 - The profile page in the app shows a **My details** card (phone, college, session, roll, registration)
