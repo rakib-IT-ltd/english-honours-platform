@@ -6,7 +6,7 @@ import 'reader_page.dart';
 import 'resource_page.dart';
 import 'study_resources.dart';
 
-/// Opens one section in the reader.
+/// Opens one section in the reader, on the given tab (a StudyResource id) when there is one.
 Future<void> openReader(
   BuildContext context,
   AppServices services,
@@ -14,9 +14,16 @@ Future<void> openReader(
   BookDetail? detail,
   String sectionId, {
   bool replace = false,
+  String? tab,
 }) {
   final route = MaterialPageRoute<void>(
-    builder: (_) => ReaderPage(services: services, book: book, detail: detail, sectionId: sectionId),
+    builder: (_) => ReaderPage(
+      services: services,
+      book: book,
+      detail: detail,
+      sectionId: sectionId,
+      initialTab: tab,
+    ),
   );
   final navigator = Navigator.of(context);
   return replace ? navigator.pushReplacement(route) : navigator.push(route);

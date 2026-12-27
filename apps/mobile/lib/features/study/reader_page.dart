@@ -23,12 +23,17 @@ class ReaderPage extends StatefulWidget {
     required this.book,
     required this.sectionId,
     this.detail,
+    this.initialTab,
   });
 
   final AppServices services;
   final Book book;
   final BookDetail? detail;
   final String sectionId;
+
+  /// A StudyResource id to open first (for example the tab a search result was found in). When the
+  /// section has no such tab, the first one shows as usual.
+  final String? initialTab;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -42,7 +47,7 @@ class _ReaderPageState extends State<ReaderPage> {
   bool _offline = false;
   bool _gone = false;
   bool _failed = false;
-  String? _tab; // a StudyResource id
+  late String? _tab = widget.initialTab; // a StudyResource id
   bool _noteLoaded = false;
   String? _noteMessage;
   bool _busy = false;

@@ -83,7 +83,8 @@ class _SearchScreenState extends State<SearchScreen> {
       final resource = studyResources.firstWhere((entry) => entry.kind == kind);
       openResource(context, services, book, null, resource);
     } else {
-      openReader(context, services, book, null, item.sectionId);
+      openReader(context, services, book, null, item.sectionId,
+          tab: kind == null ? null : resourceOfKind(kind).id);
     }
   }
 

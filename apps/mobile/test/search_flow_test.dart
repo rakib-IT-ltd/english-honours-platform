@@ -200,4 +200,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Word of the day'), findsNothing);
   });
+
+  testWidgets('a result opens the part on the tab where the match was found', (tester) async {
+    _tallScreen(tester);
+    final results = {
+      ..._results(),
+      'books': [],
+      'sections': [],
+      'items': [_item(kind: 'VOCABULARY')],
+    };
+    Map<String, Object?> unit(String id, String kind, String text) => {
+          'id': id,
+          'kind': kind,
+          'sequence': 1,
+          'languages': {
+            'en': {'text': text, 'note': null},
+            'bn': null,
+          },
+        };
+    final env = await buildServices({
+      'search': results,
+      'sections/s1': testSection('s1', items: [
+        unit('i-text', 'ORIGINAL_TEXT', 'TEST original line'),
+        unit('i-word', 'VOCABULARY', 'TEST-WORD'),
+      ]),
+    });
+    await tester.pumpWidget(MaterialApp(home: SearchScreen(services: env.services)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'irony');
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A test snippet about irony'));
+    await tester.pumpAndSettle();
+    // the vocabulary tab is open, not the first tab (the original text)
+    expect(find.text('TEST-WORD'), findsOneWidget);
+    expect(find.text('TEST original line'), findsNothing);
+  });
 }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (Android: search opens the right tab)
+
+- In the app, a search result for study material now opens the part on the tab where the match was
+  found (for example the vocabulary tab for a word), as the website does. Before, it always opened
+  the first tab. Results for books and parts, and question-bank results, behave as before.
+
 ### Changed (smaller banner in the app)
 
 - The banner at the top of the app's home page is about a third shorter (less space around it, a
