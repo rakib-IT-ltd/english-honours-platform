@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (smaller banner in the app)
+
+- The banner at the top of the app's home page is about a third shorter (less space around it, a
+  slightly smaller heading and text), like the website's, so the course choice below it shows
+  sooner. No wording changed.
+
 ### Changed (new logo)
 
 - The new round logo (black ring with the red roof letter) replaces the old one: website header and

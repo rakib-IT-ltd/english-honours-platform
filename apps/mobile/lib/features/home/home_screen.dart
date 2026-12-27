@@ -135,14 +135,14 @@ class _Hero extends StatelessWidget {
           colors: [Color(0xFFFFF6EE), Color(0xFFF3F8FF), Color(0xFFE6F0FD)],
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 26, 16, 26),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: SiteContainer(
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
               decoration: BoxDecoration(
                 color: const Color(0xFFCFE3FB),
                 borderRadius: BorderRadius.circular(999),
@@ -152,29 +152,29 @@ class _Hero extends StatelessWidget {
                 style: const TextStyle(
                   color: AppColors.navy,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14.4,
+                  fontSize: 13.6,
                 ),
               ),
             ),
-            const SizedBox(height: 13),
+            const SizedBox(height: 9),
             Text(
               Strings.of('en')['w.heroTitle'],
               style: _serif.copyWith(
                 color: AppColors.navy,
                 fontWeight: FontWeight.w700,
-                fontSize: 32,
+                fontSize: 26,
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Text(
               t('heroText'),
-              style: const TextStyle(fontSize: 16.8, height: 1.6, color: AppColors.text),
+              style: const TextStyle(fontSize: 15.2, height: 1.45, color: AppColors.text),
             ),
-            const SizedBox(height: 21),
+            const SizedBox(height: 13),
             for (var i = 0; i < 3; i++)
               Padding(
-                padding: EdgeInsets.only(bottom: i == 2 ? 0 : 11),
+                padding: EdgeInsets.only(bottom: i == 2 ? 0 : 7),
                 child: Container(
                   padding: const EdgeInsets.only(left: 14),
                   decoration: const BoxDecoration(
@@ -185,8 +185,8 @@ class _Hero extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.navy,
                       fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      height: 1.3,
+                      fontSize: 15,
+                      height: 1.25,
                     ),
                   ),
                 ),
