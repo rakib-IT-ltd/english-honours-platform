@@ -33,6 +33,8 @@ class Me {
     this.sessionLabel,
     this.rollNumber,
     this.registrationNumber,
+    this.hasPhoto = false,
+    this.photoUpdatedAt,
   });
 
   factory Me.fromJson(Map<String, dynamic> json) => Me(
@@ -49,6 +51,8 @@ class Me {
         sessionLabel: _text(json['sessionLabel']),
         rollNumber: _text(json['rollNumber']),
         registrationNumber: _text(json['registrationNumber']),
+        hasPhoto: json['hasPhoto'] == true,
+        photoUpdatedAt: _text(json['photoUpdatedAt']),
       );
 
   final String id;
@@ -66,6 +70,10 @@ class Me {
   final String? sessionLabel;
   final String? rollNumber;
   final String? registrationNumber;
+
+  /// Whether a profile photo was saved; [photoUpdatedAt] changes whenever it does.
+  final bool hasPhoto;
+  final String? photoUpdatedAt;
 
   bool get isStaff => role == 'OWNER' || role == 'EDITOR';
 }

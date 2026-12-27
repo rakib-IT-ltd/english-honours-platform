@@ -97,6 +97,14 @@ class Strings {
     'account.cancel': 'Cancel',
     'account.saved': 'Saved.',
     'account.saveError': 'Could not save. Please try again.',
+    'account.addPhoto': 'Add photo',
+    'account.changePhoto': 'Change photo',
+    'account.removePhoto': 'Remove photo',
+    'account.photoSaved': 'Photo saved.',
+    'account.photoRemoved': 'Photo removed.',
+    'account.photoType': 'Please choose a JPEG, PNG or WebP picture.',
+    'account.photoBig': 'That picture is too large. Please choose a smaller one.',
+    'account.photoFailed': 'The photo could not be saved. Please try again.',
     'search.link': 'Search',
     'search.title': 'Search',
     'search.intro': 'Find a book, a part of a book, or any question, answer, summary or note.',
@@ -238,6 +246,14 @@ class Strings {
     'account.cancel': 'বাতিল', // to review
     'account.saved': 'সংরক্ষণ করা হয়েছে।', // to review
     'account.saveError': 'সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    'account.addPhoto': 'ছবি যোগ করুন', // to review
+    'account.changePhoto': 'ছবি বদলান', // to review
+    'account.removePhoto': 'ছবি সরান', // to review
+    'account.photoSaved': 'ছবি সংরক্ষণ করা হয়েছে।', // to review
+    'account.photoRemoved': 'ছবি সরানো হয়েছে।', // to review
+    'account.photoType': 'অনুগ্রহ করে JPEG, PNG বা WebP ছবি বেছে নিন।', // to review
+    'account.photoBig': 'ছবিটি অনেক বড়। অনুগ্রহ করে ছোট ছবি বেছে নিন।', // to review
+    'account.photoFailed': 'ছবি সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', // to review
     'search.link': 'খুঁজুন', // to review
     'search.title': 'খুঁজুন', // to review
     'search.intro': 'বই, বইয়ের অংশ, অথবা যেকোনো প্রশ্ন, উত্তর, সারাংশ বা নোট খুঁজে নিন।', // to review

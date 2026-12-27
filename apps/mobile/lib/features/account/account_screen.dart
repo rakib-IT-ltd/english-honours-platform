@@ -11,13 +11,18 @@ import '../../shared/widgets/status_views.dart';
 import '../home/academic_selector.dart';
 import '../site/site_widgets.dart';
 import 'auth_screen.dart';
+import 'photo_picker.dart';
+import 'profile_avatar.dart';
 
 /// The profile page, as on the website: "Your academic identity". Signed out it asks to sign in;
 /// signed in it shows the account and lets the student choose and save university, program and level.
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.services});
+  const AccountScreen({super.key, required this.services, this.chooseNewPhoto = chooseFromGallery});
 
   final AppServices services;
+
+  /// Opens the picture chooser; replaced in tests.
+  final PhotoChooser chooseNewPhoto;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -215,6 +220,23 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
       child: Row(
         children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Column(
+              children: [
+                ProfileAvatar(account: services.account, me: me),
+                TextButton(
+                  onPressed: () => _changePhoto(context, strings),
+                  child: Text(strings[me.hasPhoto ? 'account.changePhoto' : 'account.addPhoto']),
+                ),
+                if (me.hasPhoto)
+                  TextButton(
+                    onPressed: () => _removePhoto(context, strings),
+                    child: Text(strings['account.removePhoto']),
+                  ),
+              ],
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,6 +270,34 @@ class _AccountScreenState extends State<AccountScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _changePhoto(BuildContext context, Strings strings) async {
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String key) => messenger.showSnackBar(SnackBar(content: Text(strings[key])));
+    try {
+      final bytes = await widget.chooseNewPhoto();
+      if (bytes == null) return; // nothing was chosen
+      final type = sniffImageType(bytes);
+      if (type == null) return say('account.photoType');
+      if (bytes.length > maxPhotoBytes) return say('account.photoBig');
+      await services.account.savePhoto(bytes, type);
+      say('account.photoSaved');
+    } on ApiException {
+      say('account.photoFailed');
+    } catch (_) {
+      say('account.photoFailed');
+    }
+  }
+
+  Future<void> _removePhoto(BuildContext context, Strings strings) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await services.account.removePhoto();
+      messenger.showSnackBar(SnackBar(content: Text(strings['account.photoRemoved'])));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(strings['account.photoFailed'])));
+    }
   }
 
   /// Optional phone, college, session, roll and registration, edited in one dialog.

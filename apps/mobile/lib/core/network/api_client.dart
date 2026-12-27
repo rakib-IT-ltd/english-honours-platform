@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -73,6 +74,40 @@ class ApiClient {
       final request = http.Request(method, uri(path))
         ..headers.addAll(_headers(token, json: true))
         ..body = jsonEncode(body ?? <String, Object?>{});
+      return http.Response.fromStream(await _client.send(request));
+    });
+  }
+
+  /// A GET whose answer is a file (the profile photo): its bytes, or null when there is none (404).
+  Future<Uint8List?> getBytes(String path, {String? token}) async {
+    final http.Response response;
+    try {
+      response = await _client.get(uri(path), headers: _headers(token)).timeout(timeout);
+    } catch (_) {
+      throw const ApiException(ApiFailure.offline);
+    }
+    if (response.statusCode == 404) return null;
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw ApiException(ApiFailure.unauthorized, response.statusCode);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(ApiFailure.server, response.statusCode);
+    }
+    return response.bodyBytes;
+  }
+
+  /// A PUT whose body is a file (the profile photo). The answer is JSON, as for [sendJson].
+  Future<Object?> putBytes(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+    String? token,
+  }) {
+    return _handle(() async {
+      final request = http.Request('PUT', uri(path))
+        ..headers.addAll(_headers(token))
+        ..headers['Content-Type'] = contentType
+        ..bodyBytes = bytes;
       return http.Response.fromStream(await _client.send(request));
     });
   }

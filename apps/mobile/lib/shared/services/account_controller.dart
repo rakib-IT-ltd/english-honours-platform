@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_client.dart';
@@ -48,6 +50,8 @@ class AccountController extends ChangeNotifier {
   Future<void> _onUser(SignedInUser? user) async {
     _user = user;
     _me = null;
+    _photo = null;
+    _photoVersion = null;
     if (user == null) {
       _status = AccountStatus.signedOut;
       notifyListeners();
@@ -133,6 +137,48 @@ class AccountController extends ChangeNotifier {
       },
       token: await _token(),
     );
+    _me = _parseMe(json);
+    notifyListeners();
+  }
+
+  Uint8List? _photo;
+  String? _photoVersion;
+
+  /// The profile photo, or null when there is none (or it cannot be read now). A photo already
+  /// read is kept until the server says it changed.
+  Future<Uint8List?> loadPhoto() async {
+    final me = _me;
+    if (me == null || !me.hasPhoto) return null;
+    if (_photo != null && _photoVersion == me.photoUpdatedAt) return _photo;
+    try {
+      final bytes = await _api.getBytes('me/photo', token: await _token());
+      _photo = bytes;
+      _photoVersion = me.photoUpdatedAt;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Saves a new profile photo (a JPEG, PNG or WebP picture of at most 400 KB).
+  /// Throws [ApiException] when the server refuses it.
+  Future<void> savePhoto(Uint8List bytes, String contentType) async {
+    final json = await _api.putBytes(
+      'me/photo',
+      bytes,
+      contentType: contentType,
+      token: await _token(),
+    );
+    _photo = bytes;
+    _me = _parseMe(json);
+    _photoVersion = _me?.photoUpdatedAt;
+    notifyListeners();
+  }
+
+  Future<void> removePhoto() async {
+    final json = await _api.sendJson('DELETE', 'me/photo', token: await _token());
+    _photo = null;
+    _photoVersion = null;
     _me = _parseMe(json);
     notifyListeners();
   }

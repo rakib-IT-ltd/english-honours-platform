@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (Android: profile photo)
+
+- The profile page in the app shows the student's round picture (their first letter until there is
+  one) with **Add / Change photo** and **Remove photo**. The picture is chosen from the phone's
+  gallery with the system chooser (new library `image_picker`; no permission is asked), made small on
+  the phone (512 pixels, JPEG) and sent to the same private `PUT /me/photo` the website uses.
+- The file type is checked from the file's own first bytes, and a picture over 400 KB is refused
+  before it is sent. Taking a new photo with the camera is not offered.
+
 ### Added (search)
 
 - New **Search** page (link in the website menu, `/search?q=…`): finds published **books** (title or
