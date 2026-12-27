@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/models/study.dart';
 import '../../shared/rich_text/rich_html.dart';
+import '../../shared/services/share_service.dart';
 
 /// The study material of one section, one expandable block per kind. Which language each unit shows
 /// is separate from the app language: the study-material setting is the default and each unit has its
@@ -18,6 +20,7 @@ class StudyItemsView extends StatelessWidget {
     required this.unitLanguage,
     required this.onUnitLanguage,
     this.only,
+    this.onShare = shareViaPhone,
   });
 
   /// When set, only this kind is shown, flat (no expandable block): the reader's tab panel and the
@@ -33,6 +36,9 @@ class StudyItemsView extends StatelessWidget {
   /// This reading's per-unit choices (unit id or switch key -> 'en' | 'bn').
   final Map<String, String> unitLanguage;
   final void Function(String key, String language) onUnitLanguage;
+
+  /// Opens the share sheet; replaced in tests.
+  final ShareText onShare;
 
   String _requested(String key) => unitLanguage[key] ?? contentLanguage;
 
@@ -349,6 +355,21 @@ class StudyItemsView extends StatelessWidget {
               : '${strings['reader.answer']}: $answer',
         ),
         if (fellBack) _unavailable(context, requested),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            icon: const Icon(Icons.share_outlined, size: 18),
+            label: Text(strings['share.button']),
+            onPressed: () => onShare(
+              questionShareMessage(
+                question: question,
+                answer: answer,
+                link: '${AppConfig.webBaseUrl}/study/resource?book=${section.bookId}&kind=qa',
+              ),
+              subject: question,
+            ),
+          ),
+        ),
       ],
     );
   }

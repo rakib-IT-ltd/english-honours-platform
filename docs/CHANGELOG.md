@@ -16,6 +16,16 @@
 - The file type is checked from the file's own first bytes, and a picture over 400 KB is refused
   before it is sent. Taking a new photo with the camera is not offered.
 
+### Added (share a question)
+
+- Every question in the website's question lists has a **Share** button. On a phone it opens the
+  phone's own share sheet (WhatsApp, Messenger, SMS...); on a computer it copies the message. The
+  message is the question, its answer (cut at 600 letters when long), the name "Master English", and
+  the link of the page.
+- The Android app has the same **Share** button under each question's answer. It opens the phone's
+  share sheet through a few lines in `MainActivity` (no new library); the link points to the book's
+  question list on the website (`WEB_BASE_URL`, default the live site).
+
 ### Added (search)
 
 - New **Search** page (link in the website menu, `/search?q=…`): finds published **books** (title or

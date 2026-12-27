@@ -97,6 +97,7 @@ class Strings {
     'account.cancel': 'Cancel',
     'account.saved': 'Saved.',
     'account.saveError': 'Could not save. Please try again.',
+    'share.button': 'Share',
     'account.addPhoto': 'Add photo',
     'account.changePhoto': 'Change photo',
     'account.removePhoto': 'Remove photo',
@@ -246,6 +247,7 @@ class Strings {
     'account.cancel': 'বাতিল', // to review
     'account.saved': 'সংরক্ষণ করা হয়েছে।', // to review
     'account.saveError': 'সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    'share.button': 'শেয়ার করুন', // to review
     'account.addPhoto': 'ছবি যোগ করুন', // to review
     'account.changePhoto': 'ছবি বদলান', // to review
     'account.removePhoto': 'ছবি সরান', // to review

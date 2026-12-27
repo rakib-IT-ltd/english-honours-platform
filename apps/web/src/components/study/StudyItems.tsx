@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { SupportedLanguage } from '@ehp/shared-types';
 import { withImageBase } from '../../lib/richText';
+import { SHARE_TEXT, questionShareText } from '../../lib/shareText';
 import { STUDY_TEXT } from '../../lib/studyText';
 import {
   QUESTION_TYPES,
@@ -13,6 +14,7 @@ import {
 } from '../../types/study';
 import { useContentLanguage } from '../providers/AppProviders';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ShareButton } from './ShareButton';
 
 function Paragraphs({
   text,
@@ -204,6 +206,11 @@ function QuestionAnswer({
       {fellBack ? (
         <Unavailable requested={requested} interfaceLanguage={interfaceLanguage} />
       ) : null}
+      <ShareButton
+        title={question}
+        text={questionShareText(question, answer, SHARE_TEXT[interfaceLanguage].signature)}
+        language={interfaceLanguage}
+      />
     </details>
   );
 }

@@ -1,6 +1,7 @@
 import 'package:english_honours_app/features/literature/study_items_view.dart';
 import 'package:english_honours_app/shared/l10n/strings.dart';
 import 'package:english_honours_app/shared/models/study.dart';
+import 'package:english_honours_app/shared/services/share_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,9 +19,10 @@ Map<String, dynamic> unit(String id, String kind, {String? en, String? bn, Strin
 
 /// Shows the view with its own little state for the per-unit choices, like the reader does.
 class Harness extends StatefulWidget {
-  const Harness({super.key, required this.section, this.contentLanguage = 'en'});
+  const Harness({super.key, required this.section, this.contentLanguage = 'en', this.onShare});
 
   final SectionDetail section;
+  final ShareText? onShare;
   final String contentLanguage;
 
   @override
@@ -40,6 +42,7 @@ class _HarnessState extends State<Harness> {
               contentLanguage: widget.contentLanguage,
               unitLanguage: choices,
               onUnitLanguage: (key, value) => setState(() => choices[key] = value),
+              onShare: widget.onShare ?? (text, {subject}) async {},
             ),
           ),
         ),
@@ -50,6 +53,37 @@ SectionDetail sectionWith(List<Map<String, dynamic>> items) =>
     SectionDetail.fromJson(testSection('s1', items: items));
 
 void main() {
+  testWidgets('a question can be shared with its answer and a link to the website', (tester) async {
+    final sent = <String>[];
+    final section = sectionWith([
+      unit('q1', 'QUESTION_ANSWER', en: 'Test question?', enNote: 'Test answer.'),
+    ]);
+    await tester.pumpWidget(Harness(section: section, onShare: (text, {subject}) async => sent.add(text)));
+    await tester.tap(find.textContaining('Test question?'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Share'));
+    await tester.pump();
+
+    expect(sent, hasLength(1));
+    expect(sent.single, startsWith('Test question?\n\nTest answer.\n\n— Master English\n'));
+    expect(sent.single, contains('/study/resource?book=b1&kind=qa'));
+  });
+
+  test('a very long answer is cut in the shared message', () {
+    final message = questionShareMessage(
+      question: 'Q?',
+      answer: 'x' * (maxSharedAnswer + 100),
+      link: 'https://example.test/x',
+    );
+    expect(message, contains('…'));
+    expect(message.length, lessThan(maxSharedAnswer + 100));
+    expect(
+      questionShareMessage(question: ' Q? ', link: 'L'),
+      'Q?\n\n— Master English\nL',
+    );
+  });
+
   testWidgets('questions sit under brief, short and broad headings; unsorted ones come last', (tester) async {
     final section = sectionWith([
       {...unit('q1', 'QUESTION_ANSWER', en: 'Test other question'), 'sequence': 1},
