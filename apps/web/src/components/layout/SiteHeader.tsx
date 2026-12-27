@@ -61,7 +61,7 @@ export function SiteHeader() {
 
           {status === 'signedIn' ? (
             <>
-              {me?.role === 'OWNER' || me?.role === 'EDITOR' ? (
+              {me?.role === 'OWNER' ? (
                 <Link className="pill-button" href="/admin">
                   Admin
                 </Link>

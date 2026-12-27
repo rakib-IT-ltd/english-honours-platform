@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (Admin button for the Owner only)
+
+- The **Admin** button in the website header is now shown only to the Owner. Editors no longer see
+  it. Nothing else changed: an Editor who opens the admin address directly still gets the content
+  tools, and every action is still checked on the server (only an Owner can approve and publish).
+
 ### Changed (smaller home-page banner)
 
 - The banner at the top of the website's home page is about a third shorter (less padding, a smaller
