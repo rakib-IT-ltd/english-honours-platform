@@ -161,10 +161,10 @@ button:focus-visible {
 .hero-inner {
   max-width: 1160px;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem;
+  padding: 1.5rem 1.25rem;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 1.5rem;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1.25rem;
   align-items: center;
 }
 
@@ -179,22 +179,23 @@ button:focus-visible {
 }
 
 .hero h1 {
-  margin: 0.8rem 0 0;
-  font-size: clamp(2rem, 5vw, 3.2rem);
-  line-height: 1.1;
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.15;
 }
 
 .hero-text {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   max-width: 34rem;
+  margin: 0.6rem 0 0;
 }
 
 .hero-points {
   list-style: none;
-  margin: 1.3rem 0 0;
+  margin: 0.9rem 0 0;
   padding: 0;
   display: flex;
-  gap: 1.5rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
@@ -210,7 +211,7 @@ button:focus-visible {
 .hero-art {
   width: 100%;
   height: auto;
-  max-height: 320px;
+  max-height: 210px;
 }
 
 /* ---------- Steps ---------- */
@@ -657,11 +658,11 @@ a.link-button {
 @media (max-width: 800px) {
   .hero-inner {
     grid-template-columns: 1fr;
-    padding: 1.6rem 1rem;
+    padding: 1.2rem 1rem;
   }
 
   .hero-art {
-    max-height: 200px;
+    max-height: 160px;
   }
 
   .header-inner,

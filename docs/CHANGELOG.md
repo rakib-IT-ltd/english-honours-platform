@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed (smaller home-page banner)
+
+- The banner at the top of the website's home page is about a third shorter (less padding, a smaller
+  heading and picture) so the course choice below it is visible sooner. No wording changed.
+
 ### Added (Android: profile photo)
 
 - The profile page in the app shows the student's round picture (their first letter until there is
