@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (new logo)
+
+- The new round logo (black ring with the red roof letter) replaces the old one: website header and
+  footer, browser tab icon, phone home-screen icon of the website, the app's launcher icon and the
+  logo shown inside the app. It is cropped to a circle on white, as before. Colours of the pages
+  were not changed.
+
 ### Changed (Admin button for the Owner only)
 
 - The **Admin** button in the website header is now shown only to the Owner. Editors no longer see
