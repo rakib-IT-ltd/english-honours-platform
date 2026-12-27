@@ -145,3 +145,17 @@ export interface ContinueReading {
   totalSections: number;
   allDone: boolean;
 }
+
+/** The word of the day: one published vocabulary entry, the same for everybody all day. */
+export interface WordOfTheDay {
+  itemId: string;
+  word: string;
+  meaningBn: string | null;
+  noteEn: string | null;
+  bookId: string;
+  bookTitleEn: string;
+  bookTitleBn: string | null;
+  sectionId: string;
+  sectionTitleEn: string;
+  sectionTitleBn: string | null;
+}

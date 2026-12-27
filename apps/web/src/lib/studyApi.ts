@@ -1,5 +1,5 @@
 import { buildApiUrl, getApiBaseUrl } from './api';
-import type { ContinueReading, MyStudy, StudyNote } from '../types/study';
+import type { ContinueReading, MyStudy, StudyNote, WordOfTheDay } from '../types/study';
 
 async function call(
   token: string,
@@ -50,4 +50,14 @@ export async function getContinueReading(token: string): Promise<ContinueReading
   const response = await call(token, 'GET', 'me/study/continue');
   const body = (await response.json()) as { current: ContinueReading | null };
   return body.current;
+}
+
+/** Today's word (public, no sign-in); null until a vocabulary entry has been published. */
+export async function getWordOfTheDay(): Promise<WordOfTheDay | null> {
+  const base = getApiBaseUrl();
+  if (!base) return null;
+  const response = await fetch(buildApiUrl(base, 'study/word-of-the-day'));
+  if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+  const body = (await response.json()) as { word: WordOfTheDay | null };
+  return body.word;
 }

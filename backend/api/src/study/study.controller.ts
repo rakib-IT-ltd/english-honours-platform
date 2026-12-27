@@ -10,6 +10,13 @@ import { StudyService } from './study.service.js';
 export class StudyController {
   constructor(private readonly study: StudyService) {}
 
+  @Get('study/word-of-the-day')
+  @ApiOperation({ summary: 'One published vocabulary entry, the same for everybody all day' })
+  @ApiOkResponse({ description: '{ date, word } where word is null until vocabulary is published' })
+  wordOfTheDay() {
+    return this.study.wordOfTheDay();
+  }
+
   @Get('books/:bookId/sections')
   @ApiOperation({ summary: 'Published sections of a book, with the kinds of material available' })
   @ApiOkResponse({ type: SectionSummaryDto, isArray: true })

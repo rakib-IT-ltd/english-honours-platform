@@ -145,6 +145,70 @@ export class StudyService {
   }
 
   /**
+   * The word of the day: one published vocabulary entry, the same for everybody all day. The day
+   * is the calendar day in Bangladesh (UTC+6); the entry is chosen by day number, so it changes at
+   * midnight and cycles through all published entries. `word` is null until a vocabulary entry
+   * has been published.
+   */
+  async wordOfTheDay(now: Date = new Date()) {
+    const today = new Date(now.getTime() + 6 * 3600 * 1000).toISOString().slice(0, 10);
+    const dayNumber = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86_400_000);
+    const where = {
+      status: 'PUBLISHED' as const,
+      language: 'en',
+      text: { not: null },
+      item: { kind: 'VOCABULARY' as const, archivedAt: null, section: PUBLIC_SECTION },
+    };
+    const total = await this.prisma.contentRevision.count({ where });
+    if (total === 0) return { date: today, word: null };
+    const [pick] = await this.prisma.contentRevision.findMany({
+      where,
+      orderBy: { itemId: 'asc' },
+      skip: dayNumber % total,
+      take: 1,
+      select: {
+        itemId: true,
+        text: true,
+        note: true,
+        item: {
+          select: {
+            section: {
+              select: {
+                id: true,
+                bookId: true,
+                titleEn: true,
+                titleBn: true,
+                book: { select: { titleEn: true, titleBn: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!pick?.text) return { date: today, word: null };
+    const bangla = await this.prisma.contentRevision.findFirst({
+      where: { itemId: pick.itemId, language: 'bn', status: 'PUBLISHED' },
+      select: { text: true },
+    });
+    const { section } = pick.item;
+    return {
+      date: today,
+      word: {
+        itemId: pick.itemId,
+        word: pick.text,
+        meaningBn: bangla?.text ?? null,
+        noteEn: pick.note,
+        bookId: section.bookId,
+        bookTitleEn: section.book.titleEn,
+        bookTitleBn: section.book.titleBn,
+        sectionId: section.id,
+        sectionTitleEn: section.titleEn,
+        sectionTitleBn: section.titleBn,
+      },
+    };
+  }
+
+  /**
    * Where the student left off, across all books: the section opened most recently. When it was
    * finished, the next unfinished part of the same book is offered instead. The question bank is
    * not a part to read, so it is never offered. `current` is null when nothing was opened yet.

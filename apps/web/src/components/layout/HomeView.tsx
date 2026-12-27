@@ -7,6 +7,7 @@ import { STRINGS } from '../../lib/i18n';
 import { AcademicSelector } from '../academic/AcademicSelector';
 import { useAuth, useLanguage } from '../providers/AppProviders';
 import { ContinueCard } from './ContinueCard';
+import { WordOfTheDayCard } from './WordOfTheDayCard';
 import { HeroIllustration } from './HeroIllustration';
 import { PageShell } from './PageShell';
 
@@ -45,6 +46,7 @@ export function HomeView() {
         ) : null}
 
         <ContinueCard />
+        <WordOfTheDayCard />
 
         {/* Remount once the saved identity arrives so it becomes the preselection. */}
         <AcademicSelector

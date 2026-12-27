@@ -1,4 +1,5 @@
 import 'package:english_honours_app/features/home/continue_card.dart';
+import 'package:english_honours_app/features/home/word_card.dart';
 import 'package:english_honours_app/features/search/search_screen.dart';
 import 'package:english_honours_app/shared/models/search.dart';
 import 'package:flutter/material.dart';
@@ -157,5 +158,46 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Continue where you left off'), findsNothing);
+  });
+
+  testWidgets('the home page shows the word of the day', (tester) async {
+    _tallScreen(tester);
+    final env = await buildServices({
+      'study/word-of-the-day': {
+        'date': '2026-12-26',
+        'word': {
+          'itemId': 'i1',
+          'word': 'TEST-WORD',
+          'meaningBn': 'টেস্ট-অর্থ',
+          'noteEn': 'TEST note',
+          'bookId': 'b1',
+          'bookTitleEn': 'Test Book',
+          'bookTitleBn': null,
+          'sectionId': 's1',
+          'sectionTitleEn': 'Test Section',
+          'sectionTitleBn': null,
+        },
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: WordOfTheDayCard(services: env.services))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Word of the day'), findsOneWidget);
+    expect(find.text('TEST-WORD'), findsOneWidget);
+    expect(find.text('টেস্ট-অর্থ'), findsOneWidget);
+    expect(find.text('From Test Book'), findsOneWidget);
+  });
+
+  testWidgets('no word card until a word is published', (tester) async {
+    _tallScreen(tester);
+    final env = await buildServices({
+      'study/word-of-the-day': {'date': '2026-12-26', 'word': null},
+    });
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: WordOfTheDayCard(services: env.services))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Word of the day'), findsNothing);
   });
 }

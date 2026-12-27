@@ -26,6 +26,16 @@
   share sheet through a few lines in `MainActivity` (no new library); the link points to the book's
   question list on the website (`WEB_BASE_URL`, default the live site).
 
+### Added (word of the day)
+
+- The home page of the website and of the app shows a **Word of the day**: one published vocabulary
+  entry (the word, its Bangla meaning, its note and the book it comes from), the same for everybody
+  all day. It changes at midnight in Bangladesh and goes through all published entries in turn. The
+  word is taken only from vocabulary that is already published; nothing is written for it, and the
+  card does not appear until some vocabulary has been published.
+- New public endpoint `GET /study/word-of-the-day`. The website card also links to the book's
+  vocabulary list.
+
 ### Added (search)
 
 - New **Search** page (link in the website menu, `/search?q=…`): finds published **books** (title or

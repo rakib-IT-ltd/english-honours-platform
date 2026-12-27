@@ -125,6 +125,8 @@ class Strings {
     'continue.button': 'Continue',
     'continue.finished': 'You have finished every part of this book.',
     'continue.review': 'Read again',
+    'word.title': 'Word of the day',
+    'word.from': 'From',
     'account.details': 'My details',
     'account.detailsNone': 'No details added yet.',
     'account.editDetails': 'Edit details',
@@ -275,6 +277,8 @@ class Strings {
     'continue.button': 'চালিয়ে যান', // to review
     'continue.finished': 'আপনি এই বইয়ের সব অংশ শেষ করেছেন।', // to review
     'continue.review': 'আবার পড়ুন', // to review
+    'word.title': 'আজকের শব্দ', // to review
+    'word.from': 'যে বই থেকে', // to review
     'account.details': 'আমার তথ্য', // to review
     'account.detailsNone': 'এখনও কোনো তথ্য যোগ করা হয়নি।', // to review
     'account.editDetails': 'তথ্য বদলান', // to review

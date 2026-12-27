@@ -6,6 +6,7 @@ import '../../core/network/api_client.dart';
 import '../models/academic.dart';
 import '../models/search.dart';
 import '../models/study.dart';
+import '../models/word_of_the_day.dart';
 import 'section_cache.dart';
 
 /// A section and whether it came from the copy saved on the device (the server was unreachable).
@@ -81,6 +82,10 @@ class StudyRepository {
     if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
     return SearchResults.fromJson(json);
   }
+
+  /// Today's word; null until a vocabulary entry has been published. Needs a connection.
+  Future<WordOfTheDay?> wordOfTheDay() async =>
+      WordOfTheDay.fromJson(await _api.getJson('study/word-of-the-day'));
 
   Future<ListResult<Named>> universities() => _list('universities', Named.fromJson);
 

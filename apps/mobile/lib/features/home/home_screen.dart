@@ -7,6 +7,7 @@ import '../site/site_widgets.dart';
 import '../syllabus/syllabus_screen.dart';
 import 'academic_selector.dart';
 import 'continue_card.dart';
+import 'word_card.dart';
 
 const TextStyle _serif = TextStyle(fontFamily: serifFamily);
 
@@ -83,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             if (account.signedIn && account.me != null)
               ContinueCard(key: ValueKey(account.me!.id), services: services),
+            WordOfTheDayCard(services: services),
             // Starts again once the saved identity arrives, so it becomes the preselection.
             AcademicSelector(
               key: ValueKey(
