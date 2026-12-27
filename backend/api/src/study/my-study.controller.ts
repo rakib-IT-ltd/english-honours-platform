@@ -32,6 +32,13 @@ export class MyStudyController {
     return (await this.users.findOrCreate(auth)).id;
   }
 
+  @Get('continue')
+  @ApiOperation({ summary: 'Where I left off: the section to continue with, across all books' })
+  @ApiOkResponse({ description: '{ current: null } until a section has been opened' })
+  async continueReading(@CurrentAuth() auth: VerifiedIdToken) {
+    return this.study.continueReading(await this.userId(auth));
+  }
+
   @Get('books/:bookId')
   @ApiOperation({ summary: 'My progress, bookmarks and notes for one book' })
   @ApiOkResponse({ type: MyStudyDto })

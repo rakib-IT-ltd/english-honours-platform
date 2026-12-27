@@ -11,7 +11,17 @@
 - New public endpoint `GET /search?q=` (2 to 80 characters; at most 5 books, 10 parts and 30 units; one
   hit per unit). It reads only what students can already read: a draft, archived or hidden section,
   book or unit never appears. `%`, `_` and `\` typed by a student only ever match themselves.
-- Android does not have search yet.
+- Android has a **Search** screen too (menu → Search) with the same results; each result opens the book,
+  the section or the book's question list. Search needs a connection and is not saved on the phone.
+
+### Added (continue where I left off)
+
+- The **home page** (website and Android app) shows a card to a signed-in student who has opened a
+  section: the book and part to continue with, how many parts of the book are finished, and a button
+  that goes straight there. When the last part opened was finished, the next unfinished part of the
+  same book is offered; when the whole book is finished the card says so and offers to read again.
+- New endpoint `GET /me/study/continue` (signed-in only). The question bank and hidden sections are
+  never offered. Nothing is shown before something was opened or when signed out.
 
 ### Changed (colours taken from the logo)
 

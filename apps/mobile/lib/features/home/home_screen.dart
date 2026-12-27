@@ -6,6 +6,7 @@ import '../../shared/services/app_services.dart';
 import '../site/site_widgets.dart';
 import '../syllabus/syllabus_screen.dart';
 import 'academic_selector.dart';
+import 'continue_card.dart';
 
 const TextStyle _serif = TextStyle(fontFamily: serifFamily);
 
@@ -80,6 +81,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 name: name ?? '',
                 tail: profile == null ? ' ${t('completeProfile')} ' : ' ',
               ),
+            if (account.signedIn && account.me != null)
+              ContinueCard(key: ValueKey(account.me!.id), services: services),
             // Starts again once the saved identity arrives, so it becomes the preselection.
             AcademicSelector(
               key: ValueKey(

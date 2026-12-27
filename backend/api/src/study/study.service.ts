@@ -144,6 +144,66 @@ export class StudyService {
     };
   }
 
+  /**
+   * Where the student left off, across all books: the section opened most recently. When it was
+   * finished, the next unfinished part of the same book is offered instead. The question bank is
+   * not a part to read, so it is never offered. `current` is null when nothing was opened yet.
+   */
+  async continueReading(userId: string) {
+    const readable = { ...PUBLIC_SECTION, isQuestionBank: false };
+    const pick = {
+      id: true,
+      bookId: true,
+      sequence: true,
+      titleEn: true,
+      titleBn: true,
+      book: { select: { titleEn: true, titleBn: true } },
+    } as const;
+    const last = await this.prisma.sectionProgress.findFirst({
+      where: { userId, section: readable },
+      orderBy: { openedAt: 'desc' },
+      select: { completedAt: true, section: { select: pick } },
+    });
+    if (!last) return { current: null };
+    let target = last.section;
+    if (last.completedAt) {
+      const next = await this.prisma.bookSection.findFirst({
+        where: {
+          bookId: target.bookId,
+          ...readable,
+          sequence: { gt: target.sequence },
+          sectionProgress: { none: { userId, completedAt: { not: null } } },
+        },
+        orderBy: { sequence: 'asc' },
+        select: pick,
+      });
+      if (next) target = next;
+    }
+    const [total, done] = await Promise.all([
+      this.prisma.bookSection.count({ where: { bookId: target.bookId, ...readable } }),
+      this.prisma.sectionProgress.count({
+        where: {
+          userId,
+          completedAt: { not: null },
+          section: { bookId: target.bookId, ...readable },
+        },
+      }),
+    ]);
+    return {
+      current: {
+        bookId: target.bookId,
+        bookTitleEn: target.book.titleEn,
+        bookTitleBn: target.book.titleBn,
+        sectionId: target.id,
+        sectionTitleEn: target.titleEn,
+        sectionTitleBn: target.titleBn,
+        completedSections: done,
+        totalSections: total,
+        allDone: total > 0 && done >= total,
+      },
+    };
+  }
+
   /** Records that the section was opened, and optionally completed or reopened. */
   async setProgress(userId: string, sectionId: string, completed: boolean) {
     await this.publicSection(sectionId);

@@ -6,6 +6,7 @@ import '../../core/network/api_client.dart';
 import '../models/academic.dart';
 import '../models/me.dart';
 import '../models/my_study.dart';
+import '../models/search.dart';
 import 'app_settings.dart';
 import 'auth_service.dart';
 import 'study_repository.dart';
@@ -185,6 +186,10 @@ class AccountController extends ChangeNotifier {
   /// The student's progress, bookmarks and notes for one book.
   Future<MyStudy> loadMyStudy(String bookId) async =>
       MyStudy.fromJson(await _api.getJson('me/study/books/$bookId', token: await _token()));
+
+  /// Where the student left off, across all books; null before anything was opened.
+  Future<ContinueReading?> loadContinue() async =>
+      ContinueReading.fromJson(await _api.getJson('me/study/continue', token: await _token()));
 
   Future<void> setProgress(String sectionId, bool completed) async {
     await _api.sendJson(

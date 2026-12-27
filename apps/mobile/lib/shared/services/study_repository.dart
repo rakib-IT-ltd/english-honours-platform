@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/network/api_client.dart';
 import '../models/academic.dart';
+import '../models/search.dart';
 import '../models/study.dart';
 import 'section_cache.dart';
 
@@ -72,6 +73,13 @@ class StudyRepository {
       for (final entry in json)
         if (entry is Map<String, dynamic>) parse(entry),
     ];
+  }
+
+  /// Searches the published books, parts and study material. Needs a connection (never saved).
+  Future<SearchResults> search(String query) async {
+    final json = await _api.getJson('search', query: {'q': query});
+    if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
+    return SearchResults.fromJson(json);
   }
 
   Future<ListResult<Named>> universities() => _list('universities', Named.fromJson);

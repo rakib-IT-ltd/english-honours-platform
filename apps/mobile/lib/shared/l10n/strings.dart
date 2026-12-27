@@ -97,6 +97,25 @@ class Strings {
     'account.cancel': 'Cancel',
     'account.saved': 'Saved.',
     'account.saveError': 'Could not save. Please try again.',
+    'search.link': 'Search',
+    'search.title': 'Search',
+    'search.intro': 'Find a book, a part of a book, or any question, answer, summary or note.',
+    'search.label': 'What are you looking for?',
+    'search.button': 'Search',
+    'search.tooShort': 'Type at least two letters.',
+    'search.none': 'Nothing found. Try another word, or fewer words.',
+    'search.error': 'Search could not be done now. Please try again.',
+    'search.books': 'Books',
+    'search.sections': 'Parts of books',
+    'search.material': 'Study material',
+    'search.inQuestion': 'In the question',
+    'search.inAnswer': 'In the answer',
+    'search.inBook': 'in',
+    'continue.title': 'Continue where you left off',
+    'continue.progress': '{done} of {total} parts finished',
+    'continue.button': 'Continue',
+    'continue.finished': 'You have finished every part of this book.',
+    'continue.review': 'Read again',
     'account.details': 'My details',
     'account.detailsNone': 'No details added yet.',
     'account.editDetails': 'Edit details',
@@ -219,6 +238,25 @@ class Strings {
     'account.cancel': 'বাতিল', // to review
     'account.saved': 'সংরক্ষণ করা হয়েছে।', // to review
     'account.saveError': 'সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    'search.link': 'খুঁজুন', // to review
+    'search.title': 'খুঁজুন', // to review
+    'search.intro': 'বই, বইয়ের অংশ, অথবা যেকোনো প্রশ্ন, উত্তর, সারাংশ বা নোট খুঁজে নিন।', // to review
+    'search.label': 'কী খুঁজছেন?', // to review
+    'search.button': 'খুঁজুন', // to review
+    'search.tooShort': 'অন্তত দুটি অক্ষর লিখুন।', // to review
+    'search.none': 'কিছু পাওয়া যায়নি। অন্য শব্দ বা কম শব্দ দিয়ে চেষ্টা করুন।', // to review
+    'search.error': 'এখন খোঁজা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।', // to review
+    'search.books': 'বই', // to review
+    'search.sections': 'বইয়ের অংশ', // to review
+    'search.material': 'পাঠ-উপকরণ', // to review
+    'search.inQuestion': 'প্রশ্নে', // to review
+    'search.inAnswer': 'উত্তরে', // to review
+    'search.inBook': 'বই:', // to review
+    'continue.title': 'যেখানে থেমেছিলেন সেখান থেকে চালিয়ে যান', // to review
+    'continue.progress': '{total}টি অংশের মধ্যে {done}টি শেষ', // to review
+    'continue.button': 'চালিয়ে যান', // to review
+    'continue.finished': 'আপনি এই বইয়ের সব অংশ শেষ করেছেন।', // to review
+    'continue.review': 'আবার পড়ুন', // to review
     'account.details': 'আমার তথ্য', // to review
     'account.detailsNone': 'এখনও কোনো তথ্য যোগ করা হয়নি।', // to review
     'account.editDetails': 'তথ্য বদলান', // to review

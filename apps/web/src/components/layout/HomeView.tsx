@@ -6,6 +6,7 @@ import { syllabusHref } from '../../lib/routes';
 import { STRINGS } from '../../lib/i18n';
 import { AcademicSelector } from '../academic/AcademicSelector';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { ContinueCard } from './ContinueCard';
 import { HeroIllustration } from './HeroIllustration';
 import { PageShell } from './PageShell';
 
@@ -42,6 +43,8 @@ export function HomeView() {
             <Link href="/profile">{profile ? t.editProfile : t.myProfile}</Link>
           </p>
         ) : null}
+
+        <ContinueCard />
 
         {/* Remount once the saved identity arrives so it becomes the preselection. */}
         <AcademicSelector

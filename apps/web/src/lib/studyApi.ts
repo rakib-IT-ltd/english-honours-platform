@@ -1,5 +1,5 @@
 import { buildApiUrl, getApiBaseUrl } from './api';
-import type { MyStudy, StudyNote } from '../types/study';
+import type { ContinueReading, MyStudy, StudyNote } from '../types/study';
 
 async function call(
   token: string,
@@ -43,4 +43,11 @@ export async function saveNote(token: string, sectionId: string, body: string): 
 
 export async function deleteNote(token: string, sectionId: string) {
   await call(token, 'DELETE', `${section(sectionId)}/note`);
+}
+
+/** The section to continue with, across all books; null until a section has been opened. */
+export async function getContinueReading(token: string): Promise<ContinueReading | null> {
+  const response = await call(token, 'GET', 'me/study/continue');
+  const body = (await response.json()) as { current: ContinueReading | null };
+  return body.current;
 }

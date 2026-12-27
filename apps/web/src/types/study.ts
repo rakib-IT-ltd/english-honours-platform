@@ -132,3 +132,16 @@ export function versionOf(item: StudyItem, language: SupportedLanguage): Languag
   const note = language === 'bn' ? item.noteBn : item.noteEn;
   return text || note ? { text, note, version: 0, publishedAt: null } : null;
 }
+
+/** Where the signed-in student left off, across all books (`GET /me/study/continue`). */
+export interface ContinueReading {
+  bookId: string;
+  bookTitleEn: string;
+  bookTitleBn: string | null;
+  sectionId: string;
+  sectionTitleEn: string;
+  sectionTitleBn: string | null;
+  completedSections: number;
+  totalSections: number;
+  allDone: boolean;
+}
