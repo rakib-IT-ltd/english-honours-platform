@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed (Writer Profiles: schema matches the migration)
+
+- The database check "Migrations match schema.prisma" failed because the two list columns of a
+  writer (`periods`, `categories`) had an empty-list default in the migration but not in
+  `schema.prisma`. The schema now declares the same default. No migration change, nothing changes
+  in the database or the behaviour.
+
 ### Added (Writer Profiles: database and API, slice 1 of 5)
 
 - The groundwork for **Writer Profiles**, an English-only reference library about writers that

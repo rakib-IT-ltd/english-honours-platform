@@ -765,8 +765,8 @@ model Writer {
   occupation  String
   /// A short plain-text introduction shown on cards and at the top of the profile.
   intro       String
-  periods     LiteraryPeriod[]
-  categories  WriterCategory[]
+  periods     LiteraryPeriod[]  @default([])
+  categories  WriterCategory[]  @default([])
   featured    Boolean        @default(false)
   status      WriterStatus   @default(DRAFT)
   publishedAt DateTime?
