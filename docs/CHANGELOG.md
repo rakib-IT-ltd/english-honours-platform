@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: database and API, slice 1 of 5)
+
+- The groundwork for **Writer Profiles**, an English-only reference library about writers that
+  everybody can read without signing in (see `docs/adr/0011-writer-profiles.md`). This slice has no
+  visible pages yet.
+- New tables for writers, their 15 profile sections, pictures with a source and licence record,
+  works by genre (with their own sections), timeline events, references and practice questions.
+  One new migration; nothing existing is changed.
+- Public routes `GET /writers`, `GET /writers/:slug` and `GET /writers/:slug/works/:workSlug`
+  show only published writers and works. A picture is shown only when its caption, alt text,
+  source and licence are filled in and the Owner has marked the licence as verified.
+- Owner-only routes under `/admin/writers` to create, edit, delete, publish and unpublish writers
+  and to manage everything attached to them. Editors and students are refused on every route
+  (tested for each route), no request can set a status or date, and every change is written to the
+  audit log.
+
 ### Changed (Android: search opens the right tab)
 
 - In the app, a search result for study material now opens the part on the tab where the match was

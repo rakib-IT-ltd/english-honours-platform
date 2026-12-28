@@ -364,6 +364,7 @@ model Book {
 
   staffScopes StaffScope[]
   suggestions Suggestion[]
+  writerWorks WriterWork[]
 
   @@index([courseId, publicationStatus])
 }
@@ -659,6 +660,8 @@ model StudyImage {
   data         Bytes
   uploadedById String?
   createdAt    DateTime @default(now())
+
+  writerImages WriterImage[]
 }
 
 /// A student's profile photo (one per user; small files only, shrunk by the app before sending).
@@ -671,4 +674,246 @@ model ProfilePhoto {
   updatedAt DateTime @default(now()) @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Writer Profiles: a shared, English-only reference library of writers, their works, pictures,
+// timelines and exam notes. Owner only (create, edit, publish); visitors read PUBLISHED writers.
+// See docs/adr/0011-writer-profiles.md.
+// ---------------------------------------------------------------------------------------------
+
+enum WriterStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum LiteraryPeriod {
+  OLD_ENGLISH
+  MIDDLE_ENGLISH
+  RENAISSANCE
+  SEVENTEENTH_CENTURY
+  RESTORATION
+  AUGUSTAN
+  ROMANTIC
+  VICTORIAN
+  MODERN
+  CONTEMPORARY
+}
+
+enum WriterCategory {
+  POET
+  DRAMATIST
+  NOVELIST
+  ESSAYIST
+  SHORT_STORY_WRITER
+  LITERARY_CRITIC
+}
+
+enum WorkGenre {
+  TRAGEDY
+  COMEDY
+  HISTORY
+  ROMANCE
+  POETRY
+  NOVEL
+  SHORT_STORY
+  ESSAY
+  PLAY
+  CRITICISM
+  OTHER
+}
+
+/// How sure a date is. Uncertain dates must never look like established facts.
+enum DateCertainty {
+  ESTABLISHED
+  APPROXIMATE
+  TRADITIONAL
+  DISPUTED
+}
+
+enum ExamQuestionType {
+  SHORT
+  DESCRIPTIVE
+  ANALYTICAL
+}
+
+enum WriterImageRole {
+  PORTRAIT
+  PLACE
+  MANUSCRIPT
+  EDITION
+  OBJECT
+  DOCUMENT
+  MEMORIAL
+  OTHER
+}
+
+model Writer {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  /// The name students know, e.g. "William Shakespeare".
+  name        String
+  fullName    String
+  /// For the A-Z directory, e.g. "Shakespeare, William".
+  sortName    String
+  birthYear   Int?
+  deathYear   Int?
+  /// Free wording where the exact date is not certain, e.g. "baptised 26 April 1564".
+  birthLabel  String?
+  deathLabel  String?
+  nationality String
+  occupation  String
+  /// A short plain-text introduction shown on cards and at the top of the profile.
+  intro       String
+  periods     LiteraryPeriod[]
+  categories  WriterCategory[]
+  featured    Boolean        @default(false)
+  status      WriterStatus   @default(DRAFT)
+  publishedAt DateTime?
+  createdById String?
+  updatedById String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  sections      WriterSection[]
+  images        WriterImage[]
+  works         WriterWork[]
+  timeline      WriterTimelineEvent[]
+  references    WriterReference[]
+  examQuestions WriterExamQuestion[]
+
+  @@index([status, sortName])
+  @@index([status, publishedAt])
+}
+
+/// One of the 15 fixed profile sections (the allowed keys are a CHECK constraint and
+/// WRITER_SECTION_KEYS in the API). `text` is the plain-text form of `html`.
+model WriterSection {
+  id        String   @id @default(uuid())
+  writerId  String
+  key       String
+  html      String?
+  text      String?
+  updatedAt DateTime @updatedAt
+
+  writer Writer @relation(fields: [writerId], references: [id], onDelete: Cascade)
+
+  @@unique([writerId, key])
+}
+
+/// A picture of or about a writer, with its own source and licence record. The bytes are a
+/// StudyImage. The public sees it only when its record is complete and the Owner has marked the
+/// licence as verified.
+model WriterImage {
+  id              String          @id @default(uuid())
+  writerId        String
+  imageId         String
+  role            WriterImageRole
+  /// The profile section the picture belongs next to (null: gallery only).
+  sectionKey      String?
+  inGallery       Boolean         @default(true)
+  isPrimary       Boolean         @default(false)
+  sequence        Int             @default(0)
+  caption         String
+  explanation     String?
+  /// Its historical connection with the writer.
+  connection      String?
+  altText         String?
+  sourceName      String?
+  sourceUrl       String?
+  creator         String?
+  licence         String?
+  licenceUrl      String?
+  licenceVerified Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  writer Writer     @relation(fields: [writerId], references: [id], onDelete: Cascade)
+  image  StudyImage @relation(fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@unique([writerId, imageId])
+  @@index([writerId, sequence])
+}
+
+model WriterWork {
+  id              String        @id @default(uuid())
+  writerId        String
+  slug            String
+  title           String
+  genre           WorkGenre
+  /// Publication or first performance, in words (it is often approximate).
+  publicationInfo String?
+  yearSort        Int?
+  certainty       DateCertainty @default(ESTABLISHED)
+  summary         String?
+  /// An existing page in the academic library, when there is one (linked, never duplicated).
+  bookId          String?
+  sequence        Int           @default(0)
+  status          WriterStatus  @default(DRAFT)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  writer   Writer             @relation(fields: [writerId], references: [id], onDelete: Cascade)
+  book     Book?              @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  sections WriterWorkSection[]
+
+  @@unique([writerId, slug])
+  @@unique([writerId, title])
+  @@index([writerId, genre, sequence])
+}
+
+model WriterWorkSection {
+  id        String   @id @default(uuid())
+  workId    String
+  key       String
+  html      String?
+  text      String?
+  updatedAt DateTime @updatedAt
+
+  work WriterWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([workId, key])
+}
+
+model WriterTimelineEvent {
+  id        String        @id @default(uuid())
+  writerId  String
+  /// As shown, e.g. "1564" or "Late sixteenth century".
+  yearLabel String
+  sortYear  Int
+  text      String
+  certainty DateCertainty @default(ESTABLISHED)
+  sequence  Int           @default(0)
+
+  writer Writer @relation(fields: [writerId], references: [id], onDelete: Cascade)
+
+  @@index([writerId, sortYear, sequence])
+}
+
+model WriterReference {
+  id       String  @id @default(uuid())
+  writerId String
+  citation String
+  url      String?
+  sequence Int     @default(0)
+
+  writer Writer @relation(fields: [writerId], references: [id], onDelete: Cascade)
+
+  @@index([writerId, sequence])
+}
+
+/// Practice questions. Never shown as "previous examination questions" unless `sourceVerified`.
+model WriterExamQuestion {
+  id             String           @id @default(uuid())
+  writerId       String
+  type           ExamQuestionType
+  question       String
+  answerNotes    String?
+  sourceVerified Boolean          @default(false)
+  sourceNote     String?
+  sequence       Int              @default(0)
+
+  writer Writer @relation(fields: [writerId], references: [id], onDelete: Cascade)
+
+  @@index([writerId, type, sequence])
 }
