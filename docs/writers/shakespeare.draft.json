@@ -1,0 +1,364 @@
+{
+  "_notice": "DRAFT for the Owner's academic review. Written in original words; facts checked against the sources in 'references'. Nothing here is published automatically: the import script creates drafts only. Dates marked APPROXIMATE/TRADITIONAL/DISPUTED are uncertain on purpose.",
+  "writer": {
+    "slug": "william-shakespeare",
+    "name": "William Shakespeare",
+    "fullName": "William Shakespeare",
+    "sortName": "Shakespeare, William",
+    "birthYear": 1564,
+    "deathYear": 1616,
+    "birthLabel": "Baptised 26 April 1564 (traditionally born 23 April)",
+    "deathLabel": "23 April 1616 (traditional date)",
+    "nationality": "English",
+    "occupation": "Poet, playwright and actor",
+    "intro": "English dramatist and poet of the Elizabethan and Jacobean age, author of about 37 plays, 154 sonnets and two narrative poems, including Hamlet, Macbeth, Othello, King Lear and A Midsummer Night's Dream.",
+    "periods": ["RENAISSANCE", "SEVENTEENTH_CENTURY"],
+    "categories": ["DRAMATIST", "POET"],
+    "featured": true
+  },
+  "sections": {
+    "introduction": "William Shakespeare (1564–1616) was an English poet, playwright and actor, and is widely regarded as the greatest writer in the English language. He wrote about 37 plays (the exact number depends on how collaborations are counted), 154 sonnets and two long narrative poems.\n\nHe worked in the late Elizabethan and early Jacobean periods, and spent most of his working life in London as a member, writer and part-owner of an acting company. After his death, his plays were gathered in the First Folio (1623), the book that preserved many of them for later readers.\n\nToday his plays are studied and performed all over the world, and his phrases, characters and stories are part of everyday English.",
+    "early-life": "Shakespeare was born in Stratford-upon-Avon, a market town in Warwickshire. His exact birth date is not recorded. The parish register shows that he was baptised on 26 April 1564, and tradition gives 23 April as his birthday.\n\nHis father, John Shakespeare, was a glove-maker and dealer in local goods who held several town offices. His mother, Mary Arden, came from a landowning family. William was the eldest surviving of their children. Tradition names the house in Henley Street as his birthplace.\n\nVery little is documented about his childhood. Historians reconstruct it from town records and from what is known about life in an Elizabethan market town.",
+    "education": "No record of Shakespeare's schooling survives. Most scholars think he attended the local grammar school, the King's New School in Stratford, because the sons of town officials such as his father normally did.\n\nA grammar school education of the time centred on Latin: reading, translating and imitating Roman authors, with some training in rhetoric. The traces of this learning in his plays, such as his use of Ovid, are one reason scholars accept the likely schooling. He did not attend university.\n\nIt is an inference, not a documented fact, so treat it as 'probably'.",
+    "personal-life": "In late 1582 Shakespeare, aged 18, married Anne Hathaway, who was about eight years older and came from the nearby village of Shottery. A licence was issued in November 1582. Their daughter Susanna was baptised in May 1583, and twins, Hamnet and Judith, were baptised in February 1585.\n\nHamnet died in 1596, aged 11. Susanna married the physician John Hall in 1607, and Judith married Thomas Quiney in 1616. Shakespeare's direct line died out in the next generations.\n\nHe bought a large house, New Place, in Stratford in 1597 and spent more time there in his later years. His will, signed in March 1616, left most of his property to Susanna, and is famous for leaving Anne his 'second-best bed'.\n\nAlmost nothing is known about his inner life, friendships or beliefs. Claims about them in popular books are usually guesses.",
+    "historical-background": "Shakespeare lived under Queen Elizabeth I (to 1603) and then King James I. England was Protestant, increasingly confident and wealthy, and London was growing quickly. Printing, trade and exploration widened what people could read and imagine.\n\nPublic theatres were built just outside the City of London's authority, in places such as Bankside, because the city leaders disliked them. Plays were performed in the afternoon in open-air playhouses for audiences of every class, and companies needed a noble patron. Theatres were often closed when plague was serious, notably in 1592–93.\n\nPlays were also subject to censorship by the Master of the Revels. Writers therefore set political stories in the past or in foreign places. Questions of succession, the rights of rulers and religious conflict were live issues and shape many of his plays.",
+    "literary-career": "Shakespeare was in London by the early 1590s. A pamphlet published in 1592 attacked an 'upstart crow', which many scholars read as a reference to him, though its meaning is debated. When theatres closed for plague he wrote the narrative poems Venus and Adonis (1593) and The Rape of Lucrece (1594).\n\nFrom 1594 he belonged to the Lord Chamberlain's Men, the company for which he wrote most of his plays and in which he was a shareholder. The company built the Globe Theatre on Bankside in 1599. After King James took the throne in 1603 it became the King's Men, and from about 1608 it also used the indoor Blackfriars Theatre.\n\nScholars usually divide his writing into early work (to about 1594, mostly comedies and histories), the middle period (to about 1600, with his great comedies and the second group of histories), the great tragedies (about 1600–1608) and the late romances (about 1608 onward). Dates of composition are mostly estimates.\n\nHe collaborated with other dramatists on some plays, for example with John Fletcher on late plays. His sonnets were published in 1609. He retired mainly to Stratford around 1613 and died in 1616.",
+    "major-works": "His plays are traditionally grouped as comedies, histories and tragedies, the same three divisions used in the First Folio. A fourth group, the late romances or tragicomedies, is added by modern scholars.\n\n### Tragedies\n\n- Hamlet, Othello, King Lear, Macbeth, Romeo and Juliet, Julius Caesar, Antony and Cleopatra\n\n### Comedies\n\n- A Midsummer Night's Dream, The Merchant of Venice, Much Ado About Nothing, As You Like It, Twelfth Night\n\n### Histories\n\n- Richard III, Henry IV (Parts 1 and 2), Henry V\n\n### Late romances\n\n- The Winter's Tale, The Tempest\n\n### Poems\n\n- Venus and Adonis, The Rape of Lucrece, the Sonnets\n\nEach work listed under 'Works' on this profile has its own page. Dates are scholarly estimates unless marked as established.",
+    "writing-style": "Most of Shakespeare's verse is blank verse: unrhymed lines of ten syllables with five stresses (iambic pentameter). Nobler characters usually speak in verse and comic or lower-status characters in prose, though he often breaks this rule on purpose. Rhymed couplets often close a scene.\n\nSoliloquies let a character think aloud to the audience, as in Hamlet. Rich imagery, metaphor, puns and wordplay run through the plays, and the language changes with each character and each mood. His plays also mix tragic and comic elements, which was unusual at the time.\n\nHis style developed over his career: early plays use more regular verse and formal rhetoric, while later plays use more flexible verse, with irregular rhythms and complex syntax.",
+    "themes": "- Ambition and power: the cost of seeking and holding power, as in Macbeth and Richard III.\n\n- Love and desire: young love, jealousy and marriage, in Romeo and Juliet, Othello and the comedies.\n\n- Appearance and reality: disguise, deceit and mistaken identity, in Twelfth Night and Hamlet.\n\n- Kingship and order: what makes a good ruler and what follows disorder, in the history plays and King Lear.\n\n- Fate and free will, revenge and justice.\n\n- Forgiveness and reconciliation, especially in the late romances.\n\nThese are common readings. A theme is an interpretation, so back it with the text when you write about it.",
+    "philosophy": "Shakespeare left no essay or letter explaining his own theory of literature, so any 'philosophy' has to be inferred from the plays and the sonnets. Scholars disagree about how far his plays reveal his personal beliefs.\n\nWhat can be said safely: the plays are open to several readings, they let opposing views speak with force, and they treat human nature with great psychological range. Many critics call this quality 'negative capability' or 'myriad-mindedness', terms coined by later writers, not by Shakespeare.\n\nSeveral characters comment on the theatre itself, for example the idea that 'all the world's a stage', but that is a character speaking, not an author's statement of belief.",
+    "contributions": "- Drama: he deepened character and psychology on the stage and combined comic and tragic material in one play.\n\n- Language: he is credited with first recording many words and phrases in print, though the exact numbers claimed are debated, and many of his phrases remain common.\n\n- Verse: he made blank verse a flexible instrument for speech, and developed the English sonnet form that now carries his name, the Shakespearean sonnet (three quatrains and a couplet).\n\n- Story: he reshaped older stories, from chronicle history to Italian tales, into lasting plays.\n\n- Culture: his plays are among the most performed, translated, adapted and studied in the world.",
+    "influences": "- Classical authors: Ovid and Plautus, and Seneca for tragedy. Plutarch's Lives, in Thomas North's English translation, was the source for the Roman plays.\n\n- Chronicles: Raphael Holinshed's Chronicles was the main source for many English history plays and for Macbeth.\n\n- Earlier dramatists: Christopher Marlowe and Thomas Kyd shaped Elizabethan tragedy and the revenge play.\n\n- Italian stories and romances, popular in translation, supplied plots for many comedies and tragedies.\n\n- The Bible and the Book of Common Prayer, which were familiar to every member of his audience.\n\nShakespeare rarely invented his plots. His originality lay in what he did with them.",
+    "critical-reception": "In his own time Shakespeare was popular and respected. His fellow dramatist Ben Jonson praised him in the First Folio as a writer for all time, while also criticising some of his habits.\n\nIn the Restoration and the eighteenth century his plays were often rewritten to suit changing taste, and critics such as Samuel Johnson praised his understanding of human nature while faulting his faults of style. The Romantic critics, including Coleridge and Hazlitt, made character and imagination central to the study of the plays.\n\nA. C. Bradley's Shakespearean Tragedy (1904) gave a long-lasting character-centred reading. In the twentieth century critics turned to imagery and language, to history and politics, and to feminist, psychoanalytic and postcolonial readings, and to performance. Debate continues, and no single approach is final.",
+    "legacy": "The First Folio (1623), compiled by his fellow actors John Heminges and Henry Condell, contains eighteen plays that had never been printed before, and is among the most important books in English literature.\n\nHis work has been translated into a great many languages and adapted for stage, film, music, ballet and opera. The Globe on Bankside has been reconstructed as a working theatre, and his birthplace in Stratford is a place of pilgrimage.\n\nHis influence on English is deep: later writers constantly borrow his phrases, titles and plots, and schools and universities in many countries, including Bangladesh, teach his work.\n\nA few people question whether the man from Stratford wrote the plays. Mainstream scholars accept that he did, on the evidence of contemporary records and the First Folio.",
+    "exam-notes": "### Key facts\n\n- Born Stratford-upon-Avon, baptised 26 April 1564 (birth traditionally 23 April); died 23 April 1616 (traditional date), buried at Holy Trinity Church.\n\n- Married Anne Hathaway in 1582; children: Susanna, and the twins Hamnet and Judith.\n\n- Company: the Lord Chamberlain's Men (from 1594), later the King's Men (from 1603). Theatre: the Globe (1599).\n\n- Narrative poems: Venus and Adonis (1593), The Rape of Lucrece (1594). Sonnets: 154, published 1609.\n\n- First Folio: 1623, edited by Heminges and Condell, divides the plays into comedies, histories and tragedies.\n\n- Periods: Elizabethan and Jacobean, within the English Renaissance.\n\n### Be careful with\n\n- The birth date, the 'lost years', and the dates of composition of the plays are uncertain. Say 'probably' or 'about' where the evidence is not firm.\n\n- Do not state the Chandos portrait as certainly him: its sitter is not proved.\n\n- Check your syllabus for which plays and sonnets are set, and use this profile as background."
+  },
+  "works": [
+    {
+      "title": "Hamlet",
+      "slug": "hamlet",
+      "genre": "TRAGEDY",
+      "publicationInfo": "First printed in quarto (1603, an imperfect text; fuller 1604–05), and in the First Folio (1623)",
+      "yearSort": 1600,
+      "certainty": "APPROXIMATE",
+      "summary": "A prince of Denmark is told by his father's ghost that he was murdered by his uncle, who now wears the crown, and struggles to act on it.",
+      "introduction": "One of the most discussed plays in English: a revenge tragedy that turns into a study of doubt, grief, madness (real or acted), and moral action. Its long soliloquies made it central to the idea of the thinking, self-questioning hero."
+    },
+    {
+      "title": "Othello",
+      "slug": "othello",
+      "genre": "TRAGEDY",
+      "publicationInfo": "First printed in quarto (1622) and in the First Folio (1623)",
+      "yearSort": 1604,
+      "certainty": "APPROXIMATE",
+      "summary": "A Moorish general in the Venetian army is led by his ensign Iago to believe, falsely, that his wife is unfaithful.",
+      "introduction": "A tragedy of jealousy, race and manipulation, notable for Iago, whose motives remain debated, and for a hero who is destroyed from within by what he is made to believe."
+    },
+    {
+      "title": "King Lear",
+      "slug": "king-lear",
+      "genre": "TRAGEDY",
+      "publicationInfo": "First printed in quarto (1608) and in the First Folio (1623); the two texts differ considerably",
+      "yearSort": 1606,
+      "certainty": "APPROXIMATE",
+      "summary": "An old king divides his kingdom between his daughters according to their flattery, and is cast out by those he trusted.",
+      "introduction": "A tragedy of family, power, loyalty and suffering, with a parallel plot about Gloucester and his sons. The quarto and Folio texts differ, so editions vary."
+    },
+    {
+      "title": "Macbeth",
+      "slug": "macbeth",
+      "genre": "TRAGEDY",
+      "publicationInfo": "First printed in the First Folio (1623)",
+      "yearSort": 1606,
+      "certainty": "APPROXIMATE",
+      "summary": "A Scottish general, encouraged by three witches and his wife, murders the king and becomes a tyrant.",
+      "introduction": "The shortest of the great tragedies, a study of ambition, guilt and the corrupting effect of violence. It draws on Holinshed's Chronicles and was written under King James I, who claimed descent from Banquo."
+    },
+    {
+      "title": "Romeo and Juliet",
+      "slug": "romeo-and-juliet",
+      "genre": "TRAGEDY",
+      "publicationInfo": "First printed in quarto (1597, a shorter text; fuller 1599)",
+      "yearSort": 1595,
+      "certainty": "APPROXIMATE",
+      "summary": "The children of two feuding families in Verona fall in love and marry in secret, with fatal results.",
+      "introduction": "An early tragedy about young love against family hatred and bad luck. It mixes comic and tragic tones, and is among his most performed plays."
+    },
+    {
+      "title": "A Midsummer Night's Dream",
+      "slug": "a-midsummer-nights-dream",
+      "genre": "COMEDY",
+      "publicationInfo": "First printed in quarto (1600)",
+      "yearSort": 1595,
+      "certainty": "APPROXIMATE",
+      "summary": "Four young lovers, a group of amateur actors and the fairies of the wood become entangled one night near Athens.",
+      "introduction": "A comedy of love, magic and confusion in which a forest, ruled by Oberon and Titania, turns the lovers' world upside down. It combines three plots and a play within the play."
+    },
+    {
+      "title": "The Merchant of Venice",
+      "slug": "the-merchant-of-venice",
+      "genre": "COMEDY",
+      "publicationInfo": "First printed in quarto (1600)",
+      "yearSort": 1597,
+      "certainty": "APPROXIMATE",
+      "summary": "Antonio borrows money from the moneylender Shylock to help his friend Bassanio court Portia, and risks a pound of his flesh.",
+      "introduction": "A comedy with a dark side, concerned with money, mercy, law and prejudice. Its treatment of Shylock is discussed and judged differently today."
+    },
+    {
+      "title": "Twelfth Night",
+      "slug": "twelfth-night",
+      "genre": "COMEDY",
+      "publicationInfo": "First printed in the First Folio (1623)",
+      "yearSort": 1601,
+      "certainty": "APPROXIMATE",
+      "summary": "Viola, shipwrecked and disguised as a young man, serves Duke Orsino and becomes the object of Olivia's love.",
+      "introduction": "A comedy of disguise, mistaken identity and unrequited love, ending in marriages. It plays with gender and appearances, and with music and mockery."
+    },
+    {
+      "title": "As You Like It",
+      "slug": "as-you-like-it",
+      "genre": "COMEDY",
+      "publicationInfo": "First printed in the First Folio (1623)",
+      "yearSort": 1599,
+      "certainty": "APPROXIMATE",
+      "summary": "Rosalind, banished from court, flees to the Forest of Arden disguised as a man and meets Orlando.",
+      "introduction": "A pastoral comedy in which court and country are compared, with witty talk, disguise and several marriages. It includes the famous speech beginning 'All the world's a stage'."
+    },
+    {
+      "title": "Richard III",
+      "slug": "richard-iii",
+      "genre": "HISTORY",
+      "publicationInfo": "First printed in quarto (1597) and in the First Folio (1623)",
+      "yearSort": 1592,
+      "certainty": "APPROXIMATE",
+      "summary": "The scheming Duke of Gloucester murders his way to the throne of England, and is finally defeated at Bosworth.",
+      "introduction": "A history play and a study of a charming, self-aware villain. It completes the first group of history plays about the Wars of the Roses and presents the Tudor view of events."
+    },
+    {
+      "title": "Henry V",
+      "slug": "henry-v",
+      "genre": "HISTORY",
+      "publicationInfo": "First printed in quarto (1600, a shorter text) and in the First Folio (1623)",
+      "yearSort": 1599,
+      "certainty": "APPROXIMATE",
+      "summary": "King Henry leads England to war in France and wins the battle of Agincourt in 1415.",
+      "introduction": "A history play on kingship, war and national feeling. It can be read as celebrating or questioning Henry, and its Chorus speeches draw the audience into the action."
+    },
+    {
+      "title": "The Tempest",
+      "slug": "the-tempest",
+      "genre": "ROMANCE",
+      "publicationInfo": "First printed in the First Folio (1623), where it opens the book",
+      "yearSort": 1611,
+      "certainty": "APPROXIMATE",
+      "summary": "Prospero, an exiled duke living on an island with his daughter Miranda, uses magic to bring his enemies to him.",
+      "introduction": "A late romance about power, forgiveness and the end of an artist's magic. It is often connected with Shakespeare's farewell to the stage, though that is an interpretation, and it has been read in postcolonial terms."
+    },
+    {
+      "title": "The Winter's Tale",
+      "slug": "the-winters-tale",
+      "genre": "ROMANCE",
+      "publicationInfo": "First printed in the First Folio (1623)",
+      "yearSort": 1610,
+      "certainty": "APPROXIMATE",
+      "summary": "A jealous king of Sicilia destroys his family, and sixteen years later a lost daughter brings reconciliation.",
+      "introduction": "A late romance in two halves, tragic and pastoral, about jealousy, loss, time and forgiveness."
+    },
+    {
+      "title": "Sonnets",
+      "slug": "sonnets",
+      "genre": "POETRY",
+      "publicationInfo": "Published 1609",
+      "yearSort": 1609,
+      "certainty": "ESTABLISHED",
+      "summary": "A sequence of 154 fourteen-line poems on love, time, beauty, jealousy and the power of poetry.",
+      "introduction": "The sequence was published in 1609, though many sonnets may have been written earlier. Sonnets 1–126 are addressed to a young man and 127–152 mainly to a 'dark lady'. Who these people were is unknown, and readers should not treat the poems as simple autobiography."
+    },
+    {
+      "title": "Venus and Adonis",
+      "slug": "venus-and-adonis",
+      "genre": "POETRY",
+      "publicationInfo": "Published 1593",
+      "yearSort": 1593,
+      "certainty": "ESTABLISHED",
+      "summary": "The goddess of love pursues the reluctant young Adonis, who is killed by a boar.",
+      "introduction": "Shakespeare's first published poem, based on Ovid, written while theatres were closed for plague. It was very popular in his lifetime."
+    }
+  ],
+  "timeline": [
+    {
+      "yearLabel": "1564",
+      "sortYear": 1564,
+      "text": "Baptised at Holy Trinity Church, Stratford-upon-Avon, on 26 April. His birth is traditionally placed on 23 April, but the exact date is not known.",
+      "certainty": "TRADITIONAL"
+    },
+    {
+      "yearLabel": "1582",
+      "sortYear": 1582,
+      "text": "Marries Anne Hathaway. A marriage licence was issued in late November.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1583",
+      "sortYear": 1583,
+      "text": "His daughter Susanna is baptised (May).",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1585",
+      "sortYear": 1585,
+      "text": "The twins Hamnet and Judith are baptised (February).",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "c. 1585–1592",
+      "sortYear": 1585,
+      "text": "The so-called 'lost years': there are few records of what Shakespeare did between the birth of the twins and his appearance in London. Many stories are told, but none is documented.",
+      "certainty": "DISPUTED"
+    },
+    {
+      "yearLabel": "1592",
+      "sortYear": 1592,
+      "text": "A pamphlet by Robert Greene refers to an 'upstart crow'. It is widely read as a jealous reference to Shakespeare as a rising playwright.",
+      "certainty": "DISPUTED"
+    },
+    {
+      "yearLabel": "1593",
+      "sortYear": 1593,
+      "text": "Venus and Adonis is published. Theatres were closed for plague in 1592–93.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1594",
+      "sortYear": 1594,
+      "text": "The Rape of Lucrece is published. He becomes a member and shareholder of the Lord Chamberlain's Men (from about this year).",
+      "certainty": "APPROXIMATE"
+    },
+    {
+      "yearLabel": "1596",
+      "sortYear": 1596,
+      "text": "His son Hamnet dies, aged 11, and is buried in August.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1597",
+      "sortYear": 1597,
+      "text": "Buys New Place, a large house in Stratford.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1599",
+      "sortYear": 1599,
+      "text": "The Globe Theatre is built on Bankside by his company.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1603",
+      "sortYear": 1603,
+      "text": "After Elizabeth I's death, the company comes under James I's patronage and becomes the King's Men.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "c. 1608",
+      "sortYear": 1608,
+      "text": "The King's Men begin to use the indoor Blackfriars Theatre.",
+      "certainty": "APPROXIMATE"
+    },
+    {
+      "yearLabel": "1609",
+      "sortYear": 1609,
+      "text": "The Sonnets are published.",
+      "certainty": "ESTABLISHED"
+    },
+    {
+      "yearLabel": "1613",
+      "sortYear": 1613,
+      "text": "The Globe burns down during a performance (29 June) and is rebuilt the next year. Shakespeare is by now spending most of his time in Stratford.",
+      "certainty": "APPROXIMATE"
+    },
+    {
+      "yearLabel": "1616",
+      "sortYear": 1616,
+      "text": "Signs his will in March. Dies, traditionally on 23 April, and is buried at Holy Trinity Church on 25 April.",
+      "certainty": "TRADITIONAL"
+    },
+    {
+      "yearLabel": "1623",
+      "sortYear": 1623,
+      "text": "The First Folio is published. His widow Anne dies in the same year.",
+      "certainty": "ESTABLISHED"
+    }
+  ],
+  "references": [
+    {
+      "citation": "Folger Shakespeare Library, 'William Shakespeare: A biography'. Checked for dates of baptism, marriage and death, and the uncertainty about his birthday.",
+      "url": "https://www.folger.edu/shakespeares-life"
+    },
+    {
+      "citation": "Royal Shakespeare Company, 'Shakespeare's life and times'. Checked for baptism, marriage, children and later life.",
+      "url": "https://www.rsc.org.uk/shakespeares-life-and-times"
+    },
+    {
+      "citation": "Shakespeare's Globe, 'William Shakespeare'. Checked for the Stratford background, marriage and death.",
+      "url": "https://shakespearesglobe.com/discover/william-shakespeare/"
+    },
+    {
+      "citation": "Folger Shakespeare Library, 'The Shakespeare First Folio'. Checked for the date and nature of the First Folio.",
+      "url": "https://www.folger.edu/first-folio"
+    },
+    {
+      "citation": "National Portrait Gallery, London, entry for the Chandos portrait (NPG 1). Checked for the attribution and date of the portrait.",
+      "url": "https://www.npg.org.uk/collections/search/portrait/mw11574/William-Shakespeare"
+    },
+    {
+      "citation": "Further reading (not yet checked line by line): Samuel Schoenbaum, William Shakespeare: A Compact Documentary Life (Oxford University Press).",
+      "url": null
+    },
+    {
+      "citation": "Further reading (not yet checked line by line): Stanley Wells, Shakespeare: For All Time (Macmillan, 2002).",
+      "url": null
+    },
+    {
+      "citation": "Further reading (not yet checked line by line): Stephen Greenblatt, Will in the World (W. W. Norton, 2004).",
+      "url": null
+    }
+  ],
+  "examQuestions": [
+    {
+      "type": "SHORT",
+      "question": "When and where was Shakespeare baptised, and why is his birth date not certain?",
+      "answerNotes": "Baptised 26 April 1564 at Holy Trinity Church, Stratford-upon-Avon. Birth not recorded; 23 April is traditional.",
+      "sourceVerified": false
+    },
+    {
+      "type": "SHORT",
+      "question": "Name the acting company Shakespeare belonged to and the theatre it built in 1599.",
+      "answerNotes": "The Lord Chamberlain's Men (later the King's Men); the Globe.",
+      "sourceVerified": false
+    },
+    {
+      "type": "DESCRIPTIVE",
+      "question": "Describe the main influences on Shakespeare's plays.",
+      "answerNotes": "Use: Ovid and Seneca; Plutarch (North); Holinshed; Marlowe and Kyd; Italian stories; the Bible.",
+      "sourceVerified": false
+    },
+    {
+      "type": "DESCRIPTIVE",
+      "question": "Explain what is meant by blank verse, and how Shakespeare uses verse and prose.",
+      "answerNotes": "Iambic pentameter, unrhymed; noble characters in verse, comic or low-status characters in prose; exceptions for effect.",
+      "sourceVerified": false
+    },
+    {
+      "type": "ANALYTICAL",
+      "question": "Discuss Shakespeare's contribution to English drama and language.",
+      "answerNotes": "Character and psychology; mixing of tragic and comic; blank verse; vocabulary and phrases; lasting adaptation.",
+      "sourceVerified": false
+    },
+    {
+      "type": "ANALYTICAL",
+      "question": "'We know very little for certain about Shakespeare's life.' Discuss, with examples of what is documented and what is only traditional or inferred.",
+      "answerNotes": "Documented: baptism, marriage licence, children, property, will, burial. Traditional or inferred: birthday, schooling, lost years.",
+      "sourceVerified": false
+    }
+  ]
+}

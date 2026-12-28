@@ -22,6 +22,7 @@
     "db:load-sample": "node scripts/load-content.mjs --sample",
     "db:publish-study": "node scripts/publish-study.mjs",
     "db:make-owner": "node scripts/make-owner.mjs",
+    "db:import-writer": "node scripts/import-writer.mjs",
     "db:export-content": "node scripts/export-content.mjs",
     "db:restore-content": "node scripts/restore-content.mjs",
     "db:studio": "prisma studio"

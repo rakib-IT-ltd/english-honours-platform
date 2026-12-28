@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: Shakespeare draft, slice 4 of 5)
+
+- `docs/writers/shakespeare.draft.json`: a complete **DRAFT** profile of William Shakespeare for the
+  Owner's academic review: all 15 sections, 15 works (each with a short Introduction), a timeline
+  with date-certainty labels, references and practice questions. Written in original words; facts
+  were checked against the Folger, RSC and Shakespeare's Globe pages listed in its references.
+  Uncertain dates (birthday, "lost years", play dates) are marked on purpose. The questions are
+  practice questions, none is called a past examination question.
+- New command `pnpm db:import-writer -- <file.json> --owner you@example.com` (script
+  `backend/api/scripts/import-writer.mjs`). It creates **drafts only**, as the given Owner, writes
+  the audit trail, never overwrites (a second run changes nothing), and never publishes. Nothing is
+  imported unless it is run on purpose. It does not import pictures.
+- `docs/writers/shakespeare-image-checklist.md`: the Commons pages to use for the pictures, with
+  the licence leads to verify. The Owner uploads each picture and ticks the licence as checked.
+- No database migration and no change to the running site.
+
 ### Added (Writer Profiles: public pages, slice 3 of 5)
 
 - New public pages (English only, no sign-in): **Writers** (`/writers`: search by name, filter by
