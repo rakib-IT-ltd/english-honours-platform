@@ -26,6 +26,7 @@ import type {
   Workspace,
 } from '../types/admin';
 import type { QuestionType, StudyKind } from '../types/study';
+import type { WorkDetails, WriterDetails, WriterListEntry, WriterStatus } from '../types/writers';
 
 /** A failed admin request: the HTTP status and the server's own explanation (when it gave one). */
 export class AdminApiError extends Error {
@@ -266,3 +267,61 @@ export async function uploadImage(image: Blob): Promise<{ id: string; path: stri
   }
   return parsed as { id: string; path: string };
 }
+
+// --- Writer Profiles (Owner only) ---------------------------------------------------------------
+
+const writers = 'admin/writers';
+type Fields = Record<string, unknown>;
+
+export const listWriters = () => call<WriterListEntry[]>('GET', writers);
+export const getWriter = (id: string) => call<WriterDetails>('GET', `${writers}/${enc(id)}`);
+export const createWriter = (fields: Fields) =>
+  call<{ id: string; slug: string }>('POST', writers, fields);
+export const changeWriter = (id: string, fields: Fields) =>
+  call<{ id: string }>('PATCH', `${writers}/${enc(id)}`, fields);
+export const deleteWriter = (id: string) => call<void>('DELETE', `${writers}/${enc(id)}`);
+export const setWriterStatus = (id: string, publish: boolean) =>
+  call<{ id: string; status: WriterStatus }>(
+    'POST',
+    `${writers}/${enc(id)}/${publish ? 'publish' : 'unpublish'}`,
+  );
+export const saveWriterSection = (id: string, key: string, html: string) =>
+  call<{ key: string }>('PUT', `${writers}/${enc(id)}/sections/${enc(key)}`, { html });
+
+export const addWriterImage = (id: string, fields: Fields) =>
+  call<{ id: string }>('POST', `${writers}/${enc(id)}/images`, fields);
+export const changeWriterImage = (rowId: string, fields: Fields) =>
+  call<{ id: string }>('PATCH', `${writers}/images/${enc(rowId)}`, fields);
+export const deleteWriterImage = (rowId: string) =>
+  call<void>('DELETE', `${writers}/images/${enc(rowId)}`);
+
+export const addWriterWork = (id: string, fields: Fields) =>
+  call<{ id: string; slug: string }>('POST', `${writers}/${enc(id)}/works`, fields);
+export const getWriterWork = (workId: string) =>
+  call<
+    Omit<WorkDetails, 'sections'> & {
+      sections: { key: string; html: string | null }[];
+      writerName: string;
+    }
+  >('GET', `${writers}/works/${enc(workId)}`);
+export const changeWriterWork = (workId: string, fields: Fields) =>
+  call<{ id: string }>('PATCH', `${writers}/works/${enc(workId)}`, fields);
+export const deleteWriterWork = (workId: string) =>
+  call<void>('DELETE', `${writers}/works/${enc(workId)}`);
+export const setWriterWorkStatus = (workId: string, publish: boolean) =>
+  call<{ id: string; status: WriterStatus }>(
+    'POST',
+    `${writers}/works/${enc(workId)}/${publish ? 'publish' : 'unpublish'}`,
+  );
+export const saveWriterWorkSection = (workId: string, key: string, html: string) =>
+  call<{ key: string }>('PUT', `${writers}/works/${enc(workId)}/sections/${enc(key)}`, { html });
+
+/** The three small lists of a profile share one shape of calls. */
+export type WriterListKind = 'timeline' | 'references' | 'questions';
+export const addWriterItem = (id: string, kind: WriterListKind, fields: Fields) =>
+  call<{ id: string }>('POST', `${writers}/${enc(id)}/${kind}`, fields);
+const itemPath = { timeline: 'timeline', references: 'references', questions: 'questions' };
+export const changeWriterItem = (kind: WriterListKind, itemId: string, fields: Fields) =>
+  call<{ id: string }>('PATCH', `${writers}/${itemPath[kind]}/${enc(itemId)}`, fields);
+export const deleteWriterItem = (kind: WriterListKind, itemId: string) =>
+  call<void>('DELETE', `${writers}/${itemPath[kind]}/${enc(itemId)}`);

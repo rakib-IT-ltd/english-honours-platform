@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: Owner editor, slice 2 of 5)
+
+- New Owner-only screens in the web admin: **Writer profiles** (list and "Add a writer"), a writer
+  editor and a work editor. The editor has tabs for Details, the 15 Sections (rich text), Pictures
+  (upload with source, creator and licence record and an "I checked this licence" tick), Works,
+  Timeline (with date certainty), References and Practice questions, plus Publish/Unpublish that
+  says what is still missing. Everything starts as a draft; readers see nothing yet (the public
+  pages are the next slice).
+- A "Writer profiles" link in the Owner panel of the admin home. Editors do not see it and the
+  screens show "Only the Owner" to them; the server refuses them regardless.
+- New API route `GET /admin/writers/works/:workId` (Owner only) so the work editor can open a work
+  with its draft sections. Added to the permission test matrix.
+- No database change.
+
 ### Fixed (Writer Profiles: schema matches the migration)
 
 - The database check "Migrations match schema.prisma" failed because the two list columns of a

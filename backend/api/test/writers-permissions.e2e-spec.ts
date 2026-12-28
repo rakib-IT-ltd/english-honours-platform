@@ -171,6 +171,7 @@ describe('Writer Profiles permissions (e2e, database and Firebase stubbed)', () 
         'PATCH admin/writers/images/:rowId',
         'DELETE admin/writers/images/:rowId',
         'POST admin/writers/:id/works',
+        'GET admin/writers/works/:workId',
         'PATCH admin/writers/works/:workId',
         'DELETE admin/writers/works/:workId',
         'POST admin/writers/works/:workId/publish',

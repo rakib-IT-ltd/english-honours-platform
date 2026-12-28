@@ -94,6 +94,18 @@ export class AdminWritersService {
     };
   }
 
+  /** One work with the text of each of its page sections (drafts included). */
+  async getWork(actor: AdminActor, workId: string) {
+    assertOwner(actor, 'Writer profiles');
+    const work = await this.prisma.writerWork.findUnique({
+      where: { id: workId },
+      include: { sections: true, writer: { select: { name: true, slug: true } } },
+    });
+    if (!work) throw new NotFoundException('Work not found');
+    const { writer, ...rest } = work;
+    return { ...rest, writerName: writer.name, writerSlug: writer.slug };
+  }
+
   // ---------------------------------------------------------------------------------------------
   // Writers
   // ---------------------------------------------------------------------------------------------

@@ -149,6 +149,13 @@ export class AdminWritersController {
     return this.writers.addWork(actor, parseId(id), parseWork(body, true));
   }
 
+  @Get('works/:workId')
+  @ApiOperation({ summary: 'One work with its page sections, drafts included' })
+  @ApiNotFoundResponse({ description: 'No such work' })
+  getWork(@CurrentActor() actor: AdminActor, @Param('workId') workId: string) {
+    return this.writers.getWork(actor, parseId(workId));
+  }
+
   @Patch('works/:workId')
   @ApiOperation({ summary: 'Change a work' })
   updateWork(

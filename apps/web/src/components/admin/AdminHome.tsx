@@ -42,7 +42,8 @@ function OwnerPanel() {
         <Link href="/admin/reviews">Open the review queue</Link> ·{' '}
         <Link href="/admin/staff">Manage the editorial team</Link> ·{' '}
         <Link href="/admin/structure">Books and sections</Link> ·{' '}
-        <Link href="/admin/suggestions">Reader suggestions</Link>
+        <Link href="/admin/suggestions">Reader suggestions</Link> ·{' '}
+        <Link href="/admin/writers">Writer profiles</Link>
       </p>
       {recentActivity.length > 0 ? (
         <details>

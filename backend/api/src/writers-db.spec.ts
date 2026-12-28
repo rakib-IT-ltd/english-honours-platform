@@ -298,6 +298,9 @@ describe.skipIf(!url)('writer profiles (real database)', () => {
     expect((await reader.detail(slug('works'))).works).toEqual([]);
     await expect(admin.setWorkStatus(owner, comedy.id, true)).rejects.toThrow(/Introduction/);
     await admin.saveWorkSection(owner, comedy.id, 'introduction', intro);
+    const opened = await admin.getWork(owner, comedy.id);
+    expect(opened.sections.map((row) => row.key)).toEqual(['introduction']);
+    expect(opened.writerSlug).toBe(slug('works'));
     await admin.setWorkStatus(owner, comedy.id, true);
     await admin.saveWorkSection(owner, tragedy.id, 'introduction', intro);
     await admin.setWorkStatus(owner, tragedy.id, true);
