@@ -60,3 +60,21 @@ export function searchHref(query?: string): string {
   const text = (query ?? '').trim();
   return text ? `/search?${new URLSearchParams({ q: text }).toString()}` : '/search';
 }
+
+/** The writers library, optionally with filters (`q`, `period`, `category`, ...). */
+export function writersHref(filters: Record<string, string> = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  const text = query.toString();
+  return text ? `/writers?${text}` : '/writers';
+}
+
+/** One writer's profile. */
+export function writerHref(slug: string): string {
+  return `/writers/profile?${new URLSearchParams({ slug }).toString()}`;
+}
+
+/** One work of a writer. */
+export function writerWorkHref(writerSlug: string, workSlug: string): string {
+  return `/writers/work?${new URLSearchParams({ writer: writerSlug, work: workSlug }).toString()}`;
+}

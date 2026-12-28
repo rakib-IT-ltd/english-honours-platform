@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: public pages, slice 3 of 5)
+
+- New public pages (English only, no sign-in): **Writers** (`/writers`: search by name, filter by
+  period, category and nationality, A–Z, featured, recently added), a **writer profile**
+  (`/writers/profile?slug=...`: header with the verified portrait, a contents list, the sections that
+  have text, works grouped by kind, timeline with date-certainty labels, historical gallery with a
+  lightbox, practice questions, references) and a **work page** (`/writers/work?writer=...&work=...`).
+- A "Writer profiles" section on the home page (featured writers, "View all writers") and a
+  "Writers" link in the menu. The section does not appear until a writer has been published.
+- Honest by design: only pictures whose caption, source and licence are recorded and checked are
+  shown, each with its credit; a writer without one shows initials. A question is called a
+  "Previous examination question" only when its source is recorded as verified, otherwise "Practice
+  question". Works link to the library only while that book is published.
+- No backend or database change.
+
 ### Added (Writer Profiles: Owner editor, slice 2 of 5)
 
 - New Owner-only screens in the web admin: **Writer profiles** (list and "Add a writer"), a writer

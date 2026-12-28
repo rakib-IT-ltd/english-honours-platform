@@ -47,6 +47,9 @@ export function SiteHeader() {
             {SUGGEST_TEXT[language].link}
           </Link>
           <Link href="/search">{SEARCH_TEXT[language].link}</Link>
+          <Link href="/writers" lang="en">
+            Writers
+          </Link>
         </nav>
 
         <div className="header-actions">

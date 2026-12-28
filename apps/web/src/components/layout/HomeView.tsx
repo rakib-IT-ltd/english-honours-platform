@@ -8,6 +8,7 @@ import { AcademicSelector } from '../academic/AcademicSelector';
 import { useAuth, useLanguage } from '../providers/AppProviders';
 import { ContinueCard } from './ContinueCard';
 import { WordOfTheDayCard } from './WordOfTheDayCard';
+import { HomeWriters } from './HomeWriters';
 import { HeroIllustration } from './HeroIllustration';
 import { PageShell } from './PageShell';
 
@@ -67,6 +68,8 @@ export function HomeView() {
               }
             : {})}
         />
+
+        <HomeWriters />
 
         <section className="next" id="next" aria-labelledby="next-title">
           <div className="next-inner">
