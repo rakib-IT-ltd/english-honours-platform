@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed (logo)
+
+- New logo: the yellow circle only, cropped tightly with transparent corners (no white border), on the website, in the Android app and as the Android launcher icon.
+
 ### Changed (new homepage design)
 
 - The home page, header and footer follow the final design: "Learn English. Move Forward." hero, four level cards (SSC, HSC, Honours, Masters), Writer Profiles strip, feature strip and a new footer.
