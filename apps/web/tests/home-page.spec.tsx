@@ -56,9 +56,11 @@ describe('HomePage without an API (static preview)', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     renderHome();
-    expect(screen.getByRole('heading', { level: 1, name: 'Master English' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /Learn English\./ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Move Forward.');
     expect(document.querySelector('p[lang="bn"]')).toBeNull();
     expect(screen.queryByText('ইংরেজি অনার্স লার্নিং প্ল্যাটফর্ম')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Honours/ }));
     expect(screen.getByRole('status').textContent).toContain('not connected');
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -66,7 +68,8 @@ describe('HomePage without an API (static preview)', () => {
   it('does not claim materials or progress tracking exist yet', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', '');
     renderHome();
-    expect(screen.getAllByText('Coming soon').length).toBe(2);
+    // two on the page's own list, plus SSC and HSC (added later)
+    expect(screen.getAllByText('Coming soon').length).toBe(4);
   });
 
   it('keeps Sign In disabled until authentication exists', () => {
@@ -82,6 +85,7 @@ describe('HomePage without an API (static preview)', () => {
     renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
     expect(document.documentElement.lang).toBe('bn');
+    fireEvent.click(screen.getByRole('button', { name: /অনার্স/ }));
     expect(screen.getByText('আপনার বিশ্ববিদ্যালয় নির্বাচন করুন')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(document.documentElement.lang).toBe('en');
@@ -103,8 +107,8 @@ describe('HomePage selector with an API', () => {
     renderHome();
 
     expect(screen.queryByText('Choose your program')).toBeNull();
+    await pick('Honours');
     await pick('Test University A');
-    await pick('Test Honours');
     await pick('Honours 1st Year');
 
     await waitFor(() =>
@@ -125,8 +129,8 @@ describe('HomePage selector with an API', () => {
       { id: 's1', versionLabel: 'TEST-v1', verificationStatus: 'UNVERIFIED', isCurrent: true },
     ]);
     renderHome();
+    await pick('Honours');
     await pick('Test University A');
-    await pick('Test Honours');
     await pick('Honours 1st Year');
     await waitFor(() => expect(screen.getByText('Not yet verified')).toBeTruthy());
     expect(screen.queryByText('Verified against an official source')).toBeNull();
@@ -136,6 +140,7 @@ describe('HomePage selector with an API', () => {
     stubApi([]);
     renderHome();
     fireEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    fireEvent.click(screen.getByRole('button', { name: /অনার্স/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: /পরীক্ষামূলক বি/ })).toBeTruthy());
     expect(screen.getByRole('button', { name: /Test University A/ })).toBeTruthy();
   });
@@ -146,8 +151,47 @@ describe('HomePage selector with an API', () => {
       vi.fn(() => Promise.reject(new Error('network'))),
     );
     renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Honours/ }));
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain('Could not load data'),
     );
+  });
+});
+
+describe('the level cards', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+  });
+
+  it('shows the four levels; SSC and HSC wait for later and cannot be opened', () => {
+    stubApi([]);
+    renderHome();
+    expect((screen.getByRole('button', { name: /SSC/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /HSC/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /Honours/ }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+    expect((screen.getByRole('button', { name: /Masters/ }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+  });
+
+  it('asks only for programmes of the chosen kind, and says so when a university has none', async () => {
+    const fetchMock = vi.fn((input: string) => {
+      const url = new URL(input);
+      const body = url.pathname.endsWith('/universities')
+        ? universities
+        : url.pathname.endsWith('/academic-programs')
+          ? []
+          : [];
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(body) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Masters/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Test University A/ }));
+    await screen.findByText('This level has not been published for this university yet.');
+    const urls = fetchMock.mock.calls.map((call) => call[0]);
+    expect(urls.some((url) => url.includes('programmeType=MASTERS'))).toBe(true);
   });
 });

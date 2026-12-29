@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { STRINGS } from '../../lib/i18n';
 import { useLanguage } from '../providers/AppProviders';
 import { BrandMark } from './BrandMark';
-
-const REPOSITORY_URL = 'https://github.com/rakib-IT-ltd/english-honours-platform';
+import { BrandName } from './SiteHeader';
 
 export function SiteFooter() {
   const { language } = useLanguage();
@@ -14,23 +13,29 @@ export function SiteFooter() {
     <footer className="site-footer" id="contact">
       <div className="footer-inner">
         <div className="brand">
-          <BrandMark size={40} />
+          <BrandMark size={56} />
           <span>
-            <span className="brand-name">{t.brand}</span>
+            <BrandName text={t.brand} />
             <span className="brand-tagline">{t.tagline}</span>
           </span>
         </div>
         <nav aria-label="Footer" className="footer-nav">
-          <Link href="/">{t.navHome}</Link>
-          <Link href="/#why">{t.navAbout}</Link>
-          <Link href="/#next">{t.navHelp}</Link>
-          <a href={REPOSITORY_URL} rel="noopener noreferrer">
-            {t.github}
-          </a>
+          <Link href="/#why">{t.aboutUs}</Link>
+          <Link href="/#contact">{t.navContact}</Link>
+          <Link href="/writers" lang="en">
+            Writers
+          </Link>
+          {/* The policy pages are not written yet: shown as plain text, not as links. */}
+          <span className="footer-soon" title={t.comingSoon}>
+            {t.privacy}
+          </span>
+          <span className="footer-soon" title={t.comingSoon}>
+            {t.terms}
+          </span>
         </nav>
-        <p className="footer-tagline">{t.footerTagline}</p>
       </div>
       <p className="footer-note">{t.footerVerification}</p>
+      <p className="footer-copy">{t.copyright}</p>
     </footer>
   );
 }

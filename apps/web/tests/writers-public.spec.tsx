@@ -158,7 +158,7 @@ describe('home section', () => {
     wrap(<HomeWriters />);
     expect(await screen.findByText('Test Writer')).toBeTruthy();
     expect(screen.queryByText('Other One')).toBeNull();
-    expect((screen.getByText('View all writers') as HTMLAnchorElement).getAttribute('href')).toBe(
+    expect((screen.getByText(/View All Writers/) as HTMLAnchorElement).getAttribute('href')).toBe(
       '/writers',
     );
   });

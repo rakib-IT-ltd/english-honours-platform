@@ -93,6 +93,7 @@ export function AcademicSelector({
   onSelectionChange,
   onLevelChosen,
   showResult = true,
+  track,
 }: {
   language: SupportedLanguage;
   /** Preselected ids (e.g. the signed-in student's profile). Read once, on first render. */
@@ -101,6 +102,11 @@ export function AcademicSelector({
   /** Called when the student clicks a level (the last choice). */
   onLevelChosen?: (selection: Selection) => void;
   showResult?: boolean;
+  /**
+   * The kind of programme the student chose on the home page (Honours or Masters). When given, only
+   * programmes of that kind are listed, and the programme step is skipped when there is just one.
+   */
+  track?: 'HONOURS' | 'MASTERS';
 }) {
   const t = STRINGS[language];
   const base = getApiBaseUrl();
@@ -118,21 +124,30 @@ export function AcademicSelector({
 
   const universities = useApiList<University>(base ? buildApiUrl(base, 'universities') : null);
   const programs = useApiList<AcademicProgram>(
-    base && universityId ? buildApiUrl(base, 'academic-programs', { universityId }) : null,
+    base && universityId
+      ? buildApiUrl(base, 'academic-programs', {
+          universityId,
+          ...(track ? { programmeType: track } : {}),
+        })
+      : null,
   );
   const departments = useApiList<Department>(
     base && universityId ? buildApiUrl(base, 'departments', { universityId }) : null,
   );
+  // With a chosen track and a single matching programme, that programme is chosen for the student.
+  const onlyProgram =
+    track && programs.status === 'ok' && programs.data.length === 1 ? programs.data[0]!.id : '';
+  const activeProgramId = programId || onlyProgram;
   const levels = useApiList<AcademicLevel>(
-    base && programId
-      ? buildApiUrl(base, 'academic-levels', { academicProgramId: programId })
+    base && activeProgramId
+      ? buildApiUrl(base, 'academic-levels', { academicProgramId: activeProgramId })
       : null,
   );
   const syllabuses = useApiList<SyllabusSummary>(
-    base && universityId && programId && levelId
+    base && universityId && activeProgramId && levelId
       ? buildApiUrl(base, 'syllabuses', {
           universityId,
-          academicProgramId: programId,
+          academicProgramId: activeProgramId,
           academicLevelId: levelId,
           isCurrent: 'true',
         })
@@ -142,7 +157,7 @@ export function AcademicSelector({
   const universityItems = universities.status === 'ok' ? universities.data : [];
   const programItems = programs.status === 'ok' ? programs.data : [];
   const levelItems = levels.status === 'ok' ? levels.data : [];
-  const departmentId = programItems.find((program) => program.id === programId)?.departmentId;
+  const departmentId = programItems.find((program) => program.id === activeProgramId)?.departmentId;
   const departmentList = departments.status === 'ok' ? departments.data : [];
   // The department the chosen program belongs to; before a program is chosen, the university's department.
   const department =
@@ -154,7 +169,8 @@ export function AcademicSelector({
   else if (universities.status === 'error') message = t.loadError;
   else if (universities.status === 'ok' && universityItems.length === 0) message = t.noUniversities;
   else if (programs.status === 'error' || levels.status === 'error') message = t.loadError;
-  else if (programs.status === 'ok' && programItems.length === 0) message = t.noPrograms;
+  else if (programs.status === 'ok' && programItems.length === 0)
+    message = track ? t.noTrackPrograms : t.noPrograms;
 
   return (
     <div className="selector">
@@ -174,7 +190,7 @@ export function AcademicSelector({
         ) : null}
       </Step>
 
-      {universityId ? (
+      {universityId && !(track && programs.status !== 'error' && programItems.length <= 1) ? (
         <Step
           number={2}
           title={t.step2Title}
@@ -192,8 +208,8 @@ export function AcademicSelector({
         </Step>
       ) : null}
 
-      {programId ? (
-        <Step number={3} title={t.step3Title} text={t.step3Text}>
+      {activeProgramId ? (
+        <Step number={track ? 2 : 3} title={t.step3Title} text={t.step3Text}>
           {levels.status === 'loading' ? <p className="muted">{t.loading}</p> : null}
           <ChoiceCards
             items={levelItems}
@@ -201,7 +217,7 @@ export function AcademicSelector({
             language={language}
             badge={(level) => String(level.sequence)}
             onSelect={(id) => {
-              const next = { universityId, programId, levelId: id };
+              const next = { universityId, programId: activeProgramId, levelId: id };
               change(next);
               onLevelChosen?.(next);
             }}
@@ -230,11 +246,11 @@ export function AcademicSelector({
                 </p>
               ))
             : null}
-          {universityId && programId && levelId ? (
+          {universityId && activeProgramId && levelId ? (
             <p>
               <Link
                 className="primary-button link-button"
-                href={syllabusHref({ universityId, programId, levelId })}
+                href={syllabusHref({ universityId, programId: activeProgramId, levelId })}
               >
                 {t.viewSyllabus} →
               </Link>

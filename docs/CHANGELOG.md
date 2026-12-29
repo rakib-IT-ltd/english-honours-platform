@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed (new homepage design)
+
+- The home page, header and footer follow the final design: "Learn English. Move Forward." hero, four level cards (SSC, HSC, Honours, Masters), Writer Profiles strip, feature strip and a new footer.
+- Honours and Masters open the same flow as before: university, then level (the programme step is skipped when a university has only one programme of that kind), then the syllabus. The programmes are filtered by their type (`programmeType`). Signed-in students with a saved course still get their course preselected below the cards.
+- SSC and HSC are shown as "Coming soon" (not clickable) until they are built. Video Lectures, Exam Preparation and Useful Links are shown but not linked yet. Privacy Policy and Terms of Use are plain text until the pages exist. No social icons yet (no accounts given).
+- The "What happens next?" and "Why choose our platform?" sections stay below the feature strip because the About and Help links point to them. The language button, Admin and Sign out stay in the header; Search is now an icon.
+- No backend or data change.
+
 ### Added (Writer Profiles: Android, slice 5c)
 
 - The Android app has a "Writers" page (menu): a library with search by name and filters by literary period and kind of writer, a profile page (sections, works, timeline, pictures with their credits, practice questions, references) and a page for each work, with a link to the study text when the work is in the library.

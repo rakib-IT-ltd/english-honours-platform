@@ -24,6 +24,20 @@ export interface Strings {
   heroTitle: string;
   heroText: string;
   heroPoints: [string, string, string];
+  homeLine1: string;
+  homeLine2: string;
+  homeSub: string;
+  levelsTitle: string;
+  levelCards: { id: 'ssc' | 'hsc' | 'honours' | 'masters'; name: string; sub: string }[];
+  noTrackPrograms: string;
+  writersTitle: string;
+  writersSub: string;
+  writersAll: string;
+  featureItems: { title: string; sub: string }[];
+  aboutUs: string;
+  privacy: string;
+  terms: string;
+  copyright: string;
   step1Title: string;
   step1Text: string;
   step2Title: string;
@@ -145,7 +159,7 @@ export interface Strings {
 // NOTE: Bangla wording is a first draft and must be reviewed by a language/academic reviewer.
 export const STRINGS: Record<SupportedLanguage, Strings> = {
   en: {
-    brand: 'MASTER ENGLISH',
+    brand: 'Master English',
     tagline: 'Learn • Read • Understand',
     navHome: 'Home',
     navAbout: 'About',
@@ -159,6 +173,31 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     heroText:
       'Study literature, language and criticism with clear English lessons and Bangla explanations.',
     heroPoints: ['Better Understanding', 'Stronger Critical Thinking', 'Brighter Future'],
+    homeLine1: 'Learn English.',
+    homeLine2: 'Move Forward.',
+    homeSub: 'Your learning journey starts here.',
+    levelsTitle: 'Choose Your Academic Level',
+    levelCards: [
+      { id: 'ssc', name: 'SSC', sub: 'Secondary' },
+      { id: 'hsc', name: 'HSC', sub: 'Higher Secondary' },
+      { id: 'honours', name: 'Honours', sub: 'Undergraduate' },
+      { id: 'masters', name: 'Masters', sub: 'Postgraduate' },
+    ],
+    noTrackPrograms: 'This level has not been published for this university yet.',
+    writersTitle: 'Writer Profiles',
+    writersSub:
+      'Explore the lives, literary journeys, major works and contributions of the greatest writers.',
+    writersAll: 'View All Writers',
+    featureItems: [
+      { title: 'Study Materials', sub: 'Syllabus & Resources' },
+      { title: 'Video Lectures', sub: 'Learn with Videos' },
+      { title: 'Exam Preparation', sub: 'Get Ready for Exams' },
+      { title: 'Useful Links', sub: 'Important Resources' },
+    ],
+    aboutUs: 'About Us',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Use',
+    copyright: '© 2026 Master English. All rights reserved.',
     step1Title: 'Choose your university',
     step1Text: 'Select the university where you are currently studying.',
     step2Title: 'Choose your program',
@@ -304,7 +343,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
       'This syllabus applies to the session shown above. If your session is different, check with your department.',
   },
   bn: {
-    brand: 'MASTER ENGLISH',
+    brand: 'Master English',
     tagline: 'শিখুন • পড়ুন • বুঝুন',
     navHome: 'হোম',
     navAbout: 'পরিচিতি',
@@ -317,6 +356,30 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     heroTitle: 'Master English',
     heroText: 'সহজ ইংরেজি পাঠ ও বাংলা ব্যাখ্যার মাধ্যমে সাহিত্য, ভাষা ও সমালোচনা শিখুন।',
     heroPoints: ['ভালো বোঝাপড়া', 'শক্তিশালী সমালোচনামূলক চিন্তা', 'উজ্জ্বল ভবিষ্যৎ'],
+    homeLine1: 'Learn English.',
+    homeLine2: 'Move Forward.',
+    homeSub: 'আপনার শেখার যাত্রা শুরু হোক এখানে।',
+    levelsTitle: 'আপনার একাডেমিক স্তর বেছে নিন',
+    levelCards: [
+      { id: 'ssc', name: 'এসএসসি', sub: 'মাধ্যমিক' },
+      { id: 'hsc', name: 'এইচএসসি', sub: 'উচ্চ মাধ্যমিক' },
+      { id: 'honours', name: 'অনার্স', sub: 'স্নাতক' },
+      { id: 'masters', name: 'মাস্টার্স', sub: 'স্নাতকোত্তর' },
+    ],
+    noTrackPrograms: 'এই বিশ্ববিদ্যালয়ের জন্য এই স্তর এখনও প্রকাশিত হয়নি।',
+    writersTitle: 'লেখক পরিচিতি',
+    writersSub: 'মহান লেখকদের জীবন, সাহিত্যযাত্রা, প্রধান রচনা ও অবদান সম্পর্কে জানুন।',
+    writersAll: 'সব লেখক দেখুন',
+    featureItems: [
+      { title: 'পাঠ-উপকরণ', sub: 'সিলেবাস ও সম্পদ' },
+      { title: 'ভিডিও লেকচার', sub: 'ভিডিওর মাধ্যমে শিখুন' },
+      { title: 'পরীক্ষার প্রস্তুতি', sub: 'পরীক্ষার জন্য তৈরি হন' },
+      { title: 'দরকারি লিংক', sub: 'গুরুত্বপূর্ণ সম্পদ' },
+    ],
+    aboutUs: 'আমাদের সম্পর্কে',
+    privacy: 'গোপনীয়তা নীতি',
+    terms: 'ব্যবহারের শর্ত',
+    copyright: '© ২০২৬ Master English। সর্বস্বত্ব সংরক্ষিত।',
     step1Title: 'আপনার বিশ্ববিদ্যালয় নির্বাচন করুন',
     step1Text: 'আপনি যে বিশ্ববিদ্যালয়ে বর্তমানে পড়ছেন সেটি নির্বাচন করুন।',
     step2Title: 'আপনার প্রোগ্রাম নির্বাচন করুন',
