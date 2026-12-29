@@ -14,6 +14,8 @@ const fakePrisma = {
   },
   bookSection: { findMany: () => Promise.resolve([]) },
   contentRevision: { findMany: () => Promise.resolve([]) },
+  writer: { findMany: () => Promise.resolve([]) },
+  writerWork: { findMany: () => Promise.resolve([]) },
 };
 
 describe('GET /search (public)', () => {

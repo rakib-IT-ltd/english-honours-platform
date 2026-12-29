@@ -59,6 +59,42 @@ function open() {
   );
 }
 
+describe('the search page: writers', () => {
+  it('lists matching writers and their works, linking to the profile pages', async () => {
+    nav.query = 'q=testword';
+    reply = {
+      query: 'testword',
+      books: [],
+      sections: [],
+      items: [],
+      writers: [
+        { slug: 'test-writer', name: 'TEST Writer', nationality: 'Testish', occupation: 'Poet' },
+      ],
+      works: [
+        {
+          slug: 'a-work',
+          title: 'TEST Work',
+          genre: 'POETRY',
+          writerSlug: 'test-writer',
+          writerName: 'TEST Writer',
+        },
+      ],
+    };
+    open();
+    const writer = (await screen.findByText('TEST Writer', { selector: 'a' })) as HTMLAnchorElement;
+    expect(writer.getAttribute('href')).toBe('/writers/profile?slug=test-writer');
+    const work = screen.getByText('TEST Work') as HTMLAnchorElement;
+    expect(work.getAttribute('href')).toBe('/writers/work?writer=test-writer&work=a-work');
+  });
+
+  it('still works with a server that does not send writers', async () => {
+    nav.query = 'q=nothing';
+    reply = { query: 'nothing', books: [], sections: [], items: [] };
+    open();
+    expect(await screen.findByText(/Nothing found/)).toBeTruthy();
+  });
+});
+
 describe('the search page', () => {
   it('asks the API only for a search of two or more letters', () => {
     nav.query = 'q=a';

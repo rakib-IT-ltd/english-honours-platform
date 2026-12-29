@@ -70,9 +70,27 @@ describe.skipIf(!url)('searching published material (real database)', () => {
     );
   };
 
+  const writer = (name: string, status: string) =>
+    sql(
+      `INSERT INTO "Writer" ("id","slug","name","fullName","sortName","nationality","occupation","intro","periods","categories","status","publishedAt","updatedAt")
+       VALUES ($1,$2,$3,$3,$3,'TESTLAND','Test writer','TEST intro',ARRAY['MODERN']::"LiteraryPeriod"[],ARRAY['POET']::"WriterCategory"[],$4::"WriterStatus",now(),now())`,
+      [id(name), `sr-${run}-${name}`, `TEST ${word} ${name}`, status],
+    );
+  const work = (name: string, writerName: string, status: string) =>
+    sql(
+      `INSERT INTO "WriterWork" ("id","writerId","slug","title","genre","status","updatedAt")
+       VALUES ($1,$2,$3,$4,'POETRY'::"WorkGenre",$5::"WriterStatus",now())`,
+      [id(name), id(writerName), `sr-${run}-${name}`, `TEST ${word} ${name}`, status],
+    );
+
   beforeAll(async () => {
     await raw.connect();
     await sql("SET session_replication_role = 'replica'");
+    await writer('w-live', 'PUBLISHED');
+    await writer('w-draft', 'DRAFT');
+    await work('k-live', 'w-live', 'PUBLISHED');
+    await work('k-draft', 'w-live', 'DRAFT');
+    await work('k-of-draft-writer', 'w-draft', 'PUBLISHED');
     await sql(
       `INSERT INTO "Course" ("id","syllabusId","code","titleEn","publicationStatus","updatedAt") VALUES ($1,$2,$1,'Test course','PUBLISHED',now())`,
       [id('course'), id('syllabus')],
@@ -107,6 +125,7 @@ describe.skipIf(!url)('searching published material (real database)', () => {
   });
 
   afterAll(async () => {
+    await sql(`DELETE FROM "Writer" WHERE "id" LIKE $1`, [`sr-${run}-%`]);
     await sql(`DELETE FROM "ContentRevision" WHERE "id" LIKE $1`, [`sr-${run}-%`]);
     await sql(`DELETE FROM "StudyItem" WHERE "id" LIKE $1`, [`sr-${run}-%`]);
     await sql(`DELETE FROM "BookSection" WHERE "id" LIKE $1`, [`sr-${run}-%`]);
@@ -114,6 +133,13 @@ describe.skipIf(!url)('searching published material (real database)', () => {
     await sql(`DELETE FROM "Course" WHERE "id" LIKE $1`, [`sr-${run}-%`]);
     await raw.end();
     await prisma.$disconnect();
+  });
+
+  it('finds published writers and their published works only', async () => {
+    const result = await search.search(word);
+    expect(result.writers.map((w) => w.slug)).toEqual([`sr-${run}-w-live`]);
+    expect(result.works.map((w) => w.slug)).toEqual([`sr-${run}-k-live`]);
+    expect(result.works[0]?.writerSlug).toBe(`sr-${run}-w-live`);
   });
 
   it('finds published books, sections and units, and never a draft, archived or hidden one', async () => {

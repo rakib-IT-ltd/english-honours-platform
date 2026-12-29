@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: search, slice 5a)
+
+- Search now also finds **published writers** (by name) and **published works** (by title), shown in
+  "Writers" and "Works of writers" groups that link to the profile pages. Drafts, unpublished
+  writers, and works of unpublished writers never appear (tested against a real database).
+- The search reply gains `writers` and `works` lists; the web page also works with a server that
+  does not send them. No database change.
+- Still to come (slice 5b/5c): reader suggestions on writer pages, and the Android app.
+
 ### Added (Writer Profiles: Shakespeare draft, slice 4 of 5)
 
 - `docs/writers/shakespeare.draft.json`: a complete **DRAFT** profile of William Shakespeare for the

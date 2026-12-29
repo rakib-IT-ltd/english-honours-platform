@@ -13,6 +13,8 @@ export const MIN_QUERY = 2;
 export const MAX_QUERY = 80;
 const MAX_BOOKS = 5;
 const MAX_SECTIONS = 10;
+const MAX_WRITERS = 5;
+const MAX_WORKS = 5;
 const MAX_ITEMS = 30;
 const SNIPPET_RADIUS = 70;
 
@@ -46,10 +48,11 @@ export class SearchService {
   /** Searches published books, sections and study material. Drafts and hidden items never appear. */
   async search(raw: string | undefined) {
     const query = cleanQuery(raw);
-    if ([...query].length < MIN_QUERY) return { query, books: [], sections: [], items: [] };
+    if ([...query].length < MIN_QUERY)
+      return { query, books: [], sections: [], items: [], writers: [], works: [] };
     const like = { contains: query, mode: 'insensitive' as const };
 
-    const [books, sections, revisions] = await Promise.all([
+    const [books, sections, revisions, writers, works] = await Promise.all([
       this.prisma.book.findMany({
         where: {
           publicationStatus: PUBLISHED,
@@ -106,6 +109,27 @@ export class SearchService {
           },
         },
       }),
+      // Writer profiles: only published writers (and published works of published writers).
+      this.prisma.writer.findMany({
+        where: {
+          status: PUBLISHED,
+          OR: [{ name: like }, { fullName: like }],
+        },
+        orderBy: [{ sortName: 'asc' }, { id: 'asc' }],
+        take: MAX_WRITERS,
+        select: { slug: true, name: true, nationality: true, occupation: true },
+      }),
+      this.prisma.writerWork.findMany({
+        where: { status: PUBLISHED, title: like, writer: { status: PUBLISHED } },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
+        take: MAX_WORKS,
+        select: {
+          slug: true,
+          title: true,
+          genre: true,
+          writer: { select: { slug: true, name: true } },
+        },
+      }),
     ]);
 
     const seen = new Set<string>();
@@ -143,6 +167,12 @@ export class SearchService {
         bookTitleBn: book.titleBn,
       })),
       items,
+      writers,
+      works: works.map(({ writer, ...work }) => ({
+        ...work,
+        writerSlug: writer.slug,
+        writerName: writer.name,
+      })),
     };
   }
 }

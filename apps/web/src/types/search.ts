@@ -31,9 +31,27 @@ export interface SearchItem {
   bookTitleBn: string | null;
 }
 
+export interface SearchWriter {
+  slug: string;
+  name: string;
+  nationality: string;
+  occupation: string;
+}
+
+export interface SearchWork {
+  slug: string;
+  title: string;
+  genre: string;
+  writerSlug: string;
+  writerName: string;
+}
+
 export interface SearchResults {
   query: string;
   books: SearchBook[];
   sections: SearchSection[];
   items: SearchItem[];
+  /** Writer profiles; absent from older servers. */
+  writers?: SearchWriter[];
+  works?: SearchWork[];
 }

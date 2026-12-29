@@ -5,7 +5,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useApiItem } from '../../hooks/useApiItem';
 import { buildApiUrl, getApiBaseUrl } from '../../lib/api';
-import { bookHref, searchHref, studyReadHref, studyResourceHref } from '../../lib/routes';
+import {
+  bookHref,
+  searchHref,
+  studyReadHref,
+  studyResourceHref,
+  writerHref,
+  writerWorkHref,
+} from '../../lib/routes';
 import { SEARCH_TEXT } from '../../lib/searchText';
 import { STUDY_TEXT } from '../../lib/studyText';
 import { titleFor } from '../../types/academic';
@@ -47,8 +54,17 @@ export function SearchView() {
   }
 
   const results = found.status === 'ok' ? found.data : null;
+  // Older servers do not send writers or works; treat them as none.
+  const writers = results?.writers ?? [];
+  const works = results?.works ?? [];
   const empty =
-    results && results.books.length + results.sections.length + results.items.length === 0;
+    results &&
+    results.books.length +
+      results.sections.length +
+      results.items.length +
+      writers.length +
+      works.length ===
+      0;
 
   return (
     <PageShell back={{ href: '/', label: t.back }}>
@@ -94,6 +110,35 @@ export function SearchView() {
           </p>
         ) : results ? (
           <div className="search-results">
+            {writers.length > 0 ? (
+              <section aria-labelledby="search-writers" lang="en">
+                <h2 id="search-writers">Writers</h2>
+                <ul className="search-list">
+                  {writers.map((writer) => (
+                    <li key={writer.slug}>
+                      <Link href={writerHref(writer.slug)}>{writer.name}</Link>
+                      <span className="muted">
+                        {' '}
+                        — {writer.nationality} {writer.occupation.toLowerCase()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {works.length > 0 ? (
+              <section aria-labelledby="search-works" lang="en">
+                <h2 id="search-works">Works of writers</h2>
+                <ul className="search-list">
+                  {works.map((work) => (
+                    <li key={`${work.writerSlug}/${work.slug}`}>
+                      <Link href={writerWorkHref(work.writerSlug, work.slug)}>{work.title}</Link>
+                      <span className="muted"> — {work.writerName}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {results.books.length > 0 ? (
               <section aria-labelledby="search-books">
                 <h2 id="search-books">{t.books}</h2>
