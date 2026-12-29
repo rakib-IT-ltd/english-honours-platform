@@ -144,11 +144,12 @@ describe('writer links and dates', () => {
 });
 
 describe('home section', () => {
-  it('shows nothing until a writer is published', async () => {
+  it('keeps its place with a plain note, and no writers or link, until one is published', async () => {
     reply = library([]);
     const { container } = wrap(<HomeWriters />);
-    await waitFor(() => expect(urls.length).toBe(1));
-    expect(container.querySelector('.home-writers')).toBeNull();
+    expect(await screen.findByText(/will appear here soon/)).toBeTruthy();
+    expect(container.querySelector('.home-writer')).toBeNull();
+    expect(screen.queryByText(/View All Writers/)).toBeNull();
   });
   it('shows featured writers and the link to all', async () => {
     reply = library([

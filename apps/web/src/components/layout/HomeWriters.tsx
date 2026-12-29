@@ -20,13 +20,20 @@ export function HomeWriters() {
   const t = STRINGS[language];
   const base = getApiBaseUrl();
   const found = useApiItem<WriterLibrary>(base ? buildApiUrl(base, 'writers') : null);
-  // A reply of an unexpected shape just hides the section: the home page works without it.
-  if (
-    found.status !== 'ok' ||
-    !Array.isArray(found.data.writers) ||
-    found.data.writers.length === 0
-  ) {
-    return null;
+  // While loading, on an error, or for a reply of an unexpected shape the section is hidden: the
+  // home page works without it.
+  if (found.status !== 'ok' || !Array.isArray(found.data.writers)) return null;
+  if (found.data.writers.length === 0) {
+    // Nothing is published yet: keep the place in the design, with no invented content.
+    return (
+      <section className="home-writers" aria-labelledby="home-writers-title">
+        <h2 id="home-writers-title" className="home-heading">
+          <BookIcon />
+          {t.writersTitle}
+        </h2>
+        <p className="home-writers-sub">{t.writersSoon}</p>
+      </section>
+    );
   }
   const featured = found.data.writers.filter((writer) => writer.featured);
   const cards = (featured.length > 0 ? featured : found.data.writers).slice(0, SHOWN);

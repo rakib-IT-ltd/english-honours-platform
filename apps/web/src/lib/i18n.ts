@@ -33,6 +33,7 @@ export interface Strings {
   writersTitle: string;
   writersSub: string;
   writersAll: string;
+  writersSoon: string;
   featureItems: { title: string; sub: string }[];
   aboutUs: string;
   privacy: string;
@@ -188,6 +189,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     writersSub:
       'Explore the lives, literary journeys, major works and contributions of the greatest writers.',
     writersAll: 'View All Writers',
+    writersSoon: 'Writer profiles are being prepared and will appear here soon.',
     featureItems: [
       { title: 'Study Materials', sub: 'Syllabus & Resources' },
       { title: 'Video Lectures', sub: 'Learn with Videos' },
@@ -370,6 +372,7 @@ export const STRINGS: Record<SupportedLanguage, Strings> = {
     writersTitle: 'লেখক পরিচিতি',
     writersSub: 'মহান লেখকদের জীবন, সাহিত্যযাত্রা, প্রধান রচনা ও অবদান সম্পর্কে জানুন।',
     writersAll: 'সব লেখক দেখুন',
+    writersSoon: 'লেখক পরিচিতি প্রস্তুত হচ্ছে, শীঘ্রই এখানে দেখা যাবে।',
     featureItems: [
       { title: 'পাঠ-উপকরণ', sub: 'সিলেবাস ও সম্পদ' },
       { title: 'ভিডিও লেকচার', sub: 'ভিডিওর মাধ্যমে শিখুন' },

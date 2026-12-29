@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed (home page: Writer Profiles placeholder)
+
+- The Writer Profiles section now always shows under the level cards. Until a writer is published it holds a plain note ("will appear here soon"): no names, pictures or links are invented.
+
 ### Changed (home page order)
 
 - The Writer Profiles section now sits directly under the academic level cards, as in the design. A student's saved course moved below the feature strip; the Honours/Masters choice still opens right under the cards.
