@@ -10,6 +10,7 @@ import '../../shared/services/app_services.dart';
 import '../account/account_screen.dart';
 import '../account/auth_screen.dart';
 import '../search/search_screen.dart';
+import '../writers/writers_screens.dart';
 
 /// A request to scroll the home page to "about", "help" or "contact" (the website links to these
 /// parts of its home page). The home page listens and clears the request once it has scrolled.
@@ -177,6 +178,10 @@ class _SiteHeaderState extends State<SiteHeader> {
                           _NavLink(strings['w.navAbout'], () => go('why')),
                           _NavLink(strings['w.navHelp'], () => go('next')),
                           _NavLink(strings['w.navContact'], () => go('contact')),
+                          _NavLink(
+                            strings['writers.link'],
+                            () => _push(WritersScreen(services: widget.services)),
+                          ),
                           _NavLink(
                             strings['search.link'],
                             () => _push(SearchScreen(services: widget.services)),

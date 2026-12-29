@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
+import '../../shared/l10n/writer_labels.dart';
 import '../../shared/models/academic.dart';
 import '../../shared/models/search.dart';
 import '../../shared/models/study.dart';
 import '../../shared/services/app_services.dart';
 import '../site/site_widgets.dart';
 import '../study/study_centre_screen.dart';
+import '../writers/writers_screens.dart';
 import '../study/study_nav.dart';
 import '../study/study_resources.dart';
 
@@ -149,6 +151,25 @@ class _SearchScreenState extends State<SearchScreen> {
                   else if (results != null && results.isEmpty)
                     Text(strings['search.none'], style: const TextStyle(color: AppColors.muted))
                   else if (results != null) ...[
+                    if (results.writers.isNotEmpty) ...[
+                      _heading(strings['search.writers']),
+                      for (final writer in results.writers)
+                        _Result(
+                          title: writer.name,
+                          detail: '${writer.nationality} · ${writer.occupation}',
+                          onTap: () => openWriter(context, services, writer.slug),
+                        ),
+                    ],
+                    if (results.writerWorks.isNotEmpty) ...[
+                      _heading(strings['search.writerWorks']),
+                      for (final work in results.writerWorks)
+                        _Result(
+                          title: work.title,
+                          detail: '${labelOf(genreLabels, work.genre)} · ${work.writerName}',
+                          onTap: () =>
+                              openWriterWork(context, services, work.writerSlug, work.slug),
+                        ),
+                    ],
                     if (results.books.isNotEmpty) ...[
                       _heading(strings['search.books']),
                       for (final book in results.books)

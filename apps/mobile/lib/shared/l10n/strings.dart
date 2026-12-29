@@ -106,6 +106,25 @@ class Strings {
     'account.photoType': 'Please choose a JPEG, PNG or WebP picture.',
     'account.photoBig': 'That picture is too large. Please choose a smaller one.',
     'account.photoFailed': 'The photo could not be saved. Please try again.',
+    'writers.link': 'Writers',
+    'writers.title': 'Writers',
+    'writers.intro': 'Profiles of English-language writers: their lives, works, ideas and place in literary history.',
+    'writers.search': 'Search by name',
+    'writers.period': 'Literary period',
+    'writers.category': 'Kind of writer',
+    'writers.all': 'All',
+    'writers.none': 'No writers found.',
+    'writers.error': 'Could not load this page. Please check your connection.',
+    'writers.works': 'Works',
+    'writers.timeline': 'Timeline',
+    'writers.gallery': 'Gallery',
+    'writers.practice': 'Practice questions',
+    'writers.references': 'References',
+    'writers.studyText': 'Study this text in the library',
+    'writers.previousExam': 'Previous examination question',
+    'writers.answerNotes': 'Answer notes',
+    'search.writers': 'Writers',
+    'search.writerWorks': 'Works of writers',
     'search.link': 'Search',
     'search.title': 'Search',
     'search.intro': 'Find a book, a part of a book, or any question, answer, summary or note.',
@@ -258,6 +277,25 @@ class Strings {
     'account.photoType': 'অনুগ্রহ করে JPEG, PNG বা WebP ছবি বেছে নিন।', // to review
     'account.photoBig': 'ছবিটি অনেক বড়। অনুগ্রহ করে ছোট ছবি বেছে নিন।', // to review
     'account.photoFailed': 'ছবি সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।', // to review
+    'writers.link': 'লেখক', // to review
+    'writers.title': 'লেখক', // to review
+    'writers.intro': 'ইংরেজি ভাষার লেখকদের পরিচিতি: তাঁদের জীবন, রচনা, চিন্তা ও সাহিত্যের ইতিহাসে স্থান।', // to review
+    'writers.search': 'নাম দিয়ে খুঁজুন', // to review
+    'writers.period': 'সাহিত্যের যুগ', // to review
+    'writers.category': 'লেখকের ধরন', // to review
+    'writers.all': 'সব', // to review
+    'writers.none': 'কোনো লেখক পাওয়া যায়নি।', // to review
+    'writers.error': 'পাতাটি খোলা যায়নি। অনুগ্রহ করে সংযোগ দেখুন।', // to review
+    'writers.works': 'রচনা', // to review
+    'writers.timeline': 'সময়রেখা', // to review
+    'writers.gallery': 'ছবি', // to review
+    'writers.practice': 'অনুশীলনের প্রশ্ন', // to review
+    'writers.references': 'তথ্যসূত্র', // to review
+    'writers.studyText': 'লাইব্রেরিতে এই রচনাটি পড়ুন', // to review
+    'writers.previousExam': 'পূর্ববর্তী পরীক্ষার প্রশ্ন', // to review
+    'writers.answerNotes': 'উত্তরের নোট', // to review
+    'search.writers': 'লেখক', // to review
+    'search.writerWorks': 'লেখকদের রচনা', // to review
     'search.link': 'খুঁজুন', // to review
     'search.title': 'খুঁজুন', // to review
     'search.intro': 'বই, বইয়ের অংশ, অথবা যেকোনো প্রশ্ন, উত্তর, সারাংশ বা নোট খুঁজে নিন।', // to review

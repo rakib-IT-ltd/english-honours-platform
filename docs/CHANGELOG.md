@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: Android, slice 5c)
+
+- The Android app has a "Writers" page (menu): a library with search by name and filters by literary period and kind of writer, a profile page (sections, works, timeline, pictures with their credits, practice questions, references) and a page for each work, with a link to the study text when the work is in the library.
+- Search shows "Writers" and "Works of writers" and opens them. Writer pages need a connection and show only what the website shows (published, checked material).
+- Not compiled in the sandbox: the CI Flutter job is the check.
+
 ### Added (Writer Profiles: reader suggestions, slice 5b)
 
 - Readers can send a "Suggest a correction" note from any published writer or work page (optionally naming the part). It is stored as pending, never changes what readers see, and has the same protections as book suggestions (hidden trap field, at most two links, five per ten minutes per address).

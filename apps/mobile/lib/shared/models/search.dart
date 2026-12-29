@@ -1,3 +1,5 @@
+import 'writers.dart';
+
 String? _text(Object? value) => value is String ? value : null;
 
 String _string(Object? value) => value is String ? value : '';
@@ -102,19 +104,32 @@ class SearchItem {
 
 /// The answer of `GET /search`.
 class SearchResults {
-  const SearchResults({this.books = const [], this.sections = const [], this.items = const []});
+  const SearchResults({
+    this.books = const [],
+    this.sections = const [],
+    this.items = const [],
+    this.writers = const [],
+    this.writerWorks = const [],
+  });
 
   factory SearchResults.fromJson(Map<String, dynamic> json) => SearchResults(
         books: _list(json['books'], SearchBook.fromJson),
         sections: _list(json['sections'], SearchSection.fromJson),
         items: _list(json['items'], SearchItem.fromJson),
+        writers: parseSearchWriters(json['writers']),
+        writerWorks: parseSearchWriterWorks(json['works']),
       );
 
   final List<SearchBook> books;
   final List<SearchSection> sections;
   final List<SearchItem> items;
 
-  bool get isEmpty => books.isEmpty && sections.isEmpty && items.isEmpty;
+  /// Writer profiles and their works (empty from an older server).
+  final List<SearchWriter> writers;
+  final List<SearchWriterWork> writerWorks;
+
+  bool get isEmpty =>
+      books.isEmpty && sections.isEmpty && items.isEmpty && writers.isEmpty && writerWorks.isEmpty;
 }
 
 /// Where the signed-in student left off (`GET /me/study/continue`).

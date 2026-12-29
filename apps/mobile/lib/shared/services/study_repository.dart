@@ -7,6 +7,7 @@ import '../models/academic.dart';
 import '../models/search.dart';
 import '../models/study.dart';
 import '../models/word_of_the_day.dart';
+import '../models/writers.dart';
 import 'section_cache.dart';
 
 /// A section and whether it came from the copy saved on the device (the server was unreachable).
@@ -81,6 +82,31 @@ class StudyRepository {
     final json = await _api.getJson('search', query: {'q': query});
     if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
     return SearchResults.fromJson(json);
+  }
+
+  /// The published writers, optionally filtered. Needs a connection (never saved).
+  Future<WriterLibrary> writers({String q = '', String period = '', String category = ''}) async {
+    final query = {
+      if (q.isNotEmpty) 'q': q,
+      if (period.isNotEmpty) 'period': period,
+      if (category.isNotEmpty) 'category': category,
+    };
+    final json = await _api.getJson('writers', query: query.isEmpty ? null : query);
+    if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
+    return WriterLibrary.fromJson(json);
+  }
+
+  Future<WriterProfile> writer(String slug) async {
+    final json = await _api.getJson('writers/${Uri.encodeComponent(slug)}');
+    if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
+    return WriterProfile.fromJson(json);
+  }
+
+  Future<WriterWork> writerWork(String writerSlug, String workSlug) async {
+    final json = await _api
+        .getJson('writers/${Uri.encodeComponent(writerSlug)}/works/${Uri.encodeComponent(workSlug)}');
+    if (json is! Map<String, dynamic>) throw const ApiException(ApiFailure.server);
+    return WriterWork.fromJson(json);
   }
 
   /// Today's word; null until a vocabulary entry has been published. Needs a connection.
