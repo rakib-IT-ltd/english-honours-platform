@@ -279,3 +279,25 @@ export interface SuggestionFilter {
   sectionId?: string;
   page?: number;
 }
+
+/** A reader's suggestion about a writer profile (or one of its works). */
+export interface WriterSuggestion {
+  id: string;
+  message: string;
+  contact: string | null;
+  sectionKey: string | null;
+  status: SuggestionStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  writer: { id: string; slug: string; name: string };
+  work: { id: string; slug: string; title: string } | null;
+}
+
+export interface WriterSuggestionPage {
+  items: WriterSuggestion[];
+  total: number;
+  pageSize: number;
+  page: number;
+  statusCounts: Record<SuggestionStatus, number>;
+}

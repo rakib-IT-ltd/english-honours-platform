@@ -1,10 +1,26 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { clientAddress } from '../common/rate-limit.js';
+import { SubmissionLimiter } from '../suggestions/suggestion-rules.js';
+import { parseWriterSuggestion } from './writer-suggestions.js';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiQuery,
   ApiTags,
+  ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
 import { WritersService, type WriterListQuery } from './writers.service.js';
 
@@ -12,6 +28,8 @@ import { WritersService, type WriterListQuery } from './writers.service.js';
 @ApiTags('writers')
 @Controller('writers')
 export class WritersController {
+  private readonly limiter = new SubmissionLimiter();
+
   constructor(private readonly writers: WritersService) {}
 
   @Get()
@@ -41,6 +59,27 @@ export class WritersController {
   @ApiNotFoundResponse({ description: 'No such published writer' })
   detail(@Param('slug') slug: string) {
     return this.writers.detail(slug);
+  }
+
+  @Post(':slug/suggestions')
+  @HttpCode(201)
+  @ApiOperation({
+    summary: 'Suggest a correction or improvement to a writer profile (or one of its works)',
+    description:
+      'Open to everyone. Stored as pending for the Owner; it changes nothing that readers see.',
+  })
+  @ApiNotFoundResponse({ description: 'No such published writer' })
+  @ApiTooManyRequestsResponse({ description: 'Too many suggestions from this address' })
+  async suggest(@Req() request: Request, @Param('slug') slug: string, @Body() body: unknown) {
+    const input = parseWriterSuggestion(body);
+    if (!this.limiter.allow(clientAddress(request, 1))) {
+      throw new HttpException(
+        'You have sent several suggestions already. Please try again in a few minutes.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    await this.writers.suggest(slug, input);
+    return { received: true };
   }
 
   @Get(':slug/works/:workSlug')

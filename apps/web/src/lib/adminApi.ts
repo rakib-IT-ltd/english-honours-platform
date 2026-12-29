@@ -23,6 +23,8 @@ import type {
   SuggestionFilterOptions,
   SuggestionPage,
   SuggestionStatus,
+  WriterSuggestion,
+  WriterSuggestionPage,
   Workspace,
 } from '../types/admin';
 import type { QuestionType, StudyKind } from '../types/study';
@@ -227,6 +229,27 @@ export const decideSuggestion = (
   reviewNote?: string | null,
 ) =>
   call<Suggestion>('PATCH', `admin/suggestions/${enc(id)}`, {
+    status,
+    ...(reviewNote === undefined ? {} : { reviewNote }),
+  });
+
+// ---------- reader suggestions about writer profiles (Owner only) ----------
+
+export const getWriterSuggestions = (status: SuggestionStatus | undefined, page: number) => {
+  const query = new URLSearchParams();
+  if (status) query.set('status', status);
+  if (page > 1) query.set('page', String(page));
+  const text = query.toString();
+  return call<WriterSuggestionPage>('GET', `admin/writer-suggestions${text ? `?${text}` : ''}`);
+};
+
+/** Records the Owner's decision. It never edits a profile. */
+export const decideWriterSuggestion = (
+  id: string,
+  status: SuggestionStatus,
+  reviewNote?: string | null,
+) =>
+  call<WriterSuggestion>('PATCH', `admin/writer-suggestions/${enc(id)}`, {
     status,
     ...(reviewNote === undefined ? {} : { reviewNote }),
   });

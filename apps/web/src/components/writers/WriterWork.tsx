@@ -8,6 +8,7 @@ import { bookHref, writerHref } from '../../lib/routes';
 import { CERTAINTY_LABELS, GENRE_LABELS, WORK_SECTION_LABELS } from '../../lib/writerRules';
 import type { WriterWorkData } from '../../types/writersPublic';
 import { PageShell } from '../layout/PageShell';
+import { WriterSuggest } from './WriterSuggest';
 import { RichBody } from './writerView';
 
 export function WriterWork() {
@@ -49,6 +50,7 @@ export function WriterWork() {
                 <RichBody html={section.html} text={section.text} />
               </section>
             ))}
+            <WriterSuggest writerSlug={found.data.writer.slug} workSlug={found.data.slug} />
           </>
         ) : found.status === 'error' || !writer || !work ? (
           <p role="alert" className="form-error">

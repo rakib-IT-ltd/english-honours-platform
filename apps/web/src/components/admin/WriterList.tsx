@@ -120,6 +120,9 @@ export function WriterList() {
         Profiles of writers for readers of the library. Everything starts as a draft and goes live
         only when you publish it.
       </p>
+      <p>
+        <Link href="/admin/writers/suggestions">Reader suggestions about writers</Link>
+      </p>
       <AddWriter />
       <Writers />
     </OwnerOnly>

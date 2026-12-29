@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added (Writer Profiles: reader suggestions, slice 5b)
+
+- Readers can send a "Suggest a correction" note from any published writer or work page (optionally naming the part). It is stored as pending, never changes what readers see, and has the same protections as book suggestions (hidden trap field, at most two links, five per ten minutes per address).
+- New table `WriterSuggestion` (migration `20261228100000_writer_suggestions`; the writer's suggestions go with the writer, a deleted work only unlinks).
+- Owner-only inbox at Admin > Writer profiles > Reader suggestions about writers: status tabs with counts, a private note, and Pending / Accepted / Rejected / Implemented. Each decision is written to the audit trail. Accepting does not edit a profile.
+
 ### Added (Writer Profiles: search, slice 5a)
 
 - Search now also finds **published writers** (by name) and **published works** (by title), shown in

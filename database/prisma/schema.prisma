@@ -286,6 +286,7 @@ model User {
   reviewedRevisions   ContentRevision[] @relation("RevisionReviewer")
   contentEvents       ContentEvent[]
   reviewedSuggestions Suggestion[]      @relation("SuggestionReviewer")
+  reviewedWriterSuggestions WriterSuggestion[] @relation("WriterSuggestionReviewer")
   staffGrant          StaffGrant[]      @relation("GrantHolder")
   grantsGiven         StaffGrant[]      @relation("GrantGiver")
 }
@@ -781,6 +782,7 @@ model Writer {
   timeline      WriterTimelineEvent[]
   references    WriterReference[]
   examQuestions WriterExamQuestion[]
+  suggestions   WriterSuggestion[]
 
   @@index([status, sortName])
   @@index([status, publishedAt])
@@ -856,6 +858,7 @@ model WriterWork {
   writer   Writer             @relation(fields: [writerId], references: [id], onDelete: Cascade)
   book     Book?              @relation(fields: [bookId], references: [id], onDelete: SetNull)
   sections WriterWorkSection[]
+  suggestions WriterSuggestion[]
 
   @@unique([writerId, slug])
   @@unique([writerId, title])
@@ -916,4 +919,32 @@ model WriterExamQuestion {
   writer Writer @relation(fields: [writerId], references: [id], onDelete: Cascade)
 
   @@index([writerId, type, sequence])
+}
+
+/// A reader's suggestion about a writer profile (or one of its works). Kept apart from the profile on
+/// purpose: nothing here is ever shown to readers or changes a profile; the Owner decides by hand.
+model WriterSuggestion {
+  id           String           @id @default(uuid())
+  writerId     String
+  workId       String?
+  /// Optional: the profile (or work) section it is about; checked against the fixed keys by the service.
+  sectionKey   String?
+  message      String
+  /// Optional name or contact the reader chose to leave; never required.
+  contact      String?
+  status       SuggestionStatus @default(PENDING)
+  /// The Owner's private note on the decision.
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  writer   Writer       @relation(fields: [writerId], references: [id], onDelete: Cascade)
+  work     WriterWork?  @relation(fields: [workId], references: [id], onDelete: SetNull)
+  reviewer User?        @relation("WriterSuggestionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([writerId, status])
+  @@index([workId])
 }

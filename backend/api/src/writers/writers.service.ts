@@ -1,7 +1,13 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { sanitiseHtml } from '../common/rich-text.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import type { WriterSuggestionInput } from './writer-suggestions.js';
 import {
   LITERARY_PERIODS,
   WORK_GENRES,
@@ -140,6 +146,34 @@ export class WritersService {
         letters: this.countBy(everyone.map((w) => directoryLetter(w.sortName))),
       },
     };
+  }
+
+  /** A reader's suggestion. Always starts PENDING and touches no profile content. */
+  async suggest(slug: string, input: WriterSuggestionInput): Promise<void> {
+    if (input.robot) return; // pretend to succeed; store nothing
+    const writer = await this.prisma.writer.findFirst({
+      where: { slug, status: 'PUBLISHED' },
+      select: { id: true },
+    });
+    if (!writer) throw new NotFoundException('Writer not found');
+    let workId: string | null = null;
+    if (input.workSlug) {
+      const work = await this.prisma.writerWork.findFirst({
+        where: { writerId: writer.id, slug: input.workSlug, status: 'PUBLISHED' },
+        select: { id: true },
+      });
+      if (!work) throw new UnprocessableEntityException('That work is not part of this profile');
+      workId = work.id;
+    }
+    await this.prisma.writerSuggestion.create({
+      data: {
+        writerId: writer.id,
+        workId,
+        sectionKey: input.sectionKey,
+        message: input.message,
+        contact: input.contact,
+      },
+    });
   }
 
   async detail(slug: string) {

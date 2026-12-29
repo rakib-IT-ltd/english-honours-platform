@@ -16,6 +16,7 @@ import {
 import type { WriterProfileData } from '../../types/writersPublic';
 import { PageShell } from '../layout/PageShell';
 import { WriterGallery } from './WriterGallery';
+import { WriterSuggest } from './WriterSuggest';
 import { RichBody, WriterFigure, lifeSpan } from './writerView';
 
 function Profile({ writer }: { writer: WriterProfileData }) {
@@ -191,6 +192,7 @@ function Profile({ writer }: { writer: WriterProfileData }) {
           </ol>
         </section>
       ) : null}
+      <WriterSuggest writerSlug={writer.slug} />
     </main>
   );
 }
