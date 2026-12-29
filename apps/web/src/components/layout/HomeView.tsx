@@ -25,6 +25,33 @@ export function HomeView() {
   const profile = me?.profile ?? null;
   const [track, setTrack] = useState<Track | null>(null);
 
+  const selector = (
+    <div className="home-selector" id="choose">
+      {/* Remount when the track changes or the saved identity arrives. */}
+      <AcademicSelector
+        key={
+          track
+            ? track
+            : profile
+              ? `${profile.universityId}/${profile.academicProgramId}/${profile.academicLevelId}`
+              : 'none'
+        }
+        language={language}
+        onLevelChosen={(selection) => router.push(syllabusHref(selection))}
+        {...(track ? { track } : {})}
+        {...(!track && profile
+          ? {
+              initial: {
+                universityId: profile.universityId,
+                programId: profile.academicProgramId,
+                levelId: profile.academicLevelId,
+              },
+            }
+          : {})}
+      />
+    </div>
+  );
+
   return (
     <PageShell>
       <main>
@@ -95,32 +122,7 @@ export function HomeView() {
           </ul>
         </section>
 
-        {track || profile ? (
-          <div className="home-selector" id="choose">
-            {/* Remount when the track changes or the saved identity arrives. */}
-            <AcademicSelector
-              key={
-                track
-                  ? track
-                  : profile
-                    ? `${profile.universityId}/${profile.academicProgramId}/${profile.academicLevelId}`
-                    : 'none'
-              }
-              language={language}
-              onLevelChosen={(selection) => router.push(syllabusHref(selection))}
-              {...(track ? { track } : {})}
-              {...(!track && profile
-                ? {
-                    initial: {
-                      universityId: profile.universityId,
-                      programId: profile.academicProgramId,
-                      levelId: profile.academicLevelId,
-                    },
-                  }
-                : {})}
-            />
-          </div>
-        ) : null}
+        {track ? selector : null}
 
         <HomeWriters />
 
@@ -149,6 +151,9 @@ export function HomeView() {
             );
           })}
         </ul>
+
+        {/* A saved course stays reachable, but below the design's own order of sections. */}
+        {!track && profile ? selector : null}
 
         <section className="next" id="next" aria-labelledby="next-title">
           <div className="next-inner">

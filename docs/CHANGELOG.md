@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed (home page order)
+
+- The Writer Profiles section now sits directly under the academic level cards, as in the design. A student's saved course moved below the feature strip; the Honours/Masters choice still opens right under the cards.
+
 ### Changed (logo)
 
 - New logo: the yellow circle only, cropped tightly with transparent corners (no white border), on the website, in the Android app and as the Android launcher icon.
