@@ -6,6 +6,7 @@ import { STRINGS } from '../../lib/i18n';
 import { SEARCH_TEXT } from '../../lib/searchText';
 import { SUGGEST_TEXT } from '../../lib/suggestText';
 import { useAuth, useLanguage } from '../providers/AppProviders';
+import { ProfileAvatar } from '../auth/ProfileAvatar';
 import { BrandMark } from './BrandMark';
 import { BulbIcon, SearchIcon, UserIcon } from './HomeIcons';
 
@@ -89,7 +90,7 @@ export function SiteHeader() {
                 title={user?.email ?? undefined}
                 aria-label={t.myProfile}
               >
-                <UserIcon />
+                {me?.hasPhoto ? <ProfileAvatar me={me} size={42} /> : <UserIcon />}
                 <span className="sr-only">{t.myProfile}</span>
               </Link>
             </>

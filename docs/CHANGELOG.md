@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (header, footer, icons)
+
+- Phone: the footer no longer lists About/Contact/Writers/Privacy/Terms and is much smaller; the opened menu is one tidy column on the right (links, "Suggest an improvement", then the language, search, Admin, Sign out and profile buttons in one right-aligned row).
+- Wide screens: the header stays on one row (the buttons no longer drop to a second line).
+- The header's profile icon shows the student's uploaded photo (the person icon when there is none).
+- Browser-tab and home-screen icons now use the new circular logo (`icon.png`, `apple-icon.png`, `favicon.ico`). Browsers cache tab icons, so it may take a refresh or a reopen to appear.
+
 ### Changed (home page: Writer Profiles placeholder)
 
 - The Writer Profiles section now always shows under the level cards. Until a writer is published it holds a plain note ("will appear here soon"): no names, pictures or links are invented.
