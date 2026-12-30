@@ -18,7 +18,8 @@ export function PageShell({
   const { language } = useLanguage();
   return (
     <div lang={language} id="top">
-      <SiteHeader />
+      {/* A page whose back button already leads home has no second "Home" in the header. */}
+      <SiteHeader showHome={back?.href !== '/'} />
       {back ? (
         <div className="back-bar">
           <BackLink href={back.href}>{back.label}</BackLink>

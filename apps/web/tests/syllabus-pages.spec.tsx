@@ -123,10 +123,15 @@ describe('Syllabus page', () => {
     search.value = 'university=u1&program=p1&level=l1';
     const fetchMock = stubApi();
     wrap(<SyllabusView />);
-    await waitFor(() => expect(screen.getByText(/Department of English/)).toBeTruthy());
-    expect(screen.getAllByText(/Test University A/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Test University A/)).length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.getByText('Syllabus Overview')).toBeTruthy());
-    expect(await screen.findByText(/Session: TEST 2099-2100/)).toBeTruthy();
+    // the overview has no department, session or verification note under the figures
+    expect(screen.queryByText(/Department:/)).toBeNull();
+    expect(screen.queryByText(/Session:/)).toBeNull();
+    expect(screen.queryByText(/This syllabus version has been checked/)).toBeNull();
+    // the only way home is the "Back to home" button, not a second "Home" link
+    expect(screen.getByRole('link', { name: /Back to home/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Home' })).toBeNull();
     expect(screen.getByText('Not yet verified')).toBeTruthy();
     const link = await screen.findByRole('link', { name: /Study centre/ });
     expect(screen.getByRole('heading', { name: 'Test Book' })).toBeTruthy();

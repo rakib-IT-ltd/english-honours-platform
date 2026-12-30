@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Syllabus page: fewer lines
+
+- Removed the three note lines under the figures of "Syllabus Overview" (department, session, and the "checked against an official university document" line). The Verified / Not yet verified badge at the top of the card stays, so a syllabus is never shown as verified when it is not.
+- Only one way home: the breadcrumb no longer starts with "Home", and on every page that has a "Back to home" button the header no longer shows its own "Home" link (it also stayed highlighted on pages that were not the home page). The logo still leads home everywhere, and the home page itself keeps its "Home" link.
+
 ### Word of the day: a simple card with an example sentence
 
 - The card now shows only the word, its Bangla meaning, the English explanation and one example sentence (no book link).

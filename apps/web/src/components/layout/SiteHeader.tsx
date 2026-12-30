@@ -21,7 +21,7 @@ export function BrandName({ text }: { text: string }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ showHome = true }: { showHome?: boolean }) {
   const { language, toggleLanguage } = useLanguage();
   const { status, user, me, signOut } = useAuth();
   const t = STRINGS[language];
@@ -47,9 +47,11 @@ export function SiteHeader() {
         </button>
 
         <nav aria-label="Site" id="site-menu" className="main-nav">
-          <Link href="/" aria-current="page">
-            {t.navHome}
-          </Link>
+          {showHome ? (
+            <Link href="/" aria-current="page">
+              {t.navHome}
+            </Link>
+          ) : null}
           <Link href="/#why">{t.navAbout}</Link>
           <Link href="/#next">{t.navHelp}</Link>
           <Link href="/#contact">{t.navContact}</Link>
