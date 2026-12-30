@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { syllabusHref } from '../../lib/routes';
@@ -19,7 +18,7 @@ const FEATURE_ICONS = [BookIcon, PlayIcon, StarIcon, LinkIcon];
 
 export function HomeView() {
   const { language } = useLanguage();
-  const { status, user, me } = useAuth();
+  const { me } = useAuth();
   const router = useRouter();
   const t = STRINGS[language];
   const profile = me?.profile ?? null;
@@ -70,16 +69,7 @@ export function HomeView() {
           <img className="home-hero-art" src="/hero-books.jpg" alt="" aria-hidden="true" />
         </section>
 
-        {status === 'signedIn' ? (
-          <p className="signed-in-note" role="status">
-            {t.welcomeBack} <strong>{me?.displayName ?? user?.displayName ?? user?.email}</strong>.{' '}
-            {profile ? null : `${t.completeProfile} `}
-            <Link href="/profile">{profile ? t.editProfile : t.myProfile}</Link>
-          </p>
-        ) : null}
-
         <ContinueCard />
-        <WordOfTheDayCard />
 
         <section className="home-levels" id="levels" aria-labelledby="levels-title">
           <h2 id="levels-title" className="home-heading rule">
@@ -125,6 +115,8 @@ export function HomeView() {
         {track ? selector : null}
 
         <HomeWriters />
+
+        <WordOfTheDayCard />
 
         <ul className="home-features">
           {t.featureItems.map((item, index) => {

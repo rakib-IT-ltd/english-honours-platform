@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Home page: fewer cards, smaller sections
+
+- Removed the "Signed in as ... Change my university and level" card (the profile is one tap away in the header).
+- "Word of the day" now sits under Writer Profiles.
+- "What happens next?" and "Why choose our platform?" are smaller (tighter spacing and text).
+
 ### Phone menu: a tidy panel
 
 - The three-line menu on phones is now laid out as a panel: Home, About, Help and Contact are equal-height rows with dividers and an arrow (the open page is marked in gold), "Suggest an improvement" is one full-width yellow button, language and Search sit side by side, Admin and Sign out share a row, and the profile (photo or icon with its name) has its own row. Wide screens are unchanged.

@@ -309,13 +309,5 @@ describe('home page for a signed-in student', () => {
         'http://api.test/api/v1/syllabuses?universityId=u1&academicProgramId=p1&academicLevelId=l1&isCurrent=true',
       ),
     );
-    expect(screen.getByText('Change my university and level')).toBeTruthy();
-  });
-
-  it('invites a student without a profile to complete it', async () => {
-    fake.user = { email: 'student@example.test', displayName: 'Test Student' };
-    stubApi(null);
-    wrap(<HomePage />);
-    expect(await screen.findByText(/Complete your profile/)).toBeTruthy();
   });
 });
