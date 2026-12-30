@@ -236,7 +236,12 @@ describe('profile page: personal and study details', () => {
     fake.user = { email: 'student@example.test', displayName: 'Test Student' };
     const calls = stubApi();
     wrap(<ProfileView />);
-    fireEvent.change(await screen.findByLabelText(/^Phone number/), {
+    const phone = await screen.findByLabelText(/^Phone number/);
+    // The form fills itself once the account arrives; typing before that would be overwritten.
+    await waitFor(() =>
+      expect((screen.getByLabelText('Full name') as HTMLInputElement).value).toBe('Test Student'),
+    );
+    fireEvent.change(phone, {
       target: { value: '01712 345-678' },
     });
     fireEvent.change(screen.getByLabelText('Class roll number'), { target: { value: ' 214055 ' } });

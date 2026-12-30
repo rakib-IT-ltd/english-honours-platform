@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Test fix: profile page test no longer races the account load
+
+- The "saves a phone number and study details" test typed into the form before the account had arrived, so the form's own fill-in could erase the typed phone number and CI failed now and then. The test now waits for the account first. No change to the app.
+
 ### Android home page: the new design
 
 - The Android home page now follows the website's final design: "Learn English. / Move Forward." hero with the books picture, four level cards (SSC and HSC show "Coming soon"; Honours and Masters open the university step below the cards), a Writer Profiles section under the cards (a plain note until a writer is published, "View All Writers" opens the library), and the Study Materials / Video Lectures / Exam Preparation / Useful Links strip.
