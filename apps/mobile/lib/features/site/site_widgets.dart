@@ -34,6 +34,30 @@ class BrandMark extends StatelessWidget {
       );
 }
 
+/// "Master English" with "English" in gold, as on the website.
+Widget _brandName(String brand) {
+  final style = _serif.copyWith(
+    color: Colors.white,
+    fontWeight: FontWeight.w700,
+    fontSize: 18.5,
+    letterSpacing: 0.2,
+    height: 1.1,
+  );
+  const word = 'English';
+  final at = brand.indexOf(word);
+  if (at < 0) return Text(brand, style: style);
+  return Text.rich(
+    TextSpan(
+      style: style,
+      children: [
+        TextSpan(text: brand.substring(0, at)),
+        TextSpan(text: word, style: style.copyWith(color: AppColors.accent)),
+        TextSpan(text: brand.substring(at + word.length)),
+      ],
+    ),
+  );
+}
+
 /// Name and tagline next to the logo, as in the website's header and footer.
 class BrandLine extends StatelessWidget {
   const BrandLine({super.key, required this.strings, this.markSize = 48});
@@ -52,16 +76,7 @@ class BrandLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  strings['w.brand'],
-                  style: _serif.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17.6,
-                    letterSpacing: 0.35,
-                    height: 1.1,
-                  ),
-                ),
+                _brandName(strings['w.brand']),
                 Text(
                   strings['w.tagline'],
                   style: const TextStyle(color: AppColors.onNavyMuted, fontSize: 12.5, height: 1.4),
@@ -140,7 +155,7 @@ class _SiteHeaderState extends State<SiteHeader> {
         }
 
         return Container(
-          color: AppColors.navy,
+          color: AppColors.deep,
           child: SafeArea(
             bottom: false,
             child: Padding(
@@ -171,8 +186,9 @@ class _SiteHeaderState extends State<SiteHeader> {
                   ),
                   if (_open) ...[
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(left: 64, right: 8),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _NavLink(strings['w.navHome'], () => go(null)),
                           _NavLink(strings['w.navAbout'], () => go('why')),
@@ -192,8 +208,9 @@ class _SiteHeaderState extends State<SiteHeader> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(0, 12, 8, 10),
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: Alignment.centerRight,
                         child: Wrap(
+                          alignment: WrapAlignment.end,
                           spacing: 10,
                           runSpacing: 10,
                           children: [
@@ -248,12 +265,12 @@ class _NavLink extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.centerRight,
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.menuLine)),
           ),
-          child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 16)),
+          child: Text(label, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 16)),
         ),
       );
 }
@@ -270,34 +287,18 @@ class SiteFooter extends StatelessWidget {
       listenable: services.settings,
       builder: (context, _) {
         final strings = Strings.of(services.settings.interfaceLanguage);
-        Widget link(String label, String? anchor) => InkWell(
-              onTap: () => goHome(context, anchor: anchor),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 16)),
-              ),
-            );
         return Container(
-          color: AppColors.navy,
+          color: AppColors.deep,
           width: double.infinity,
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 13, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   BrandLine(strings: strings, markSize: 40),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 26,
-                    children: [
-                      link(strings['w.navHome'], null),
-                      link(strings['w.navAbout'], 'why'),
-                      link(strings['w.navHelp'], 'next'),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Text(
                     strings['w.footerTagline'],
                     style: _serif.copyWith(
@@ -306,10 +307,15 @@ class SiteFooter extends StatelessWidget {
                       fontSize: 16,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
                   Text(
                     strings['w.footerVerification'],
                     style: const TextStyle(color: Color(0xFFC3D2EE), fontSize: 13.6, height: 1.5),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    strings['w.copyright'],
+                    style: const TextStyle(color: Color(0xFF9FB4DD), fontSize: 12.5),
                   ),
                 ],
               ),

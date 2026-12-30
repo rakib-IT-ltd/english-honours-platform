@@ -48,7 +48,7 @@ void main() {
     await _openMenu(tester);
     await tester.tap(_inHeader('বাংলা'));
     await tester.pumpAndSettle();
-    expect(find.text('আপনার একাডেমিক যাত্রা শুরু হোক এখানে'), findsOneWidget);
+    expect(find.text('আপনার শেখার যাত্রা শুরু হোক এখানে।'), findsOneWidget);
     expect(env.services.settings.interfaceLanguage, 'bn');
   });
 

@@ -29,7 +29,12 @@ class AcademicSelector extends StatefulWidget {
     this.initial,
     this.showResult = true,
     this.onChanged,
+    this.track,
   });
+
+  /// "HONOURS" or "MASTERS": only programs of that kind are offered, and when exactly one matches
+  /// it is chosen for the student (the program step is skipped), like the website.
+  final String? track;
 
   final AppServices services;
 
@@ -92,10 +97,19 @@ class _AcademicSelectorState extends State<AcademicSelector> {
 
   void _loadPrograms(Named university) {
     _run<ListResult<Named>>(
-      () => _repository.programs(university.id),
+      () => _repository.programs(university.id, programmeType: widget.track),
       (r) => _programs = r,
       () => _university == university,
-    );
+    ).then((_) {
+      final items = _programs.data?.items ?? const <Named>[];
+      if (widget.track == null || !mounted || _university != university) return;
+      if (_programs.status == _Status.ok && items.length == 1 && _program == null) {
+        setState(() {
+          _program = items.first;
+          _loadLevels(items.first);
+        });
+      }
+    });
     _run<List<Named>>(
       () => _repository.departments(university.id),
       (r) => _departments = r,
@@ -188,7 +202,7 @@ class _AcademicSelectorState extends State<AcademicSelector> {
         } else if (_programs.status == _Status.error || _levels.status == _Status.error) {
           message = t('loadError');
         } else if (_programs.status == _Status.ok && programs.isEmpty) {
-          message = t('noPrograms');
+          message = t(widget.track == null ? 'noPrograms' : 'noTrackPrograms');
         }
 
         return SiteContainer(
@@ -213,7 +227,7 @@ class _AcademicSelectorState extends State<AcademicSelector> {
                   if (message != null) DashedNotice(message),
                 ],
               ),
-              if (_university != null)
+              if (_university != null && !(widget.track != null && programs.length == 1))
                 _Step(
                   number: 2,
                   title: t('step2Title'),
@@ -233,7 +247,7 @@ class _AcademicSelectorState extends State<AcademicSelector> {
                 ),
               if (_program != null)
                 _Step(
-                  number: 3,
+                  number: widget.track != null && programs.length == 1 ? 2 : 3,
                   title: t('step3Title'),
                   text: t('step3Text'),
                   children: [

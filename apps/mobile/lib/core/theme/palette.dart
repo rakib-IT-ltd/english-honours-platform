@@ -5,6 +5,11 @@ import '../../shared/models/study.dart';
 /// The website's colours, so the app and the site look like one product.
 abstract final class AppColors {
   static const navy = Color(0xFF2F5597);
+
+  /// The redesigned header, footer and home page: deep navy, gold accent, royal blue.
+  static const deep = Color(0xFF062A63);
+  static const accent = Color(0xFFF6C026);
+  static const royal = Color(0xFF1450B8);
   static const gold = Color(0xFFED7D31);
   static const page = Color(0xFFF4F6FA);
   static const text = Color(0xFF1C2740);

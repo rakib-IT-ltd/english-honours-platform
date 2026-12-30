@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Android home page: the new design
+
+- The Android home page now follows the website's final design: "Learn English. / Move Forward." hero with the books picture, four level cards (SSC and HSC show "Coming soon"; Honours and Masters open the university step below the cards), a Writer Profiles section under the cards (a plain note until a writer is published, "View All Writers" opens the library), and the Study Materials / Video Lectures / Exam Preparation / Useful Links strip.
+- Honours and Masters only offer programs of that kind (the app asks the API with `programmeType`); when exactly one program matches it is chosen automatically and the program step is skipped, as on the website.
+- A saved course (this phone's, or the student's profile) still starts preselected, below the feature strip.
+- Header and footer use the deep navy with a gold "English" in the name; the phone menu is one right-aligned column; the footer is small (name, tagline, verification note, copyright) without link buttons.
+- The shared website wording was regenerated (`tool/generate_web_text.mjs`); the profile page keeps its current wording. Flutter could not be compiled where this was written, so the Flutter CI run is the check.
+
 ### Changed (header, footer, icons)
 
 - Phone: the footer no longer lists About/Contact/Writers/Privacy/Terms and is much smaller; the opened menu is one tidy column on the right (links, "Suggest an improvement", then the language, search, Admin, Sign out and profile buttons in one right-aligned row).

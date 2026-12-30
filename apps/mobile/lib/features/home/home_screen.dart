@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/theme/palette.dart';
 import '../../shared/l10n/strings.dart';
 import '../../shared/services/app_services.dart';
+import '../../shared/services/app_settings.dart';
 import '../site/site_widgets.dart';
 import '../syllabus/syllabus_screen.dart';
 import 'academic_selector.dart';
 import 'continue_card.dart';
+import 'home_sections.dart';
 import 'word_card.dart';
 
 const TextStyle _serif = TextStyle(fontFamily: serifFamily);
@@ -26,6 +28,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey _nextKey = GlobalKey();
   final GlobalKey _whyKey = GlobalKey();
   final GlobalKey _footerKey = GlobalKey();
+  final GlobalKey _levelsKey = GlobalKey();
+
+  /// The level chosen on the cards ("HONOURS" or "MASTERS"); null until one is tapped.
+  String? _track;
 
   @override
   void initState() {
@@ -37,6 +43,29 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     homeAnchor.removeListener(_scrollToAnchor);
     super.dispose();
+  }
+
+  void _scrollToLevels() {
+    final target = _levelsKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 300));
+    }
+  }
+
+  Future<void> _openSyllabus(AppServices services, CourseChoice choice) async {
+    await services.settings.setCourse(choice);
+    if (!mounted) return;
+    setState(() => _track = null);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SyllabusScreen(
+          services: services,
+          university: choice.university,
+          program: choice.program,
+          level: choice.level,
+        ),
+      ),
+    );
   }
 
   void _scrollToAnchor() {
@@ -75,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
           services: services,
           footerKey: _footerKey,
           children: [
-            _Hero(strings: strings),
+            HomeHero(strings: strings),
             if (account.signedIn)
               _SignedInNote(
                 text: '${t('welcomeBack')} ',
@@ -85,115 +114,41 @@ class _HomeScreenState extends State<HomeScreen> {
             if (account.signedIn && account.me != null)
               ContinueCard(key: ValueKey(account.me!.id), services: services),
             WordOfTheDayCard(services: services),
-            // Starts again once the saved identity arrives, so it becomes the preselection.
-            AcademicSelector(
-              key: ValueKey(
-                profile == null
-                    ? 'none'
-                    : '${profile.universityId}/${profile.academicProgramId}/${profile.academicLevelId}',
+            KeyedSubtree(
+              key: _levelsKey,
+              child: LevelCards(
+                strings: strings,
+                track: _track,
+                onTrack: (track) => setState(() => _track = track),
               ),
-              services: services,
-              initial: saved,
-              onLevelChosen: (choice) async {
-                await services.settings.setCourse(choice);
-                if (!context.mounted) return;
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SyllabusScreen(
-                      services: services,
-                      university: choice.university,
-                      program: choice.program,
-                      level: choice.level,
-                    ),
-                  ),
-                );
-              },
             ),
+            // After Honours or Masters is tapped: university, (program,) level, as before.
+            if (_track != null)
+              AcademicSelector(
+                key: ValueKey('track-$_track'),
+                services: services,
+                track: _track,
+                onLevelChosen: (choice) => _openSyllabus(services, choice),
+              ),
+            HomeWriters(services: services, strings: strings),
+            FeatureStrip(strings: strings, onStudyMaterials: _scrollToLevels),
+            // A saved course (this phone's, or the student's profile) starts preselected here.
+            if (_track == null && (saved != null || profile != null))
+              AcademicSelector(
+                key: ValueKey(
+                  profile == null
+                      ? 'none'
+                      : '${profile.universityId}/${profile.academicProgramId}/${profile.academicLevelId}',
+                ),
+                services: services,
+                initial: saved,
+                onLevelChosen: (choice) => _openSyllabus(services, choice),
+              ),
             _Next(key: _nextKey, strings: strings),
             _Why(key: _whyKey, strings: strings),
           ],
         );
       },
-    );
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.strings});
-
-  final Strings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    String t(String key) => strings['w.$key'];
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(-1, -0.2),
-          end: Alignment(1, 0.2),
-          stops: [0, 0.6, 1],
-          colors: [Color(0xFFFFF6EE), Color(0xFFF3F8FF), Color(0xFFE6F0FD)],
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: SiteContainer(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFFCFE3FB),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                t('heroBadge'),
-                style: const TextStyle(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.6,
-                ),
-              ),
-            ),
-            const SizedBox(height: 9),
-            Text(
-              Strings.of('en')['w.heroTitle'],
-              style: _serif.copyWith(
-                color: AppColors.navy,
-                fontWeight: FontWeight.w700,
-                fontSize: 26,
-                height: 1.1,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              t('heroText'),
-              style: const TextStyle(fontSize: 15.2, height: 1.45, color: AppColors.text),
-            ),
-            const SizedBox(height: 13),
-            for (var i = 0; i < 3; i++)
-              Padding(
-                padding: EdgeInsets.only(bottom: i == 2 ? 0 : 7),
-                child: Container(
-                  padding: const EdgeInsets.only(left: 14),
-                  decoration: const BoxDecoration(
-                    border: Border(left: BorderSide(color: AppColors.gold, width: 3)),
-                  ),
-                  child: Text(
-                    t('heroPoints.$i'),
-                    style: const TextStyle(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                      height: 1.25,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

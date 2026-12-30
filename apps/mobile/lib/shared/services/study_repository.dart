@@ -115,8 +115,12 @@ class StudyRepository {
 
   Future<ListResult<Named>> universities() => _list('universities', Named.fromJson);
 
-  Future<ListResult<Named>> programs(String universityId) =>
-      _list('academic-programs', Named.fromJson, query: {'universityId': universityId});
+  /// [programmeType] ("HONOURS" or "MASTERS") keeps only the programs of that kind.
+  Future<ListResult<Named>> programs(String universityId, {String? programmeType}) => _list(
+        'academic-programs',
+        Named.fromJson,
+        query: {'universityId': universityId, if (programmeType != null) 'programmeType': programmeType},
+      );
 
   Future<ListResult<Named>> levels(String programId) =>
       _list('academic-levels', Named.fromJson, query: {'academicProgramId': programId});

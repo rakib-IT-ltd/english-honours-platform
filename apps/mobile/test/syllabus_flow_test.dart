@@ -57,6 +57,12 @@ void _tallScreen(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+Future<void> _chooseHonours(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Honours'));
+  await tester.tap(find.text('Honours'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('choosing university, program and level opens the syllabus page', (tester) async {
     _tallScreen(tester);
@@ -65,13 +71,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Choose your program'), findsNothing);
+    await _chooseHonours(tester);
     await tester.tap(find.text('Test University'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose your program'), findsOneWidget);
-    expect(find.text('Test Department'), findsOneWidget);
-
-    await tester.tap(find.text('Test Program'));
-    await tester.pumpAndSettle();
+    // Honours has exactly one program here, so it is chosen and the program step is skipped.
+    expect(find.text('Choose your program'), findsNothing);
     expect(find.text('Choose your level'), findsOneWidget);
     // The result panel shows the version for the choice once the level is chosen.
     await tester.tap(find.text('Test Level'));
@@ -97,9 +101,8 @@ void main() {
     final env = await buildServices(_routes());
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
+    await _chooseHonours(tester);
     await tester.tap(find.text('Test University'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Test Program'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Level'));
     await tester.pumpAndSettle();
@@ -116,9 +119,8 @@ void main() {
     final env = await buildServices(_routes());
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
+    await _chooseHonours(tester);
     await tester.tap(find.text('Test University'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Test Program'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Level'));
     await tester.pumpAndSettle();
