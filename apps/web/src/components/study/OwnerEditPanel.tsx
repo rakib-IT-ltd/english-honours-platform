@@ -89,7 +89,7 @@ function Editing({
   const typesChanged = isQuestions && blocks.some((block) => typeChanged(block.unit));
   const languages = languagesOf(kind);
   const [newLanguage, setNewLanguage] = useState<Lang>(languages[0] ?? 'en');
-  const [fresh, setFresh] = useState<FieldValues>({ text: '', note: '', html: '' });
+  const [fresh, setFresh] = useState<FieldValues>({ text: '', note: '', example: '', html: '' });
   const freshLanguage: Lang = languages.includes(newLanguage)
     ? newLanguage
     : (languages[0] ?? 'en');
@@ -105,6 +105,7 @@ function Editing({
     return (
       now.text !== block.start.text ||
       now.note !== block.start.note ||
+      now.example !== block.start.example ||
       now.html !== block.start.html
     );
   };
@@ -315,7 +316,7 @@ function Editing({
                 disabled={busy}
                 onChange={(event) => {
                   setNewLanguage(event.target.value as Lang);
-                  setFresh({ text: '', note: '', html: '' });
+                  setFresh({ text: '', note: '', example: '', html: '' });
                 }}
               >
                 {languages.map((option) => (

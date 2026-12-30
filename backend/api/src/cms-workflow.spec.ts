@@ -369,6 +369,34 @@ describe.skipIf(!url)('CMS workflow and editor scope (real database)', () => {
       createdItems.push(second.itemId);
       expect(second.sequence).toBe(created.sequence + 1);
     });
+
+    it('keeps an example sentence on an English vocabulary entry, and nowhere else', async () => {
+      await expect(
+        revisions.saveDraft(ann, summaryA, 'en', { text: 'x', example: 'summaries have none' }),
+      ).rejects.toBeInstanceOf(UnprocessableEntityException);
+      const created = await revisions.createUnit(ann, sectionA, {
+        kind: 'VOCABULARY',
+        language: 'en',
+        text: 'TEST-WORD',
+        note: 'TEST explanation',
+        example: '  A TEST sentence.  ',
+      });
+      createdItems.push(created.itemId);
+      expect(created.revision).toMatchObject({
+        note: 'TEST explanation',
+        example: 'A TEST sentence.',
+      });
+      const edited = await revisions.saveDraft(ann, created.itemId, 'en', {
+        text: 'TEST-WORD',
+        note: 'TEST explanation',
+        example: 'A second TEST sentence.',
+        expectedUpdatedAt: created.revision.updatedAt.toISOString(),
+      });
+      expect(edited.example).toBe('A second TEST sentence.');
+      await revisions.transition(ann, edited.id, 'submit');
+      await revisions.approveAndPublish(owner, edited.id);
+      expect((await studentSees(created.itemId))?.en?.example).toBe('A second TEST sentence.');
+    });
   });
 
   // ---------- question types ----------

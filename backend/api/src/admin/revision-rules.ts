@@ -84,6 +84,8 @@ type Presence = 'required' | 'optional' | 'forbidden';
 export interface FieldRule {
   text: Presence;
   note: Presence;
+  /** An example sentence; left out (forbidden) for every kind except English vocabulary. */
+  example?: Presence;
 }
 
 const BOTH_TEXT_ONLY: FieldRule = { text: 'required', note: 'forbidden' };
@@ -111,7 +113,7 @@ export function fieldRule(kind: StudyKind, language: Language): FieldRule | null
       return { text: 'required', note: 'optional' };
     case 'VOCABULARY':
       return language === 'en'
-        ? { text: 'required', note: 'optional' }
+        ? { text: 'required', note: 'optional', example: 'optional' }
         : { text: 'required', note: 'forbidden' };
   }
 }
@@ -123,6 +125,7 @@ export const MAX_COMMENT_LENGTH = 2_000;
 export interface NormalisedContent {
   text: string | null;
   note: string | null;
+  example: string | null;
 }
 
 function clean(value: string | null | undefined): string | null {
@@ -138,24 +141,30 @@ function clean(value: string | null | undefined): string | null {
  */
 export function checkContent(
   rule: FieldRule,
-  input: { text?: string | null; note?: string | null },
+  input: { text?: string | null; note?: string | null; example?: string | null },
   forSubmission: boolean,
 ): { content: NormalisedContent; problems: string[] } {
-  const content: NormalisedContent = { text: clean(input.text), note: clean(input.note) };
+  const content: NormalisedContent = {
+    text: clean(input.text),
+    note: clean(input.note),
+    example: clean(input.example),
+  };
   const problems: string[] = [];
   const fields = [
     ['text', MAX_TEXT_LENGTH],
     ['note', MAX_NOTE_LENGTH],
+    ['example', MAX_NOTE_LENGTH],
   ] as const;
   for (const [field, max] of fields) {
     const value = content[field];
-    if (rule[field] === 'forbidden' && value !== null) {
+    const presence = rule[field] ?? 'forbidden';
+    if (presence === 'forbidden' && value !== null) {
       problems.push(`${field} is not used for this kind of material in this language`);
     }
     if (value !== null && value.length > max) {
       problems.push(`${field} must be at most ${max} characters`);
     }
-    if (forSubmission && rule[field] === 'required' && value === null) {
+    if (forSubmission && presence === 'required' && value === null) {
       problems.push(`${field} is required before submitting`);
     }
   }

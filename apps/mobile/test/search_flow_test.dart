@@ -170,6 +170,7 @@ void main() {
           'word': 'TEST-WORD',
           'meaningBn': 'টেস্ট-অর্থ',
           'noteEn': 'TEST note',
+          'exampleEn': 'TEST example sentence.',
           'bookId': 'b1',
           'bookTitleEn': 'Test Book',
           'bookTitleBn': null,
@@ -186,7 +187,9 @@ void main() {
     expect(find.text('Word of the day'), findsOneWidget);
     expect(find.text('TEST-WORD'), findsOneWidget);
     expect(find.text('টেস্ট-অর্থ'), findsOneWidget);
-    expect(find.text('From Test Book'), findsOneWidget);
+    expect(find.text('TEST note'), findsOneWidget);
+    expect(find.text('TEST example sentence.'), findsOneWidget);
+    expect(find.text('From Test Book'), findsNothing); // only the four things
   });
 
   testWidgets('no word card until a word is published', (tester) async {

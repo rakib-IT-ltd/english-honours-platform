@@ -35,7 +35,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
   const router = useRouter();
   const [kind, setKind] = useState<StudyKind>('SUMMARY');
   const [language, setLanguage] = useState<Lang>('en');
-  const [values, setValues] = useState<FieldValues>({ text: '', note: '', html: '' });
+  const [values, setValues] = useState<FieldValues>({ text: '', note: '', example: '', html: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,7 +76,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
               value={kind}
               onChange={(event) => {
                 setKind(event.target.value as StudyKind);
-                setValues({ text: '', note: '', html: '' });
+                setValues({ text: '', note: '', example: '', html: '' });
               }}
             >
               {KINDS_IN_ORDER.map((option) => (
@@ -94,7 +94,7 @@ function AddUnit({ sectionId }: { sectionId: string }) {
               disabled={languages.length < 2}
               onChange={(event) => {
                 setLanguage(event.target.value as Lang);
-                setValues({ text: '', note: '', html: '' });
+                setValues({ text: '', note: '', example: '', html: '' });
               }}
             >
               {languages.map((option) => (

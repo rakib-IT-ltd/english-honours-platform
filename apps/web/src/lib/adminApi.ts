@@ -98,6 +98,7 @@ export const createUnit = (
     text?: string | null;
     html?: string | null;
     note: string | null;
+    example?: string | null;
     questionType?: QuestionType | null;
   },
 ) =>
@@ -115,6 +116,7 @@ export const saveDraft = (
     text?: string | null;
     html?: string | null;
     note: string | null;
+    example?: string | null;
     expectedUpdatedAt: string | null;
   },
 ) => call<Revision>('PUT', `admin/units/${enc(itemId)}/revisions/${language}`, body);

@@ -9,6 +9,8 @@ import type { StudyKind } from '../../types/study';
 export interface FieldValues {
   text: string;
   note: string;
+  /** An example sentence (English vocabulary only). */
+  example: string;
   /** Formatted text, for the kinds that use the formatting editor (then `text` is not used). */
   html: string;
 }
@@ -18,12 +20,13 @@ export function toBody(
   kind: StudyKind,
   language: Lang,
   values: FieldValues,
-): { text?: string | null; html?: string | null; note: string | null } {
+): { text?: string | null; html?: string | null; note: string | null; example: string | null } {
   const note = values.note.trim() || null;
+  const example = values.example.trim() || null;
   if (usesRichEditor(kind, language)) {
-    return { html: htmlIsEmpty(values.html) ? null : values.html, note };
+    return { html: htmlIsEmpty(values.html) ? null : values.html, note, example };
   }
-  return { text: values.text.trim() || null, note };
+  return { text: values.text.trim() || null, note, example };
 }
 
 /** The boxes for one kind and language; a box the rules forbid is not shown at all. */
@@ -47,7 +50,7 @@ export function ContentFields({
     return <p>This kind of unit has no {language === 'en' ? 'English' : 'Bangla'} version.</p>;
   const labels = fieldLabels(kind, language);
   const longText = usesRichEditor(kind, language);
-  const box = (field: 'text' | 'note', label: string, required: boolean) => (
+  const box = (field: 'text' | 'note' | 'example', label: string, required: boolean) => (
     <div className="admin-field">
       <label htmlFor={`${idPrefix}-${field}`}>
         {label}
@@ -79,6 +82,9 @@ export function ContentFields({
     <>
       {rule.text !== 'forbidden' ? box('text', labels.text, rule.text === 'required') : null}
       {rule.note !== 'forbidden' ? box('note', labels.note, rule.note === 'required') : null}
+      {rule.example && rule.example !== 'forbidden'
+        ? box('example', labels.example, rule.example === 'required')
+        : null}
     </>
   );
 }

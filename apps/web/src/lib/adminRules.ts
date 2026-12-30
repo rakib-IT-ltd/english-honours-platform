@@ -11,6 +11,8 @@ type Presence = 'required' | 'optional' | 'forbidden';
 export interface FieldRule {
   text: Presence;
   note: Presence;
+  /** An example sentence; absent means not used. */
+  example?: Presence;
 }
 
 export const KIND_LABELS: Record<StudyKind, string> = {
@@ -56,7 +58,7 @@ export function fieldRule(kind: StudyKind, language: Lang): FieldRule | null {
       return { text: 'required', note: 'optional' };
     case 'VOCABULARY':
       return language === 'en'
-        ? { text: 'required', note: 'optional' }
+        ? { text: 'required', note: 'optional', example: 'optional' }
         : { text: 'required', note: 'forbidden' };
   }
 }
@@ -66,20 +68,27 @@ export function languagesOf(kind: StudyKind): Lang[] {
 }
 
 /** What the boxes are called, in plain words, for this kind and language. */
-export function fieldLabels(kind: StudyKind, language: Lang): { text: string; note: string } {
+export function fieldLabels(
+  kind: StudyKind,
+  language: Lang,
+): { text: string; note: string; example: string } {
   switch (kind) {
     case 'QUOTATION':
       return language === 'en'
-        ? { text: 'Quotation', note: 'Meaning or context (optional)' }
-        : { text: '', note: 'Bangla meaning' };
+        ? { text: 'Quotation', note: 'Meaning or context (optional)', example: '' }
+        : { text: '', note: 'Bangla meaning', example: '' };
     case 'QUESTION_ANSWER':
-      return { text: 'Question', note: 'Answer (optional)' };
+      return { text: 'Question', note: 'Answer (optional)', example: '' };
     case 'VOCABULARY':
       return language === 'en'
-        ? { text: 'Word', note: 'English meaning (optional)' }
-        : { text: 'Bangla meaning', note: '' };
+        ? {
+            text: 'Word',
+            note: 'English explanation (optional)',
+            example: 'Example sentence (optional)',
+          }
+        : { text: 'Bangla meaning', note: '', example: '' };
     default:
-      return { text: KIND_LABELS[kind], note: '' };
+      return { text: KIND_LABELS[kind], note: '', example: '' };
   }
 }
 

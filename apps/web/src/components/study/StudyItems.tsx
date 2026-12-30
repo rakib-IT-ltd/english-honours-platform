@@ -332,6 +332,11 @@ export function StudyItems({
                 </span>
               ) : null}
               {word?.note ? <small lang="en">{word.note}</small> : null}
+              {word?.example ? (
+                <small lang="en" className="study-vocab-example">
+                  <em>{word.example}</em>
+                </small>
+              ) : null}
             </li>
           );
         })}

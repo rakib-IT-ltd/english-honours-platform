@@ -44,9 +44,6 @@ class _WordOfTheDayCardState extends State<WordOfTheDayCard> {
       builder: (context, _) {
         final language = widget.services.settings.interfaceLanguage;
         final strings = Strings.of(language);
-        final bookTitle = language == 'bn' && word.bookTitleBn != null
-            ? word.bookTitleBn!
-            : word.bookTitleEn;
         return SiteContainer(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Container(
@@ -84,12 +81,21 @@ class _WordOfTheDayCardState extends State<WordOfTheDayCard> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(word.noteEn!, style: const TextStyle(color: AppColors.muted)),
                   ),
-                if (bookTitle.isNotEmpty)
+                if (word.exampleEn != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      '${strings['word.from']} $bookTitle',
-                      style: const TextStyle(color: AppColors.muted),
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Container(
+                      padding: const EdgeInsets.only(left: 10),
+                      decoration: const BoxDecoration(
+                        border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
+                      ),
+                      child: Text(
+                        word.exampleEn!,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ),
                   ),
               ],

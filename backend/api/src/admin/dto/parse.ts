@@ -64,6 +64,7 @@ export function parseDraftBody(body: unknown): DraftInput {
     text: optionalText(object, 'text'),
     html: optionalText(object, 'html'),
     note: optionalText(object, 'note'),
+    example: optionalText(object, 'example'),
     expectedUpdatedAt: expected ?? null,
   };
 }
@@ -94,6 +95,7 @@ export function parseNewUnitBody(body: unknown): NewUnitInput {
     text: optionalText(object, 'text'),
     html: optionalText(object, 'html'),
     note: optionalText(object, 'note'),
+    example: optionalText(object, 'example'),
   };
 }
 

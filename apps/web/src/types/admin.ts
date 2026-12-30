@@ -22,6 +22,7 @@ export interface Revision {
   text: string | null;
   html?: string | null;
   note: string | null;
+  example?: string | null;
   origin: 'HUMAN' | 'IMPORT' | 'AI_DRAFT';
   authorId: string | null;
   lastEditedById: string | null;

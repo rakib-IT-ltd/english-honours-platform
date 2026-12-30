@@ -119,6 +119,7 @@ describe('the unit editor', () => {
     expect(api.saveDraft).toHaveBeenCalledWith('u1', 'en', {
       html: '<p>Changed</p>',
       note: null,
+      example: null,
       expectedUpdatedAt: '2026-01-02T00:00:00.000Z',
     });
   });

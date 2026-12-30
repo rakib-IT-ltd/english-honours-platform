@@ -489,6 +489,8 @@ model ContentRevision {
   /// `text` (older apps, version comparison, search) keeps working.
   html              String?
   note              String?
+  /// An example sentence (English vocabulary entries only).
+  example           String?
   status            RevisionStatus @default(DRAFT)
   origin            RevisionOrigin @default(HUMAN)
   authorId          String?

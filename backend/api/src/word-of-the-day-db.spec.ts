@@ -83,4 +83,17 @@ describe.skipIf(!url)('word of the day (real database)', () => {
     expect(evening.word?.itemId).toBe(morning.word?.itemId);
     expect(morning.word?.meaningBn).toBe(`${morning.word?.word}-bn`);
   });
+
+  it('carries the example sentence of the English entry', async () => {
+    await sql(`UPDATE "ContentRevision" SET "example" = $1 WHERE "id" = $2`, [
+      `TEST example ${run}.`,
+      id('shown-en'),
+    ]);
+    let found: string | null | undefined;
+    for (let day = 0; day < 400 && found === undefined; day += 1) {
+      const { word } = await study.wordOfTheDay(new Date(Date.UTC(2026, 0, 1 + day, 6)));
+      if (word?.itemId === id('shown')) found = word.exampleEn;
+    }
+    expect(found).toBe(`TEST example ${run}.`);
+  });
 });

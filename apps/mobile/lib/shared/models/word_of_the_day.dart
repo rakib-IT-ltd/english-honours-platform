@@ -4,6 +4,7 @@ class WordOfTheDay {
     required this.word,
     this.meaningBn,
     this.noteEn,
+    this.exampleEn,
     required this.bookTitleEn,
     this.bookTitleBn,
   });
@@ -20,6 +21,7 @@ class WordOfTheDay {
       word: word,
       meaningBn: text(entry['meaningBn']),
       noteEn: text(entry['noteEn']),
+      exampleEn: text(entry['exampleEn']),
       bookTitleEn: text(entry['bookTitleEn']) ?? '',
       bookTitleBn: text(entry['bookTitleBn']),
     );
@@ -28,6 +30,9 @@ class WordOfTheDay {
   final String word;
   final String? meaningBn;
   final String? noteEn;
+
+  /// An example sentence, when one was written.
+  final String? exampleEn;
   final String bookTitleEn;
   final String? bookTitleBn;
 }

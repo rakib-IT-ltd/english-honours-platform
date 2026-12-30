@@ -32,6 +32,7 @@ import { StatusBadge } from './StatusBadge';
 export const toValues = (revision: Revision | null): FieldValues => ({
   text: revision?.text ?? '',
   note: revision?.note ?? '',
+  example: revision?.example ?? '',
   html: revision?.html ?? plainToHtml(revision?.text),
 });
 
@@ -114,7 +115,10 @@ function Editor({
 
   const baseline = toValues(working);
   const dirty =
-    values.text !== baseline.text || values.note !== baseline.note || values.html !== baseline.html;
+    values.text !== baseline.text ||
+    values.note !== baseline.note ||
+    values.example !== baseline.example ||
+    values.html !== baseline.html;
 
   useEffect(() => {
     if (!dirty) return;
@@ -278,6 +282,11 @@ function Editor({
           {published.note ? (
             <p lang={language}>
               <strong>{labels.note || 'Note'}:</strong> {published.note}
+            </p>
+          ) : null}
+          {published.example ? (
+            <p lang={language}>
+              <strong>{labels.example || 'Example'}:</strong> {published.example}
             </p>
           ) : null}
         </details>

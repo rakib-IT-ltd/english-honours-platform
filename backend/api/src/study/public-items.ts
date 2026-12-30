@@ -30,6 +30,7 @@ export const PUBLIC_ITEM_SELECT = {
       text: true,
       html: true,
       note: true,
+      example: true,
       versionNumber: true,
       publishedAt: true,
     },
@@ -42,6 +43,7 @@ export interface PublishedRevisionRow {
   /** Cleaned HTML of `text`, when it was written in the rich editor. */
   html?: string | null;
   note: string | null;
+  example?: string | null;
   versionNumber: number;
   publishedAt: Date | null;
 }
@@ -62,6 +64,7 @@ export interface LanguageVersion {
   text: string | null;
   html: string | null;
   note: string | null;
+  example: string | null;
   version: number;
   publishedAt: string | null;
 }
@@ -73,6 +76,7 @@ function languageVersion(row: PublishedRevisionRow | undefined): LanguageVersion
         // cleaned again on the way out: nothing unsafe is ever served, whatever the database holds
         html: row.html ? sanitiseHtml(row.html) : null,
         note: row.note,
+        example: row.example ?? null,
         version: row.versionNumber,
         publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
       }
@@ -89,6 +93,7 @@ export function shapePublicItem(item: PublicItemRow) {
     questionType: rest.questionType ?? null,
     textEn: en?.text ?? null,
     noteEn: en?.note ?? null,
+    exampleEn: en?.example ?? null,
     textBn: bn?.text ?? null,
     noteBn: bn?.note ?? null,
     htmlEn: en?.html ? sanitiseHtml(en.html) : null,

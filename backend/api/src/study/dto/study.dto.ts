@@ -27,6 +27,8 @@ export class LanguageVersionDto {
   })
   html!: string | null;
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Example sentence (vocabulary)' })
+  example!: string | null;
   @ApiProperty({ type: Number, description: 'Version number of the published revision' })
   version!: number;
   @ApiProperty({
@@ -57,6 +59,7 @@ export class StudyItemDto {
   @ApiProperty({ type: String, nullable: true }) textEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) textBn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteEn!: string | null;
+  @ApiProperty({ type: String, nullable: true }) exampleEn!: string | null;
   @ApiProperty({ type: String, nullable: true }) noteBn!: string | null;
   @ApiProperty({
     type: String,

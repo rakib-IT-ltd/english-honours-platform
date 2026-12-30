@@ -8,6 +8,7 @@ function setup(total: number) {
     itemId: 'i1',
     text: 'TEST-WORD',
     note: 'TEST note',
+    example: 'TEST example sentence.',
     item: {
       section: {
         id: 's1',
@@ -74,6 +75,7 @@ describe('word of the day', () => {
       word: 'TEST-WORD',
       meaningBn: 'TEST-MEANING',
       noteEn: 'TEST note',
+      exampleEn: 'TEST example sentence.',
       bookId: 'b1',
       sectionId: 's1',
     });

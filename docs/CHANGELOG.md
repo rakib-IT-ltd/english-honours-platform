@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Word of the day: a simple card with an example sentence
+
+- The card now shows only the word, its Bangla meaning, the English explanation and one example sentence (no book link).
+- New: an optional **Example sentence** for an English vocabulary entry. It has its own box in the editors (the Owner's in-page editor and the Admin unit editor), goes through the same Draft → Review → Publication steps and is kept in the version history. It also shows under the word in the book's vocabulary list. Existing words simply show no example until one is added.
+- Database: one new column (`ContentRevision.example`, migration `20261230100000_vocabulary_example`). It is added automatically when the API starts; nothing existing is changed or removed.
+- The Android home page shows the same simple card, and "Word of the day" now sits under Writer Profiles there too.
+
 ### Home page: fewer cards, smaller sections
 
 - Removed the "Signed in as ... Change my university and level" card (the profile is one tap away in the header).

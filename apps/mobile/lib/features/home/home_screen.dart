@@ -113,7 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             if (account.signedIn && account.me != null)
               ContinueCard(key: ValueKey(account.me!.id), services: services),
-            WordOfTheDayCard(services: services),
             KeyedSubtree(
               key: _levelsKey,
               child: LevelCards(
@@ -131,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onLevelChosen: (choice) => _openSyllabus(services, choice),
               ),
             HomeWriters(services: services, strings: strings),
+            WordOfTheDayCard(services: services),
             FeatureStrip(strings: strings, onStudyMaterials: _scrollToLevels),
             // A saved course (this phone's, or the student's profile) starts preselected here.
             if (_track == null && (saved != null || profile != null))

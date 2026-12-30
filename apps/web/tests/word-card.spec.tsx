@@ -16,6 +16,7 @@ beforeEach(() => {
       word: 'TEST-WORD',
       meaningBn: 'টেস্ট-অর্থ',
       noteEn: 'TEST note',
+      exampleEn: 'TEST example sentence.',
       bookId: 'b1',
       bookTitleEn: 'Test Book',
       bookTitleBn: null,
@@ -42,8 +43,8 @@ afterEach(() => {
 });
 
 describe('word of the day card', () => {
-  it("shows the word, its Bangla meaning and a link to the book's vocabulary", async () => {
-    render(
+  it('shows only the word, its Bangla meaning, the English explanation and an example', async () => {
+    const { container } = render(
       <AppProviders>
         <WordOfTheDayCard />
       </AppProviders>,
@@ -51,9 +52,23 @@ describe('word of the day card', () => {
     expect(await screen.findByText('TEST-WORD')).toBeTruthy();
     expect(screen.getByText('টেস্ট-অর্থ')).toBeTruthy();
     expect(screen.getByText('TEST note')).toBeTruthy();
-    const link = screen.getByRole('link', { name: /More words from this book/ });
-    expect(link.getAttribute('href')).toBe('/study/resource?book=b1&kind=vocabulary');
+    expect(screen.getByText('TEST example sentence.')).toBeTruthy();
+    expect(container.querySelector('a')).toBeNull(); // no book link, nothing else
     expect(urls.some((u) => u.endsWith('/study/word-of-the-day'))).toBe(true);
+  });
+
+  it('leaves out the example when the word has none', async () => {
+    reply = {
+      date: '2026-12-26',
+      word: { ...(reply as { word: object }).word, exampleEn: null },
+    };
+    const { container } = render(
+      <AppProviders>
+        <WordOfTheDayCard />
+      </AppProviders>,
+    );
+    expect(await screen.findByText('TEST-WORD')).toBeTruthy();
+    expect(container.querySelector('.word-example')).toBeNull();
   });
 
   it('shows nothing while no vocabulary has been published', async () => {

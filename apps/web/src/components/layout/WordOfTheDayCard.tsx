@@ -1,11 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { WORD_TEXT } from '../../lib/wordText';
-import { studyResourceHref } from '../../lib/routes';
 import { getWordOfTheDay } from '../../lib/studyApi';
-import { titleFor } from '../../types/academic';
 import type { WordOfTheDay } from '../../types/study';
 import { useLanguage } from '../providers/AppProviders';
 
@@ -13,7 +10,6 @@ import { useLanguage } from '../providers/AppProviders';
 export function WordOfTheDayCard() {
   const { language } = useLanguage();
   const t = WORD_TEXT[language];
-  const bn = language === 'bn';
   const [word, setWord] = useState<WordOfTheDay | null>(null);
 
   useEffect(() => {
@@ -44,16 +40,15 @@ export function WordOfTheDayCard() {
         ) : null}
       </p>
       {word.noteEn ? (
-        <p className="muted word-note" lang="en">
+        <p className="word-note" lang="en">
           {word.noteEn}
         </p>
       ) : null}
-      <p className="muted word-from">
-        {t.from}{' '}
-        <strong>{titleFor({ titleEn: word.bookTitleEn, titleBn: word.bookTitleBn }, bn)}</strong>
-        {' · '}
-        <Link href={studyResourceHref(word.bookId, 'vocabulary')}>{t.more} →</Link>
-      </p>
+      {word.exampleEn ? (
+        <p className="word-example" lang="en">
+          {word.exampleEn}
+        </p>
+      ) : null}
     </section>
   );
 }

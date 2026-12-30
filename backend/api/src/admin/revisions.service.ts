@@ -32,6 +32,7 @@ export interface DraftInput {
   /** Formatted text from the rich editor. Sent instead of `text`; the plain text is derived here. */
   html?: string | null;
   note?: string | null;
+  example?: string | null;
   /** The `updatedAt` of the draft the editor started from; required when a draft already exists. */
   expectedUpdatedAt?: string | null;
 }
@@ -42,6 +43,7 @@ export interface NewUnitInput {
   text?: string | null;
   html?: string | null;
   note?: string | null;
+  example?: string | null;
   /** Only for a question: brief, short or broad. */
   questionType?: 'BRIEF' | 'SHORT' | 'BROAD' | null;
 }
@@ -54,12 +56,17 @@ const MAX_HTML_LENGTH = 400_000;
  * cleaned on the server and its plain text derived; a request may not send both forms, so they can
  * never disagree. Plain `text` alone is saved as before, with no html.
  */
-function resolveRich(input: { text?: string | null; html?: string | null; note?: string | null }): {
-  input: { text?: string | null; note?: string | null };
+function resolveRich(input: {
+  text?: string | null;
+  html?: string | null;
+  note?: string | null;
+  example?: string | null;
+}): {
+  input: { text?: string | null; note?: string | null; example?: string | null };
   html: string | null;
 } {
   if (input.html === undefined || input.html === null) {
-    return { input: { text: input.text, note: input.note }, html: null };
+    return { input: { text: input.text, note: input.note, example: input.example }, html: null };
   }
   if (input.text !== undefined && input.text !== null) {
     throw new BadRequestException('Send either text or html, not both');
@@ -68,7 +75,7 @@ function resolveRich(input: { text?: string | null; html?: string | null; note?:
     throw new UnprocessableEntityException(`html must be at most ${MAX_HTML_LENGTH} characters`);
   }
   const rich = richContent(input.html);
-  return { input: { text: rich.text, note: input.note }, html: rich.html };
+  return { input: { text: rich.text, note: input.note, example: input.example }, html: rich.html };
 }
 
 function errorCode(error: unknown): string | undefined {
@@ -284,7 +291,13 @@ export class RevisionsService {
           }
           const result = await tx.contentRevision.updateMany({
             where: { id: open.id, status: 'DRAFT', updatedAt: open.updatedAt },
-            data: { text: content.text, html, note: content.note, lastEditedById: actor.id },
+            data: {
+              text: content.text,
+              html,
+              note: content.note,
+              example: content.example,
+              lastEditedById: actor.id,
+            },
           });
           if (result.count !== 1) {
             throw new ConflictException(
@@ -312,6 +325,7 @@ export class RevisionsService {
             text: content.text,
             html,
             note: content.note,
+            example: content.example,
             status: 'DRAFT',
             origin: 'HUMAN',
             authorId: actor.id,
@@ -369,6 +383,7 @@ export class RevisionsService {
             text: content.text,
             html,
             note: content.note,
+            example: content.example,
             status: 'DRAFT',
             origin: 'HUMAN',
             authorId: actor.id,
@@ -520,6 +535,7 @@ export class RevisionsService {
             text: revision.text,
             html: revision.html,
             note: revision.note,
+            example: revision.example,
             status: 'APPROVED',
             origin: 'HUMAN',
             authorId: actor.id,

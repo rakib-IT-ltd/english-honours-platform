@@ -170,6 +170,7 @@ export class StudyService {
         itemId: true,
         text: true,
         note: true,
+        example: true,
         item: {
           select: {
             section: {
@@ -198,6 +199,7 @@ export class StudyService {
         word: pick.text,
         meaningBn: bangla?.text ?? null,
         noteEn: pick.note,
+        exampleEn: pick.example,
         bookId: section.bookId,
         bookTitleEn: section.book.titleEn,
         bookTitleBn: section.book.titleBn,

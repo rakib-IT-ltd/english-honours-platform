@@ -16,6 +16,8 @@ export interface LanguageVersion {
   /** Formatted text, already cleaned by the server; absent for plain units. */
   html?: string | null;
   note: string | null;
+  /** An example sentence (vocabulary). */
+  example?: string | null;
   version: number;
   publishedAt: string | null;
 }
@@ -152,6 +154,7 @@ export interface WordOfTheDay {
   word: string;
   meaningBn: string | null;
   noteEn: string | null;
+  exampleEn?: string | null;
   bookId: string;
   bookTitleEn: string;
   bookTitleBn: string | null;

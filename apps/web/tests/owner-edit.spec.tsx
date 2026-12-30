@@ -126,6 +126,7 @@ describe('the Owner editing a study page in place', () => {
     expect(api.saveDraft).toHaveBeenCalledWith('u1', 'en', {
       html: '<p>Changed</p>',
       note: null,
+      example: null,
       expectedUpdatedAt: null,
     });
     expect(api.act).not.toHaveBeenCalled();
@@ -212,6 +213,7 @@ describe('adding a part from the study page', () => {
       language: 'en',
       html: '<p>Brand new</p>',
       note: null,
+      example: null,
     });
     expect(api.act).toHaveBeenCalledWith('r9', 'submit');
     expect(api.decide).toHaveBeenCalledWith('r9', 'approve-and-publish', null);

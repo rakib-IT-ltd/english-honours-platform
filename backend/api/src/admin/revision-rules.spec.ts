@@ -104,8 +104,27 @@ describe('checkContent', () => {
 
   it('trims, unifies line endings and turns empty into none', () => {
     const { content, problems } = checkContent(rule, { text: '  a\r\nb  ', note: '   ' }, false);
-    expect(content).toEqual({ text: 'a\nb', note: null });
+    expect(content).toEqual({ text: 'a\nb', note: null, example: null });
     expect(problems).toEqual([]);
+  });
+
+  it('allows an example sentence on English vocabulary only', () => {
+    expect(fieldRule('VOCABULARY', 'en')).toEqual({
+      text: 'required',
+      note: 'optional',
+      example: 'optional',
+    });
+    expect(fieldRule('VOCABULARY', 'bn')?.example).toBeUndefined();
+    const english = fieldRule('VOCABULARY', 'en')!;
+    const kept = checkContent(english, { text: 'word', example: '  An example.  ' }, true);
+    expect(kept.problems).toEqual([]);
+    expect(kept.content.example).toBe('An example.');
+    const bangla = fieldRule('VOCABULARY', 'bn')!;
+    expect(checkContent(bangla, { text: 'অর্থ', example: 'x' }, false).problems).toEqual([
+      'example is not used for this kind of material in this language',
+    ]);
+    const quotation = fieldRule('QUOTATION', 'en')!;
+    expect(checkContent(quotation, { text: 'q', example: 'x' }, false).problems).toHaveLength(1);
   });
 
   it('refuses a field the kind does not use', () => {

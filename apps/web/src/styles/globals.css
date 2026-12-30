@@ -3584,3 +3584,20 @@ a.link-button {
 .why-grid li {
   padding: 0 0.3rem;
 }
+
+/* Word of the day: the word, its Bangla meaning, an English explanation and one example. */
+.word-card .word-note {
+  margin: 0.3rem 0 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+.word-card .word-example {
+  margin: 0.45rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+.study-vocab-example {
+  display: block;
+}
