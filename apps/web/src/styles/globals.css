@@ -3601,3 +3601,36 @@ a.link-button {
 .study-vocab-example {
   display: block;
 }
+
+/* Footer: small and quiet: name, tagline, one note line and the copyright. */
+.site-footer {
+  margin-top: 1rem;
+}
+.site-footer .footer-inner {
+  padding: 0.7rem 1.25rem 0.2rem;
+}
+.site-footer .brand {
+  padding-right: 0;
+  border-right: 0;
+}
+.site-footer .brand-name {
+  font-size: 1.3rem;
+}
+.site-footer .brand-tagline {
+  font-size: 0.8rem;
+}
+.site-footer .footer-note {
+  margin: 0;
+  padding: 0.2rem 1rem 0.55rem;
+  font-size: 0.75rem;
+}
+.footer-copy {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+}
+.site-footer .footer-inner {
+  justify-content: center;
+}
+.site-footer .footer-note {
+  text-align: center;
+}

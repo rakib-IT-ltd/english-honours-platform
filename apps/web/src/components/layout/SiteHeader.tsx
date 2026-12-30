@@ -46,7 +46,15 @@ export function SiteHeader({ showHome = true }: { showHome?: boolean }) {
           <span aria-hidden="true" />
         </button>
 
-        <nav aria-label="Site" id="site-menu" className="main-nav">
+        <nav
+          aria-label="Site"
+          id="site-menu"
+          className="main-nav"
+          onClick={(event) => {
+            // A tap on a link closes the phone menu (About, Help and Contact stay on the same page).
+            if ((event.target as HTMLElement).closest('a')) setOpen(false);
+          }}
+        >
           {showHome ? (
             <Link href="/" aria-current="page">
               {t.navHome}

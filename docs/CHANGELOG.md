@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Footer: smaller, no link buttons; phone menu closes after a tap
+
+- The footer no longer has the About Us / Contact / Writers / Privacy Policy / Terms of Use buttons on any screen size, and it is smaller (smaller logo and text, less spacing): name and tagline, one verification line, the copyright.
+- Fix: on a phone, tapping About, Help or Contact left the menu open over the page, because those links stay on the home page. The menu now closes after any link is tapped.
+
 ### Syllabus page: fewer lines
 
 - Removed the three note lines under the figures of "Syllabus Overview" (department, session, and the "checked against an official university document" line). The Verified / Not yet verified badge at the top of the card stays, so a syllabus is never shown as verified when it is not.
