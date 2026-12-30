@@ -71,6 +71,7 @@ export function SiteHeader() {
 
           <Link className="icon-button" href="/search" aria-label={SEARCH_TEXT[language].link}>
             <SearchIcon />
+            <span className="menu-label">{SEARCH_TEXT[language].link}</span>
           </Link>
           <span className="header-divider" aria-hidden="true" />
 
@@ -91,12 +92,13 @@ export function SiteHeader() {
                 aria-label={t.myProfile}
               >
                 {me?.hasPhoto ? <ProfileAvatar me={me} size={42} /> : <UserIcon />}
-                <span className="sr-only">{t.myProfile}</span>
+                <span className="menu-label">{t.myProfile}</span>
               </Link>
             </>
           ) : status === 'signedOut' ? (
             <Link className="avatar-button" href="/login" aria-label={t.signIn}>
               <UserIcon />
+              <span className="menu-label">{t.signIn}</span>
             </Link>
           ) : (
             <button
@@ -107,6 +109,7 @@ export function SiteHeader() {
               aria-label={`${t.signIn} (${status === 'disabled' ? t.comingSoon : t.working})`}
             >
               <UserIcon />
+              <span className="menu-label">{t.signIn}</span>
             </button>
           )}
         </div>

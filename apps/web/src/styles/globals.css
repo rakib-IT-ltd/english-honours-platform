@@ -3421,3 +3421,125 @@ a.link-button {
     font-size: 0.8rem;
   }
 }
+
+/* Phone menu, final layout: a tidy panel. Links are full-width rows with the same height and a
+   thin divider; "Suggest an improvement" is one full-width button; the buttons below sit in an
+   even two-column grid, and the profile gets its own row with the photo and a label. */
+.menu-label {
+  display: none;
+}
+@media (max-width: 800px) {
+  .site-header .is-open .main-nav,
+  .site-header .is-open .header-actions {
+    width: 100%;
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .site-header .is-open .main-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    padding: 0.6rem 0 0;
+    gap: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    margin-top: 0.6rem;
+  }
+  .site-header .is-open .main-nav a {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 0.4rem 0 0.9rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 1.05rem;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    position: relative;
+  }
+  .site-header .is-open .main-nav a::after {
+    content: '›';
+    margin-left: auto;
+    font-size: 1.5rem;
+    line-height: 1;
+    opacity: 0.55;
+  }
+  .site-header .is-open .main-nav a[aria-current='page'] {
+    color: var(--accent);
+    font-weight: 700;
+    border-left-color: var(--accent);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .site-header .is-open .main-nav a.nav-suggest {
+    width: 100%;
+    align-self: stretch;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    margin: 1rem 0 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #1a2440;
+    font-weight: 700;
+  }
+  .site-header .is-open .main-nav a.nav-suggest::after {
+    content: none;
+  }
+  .site-header .is-open .header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+    padding: 1rem 0 1.1rem;
+    justify-content: stretch;
+  }
+  .site-header .is-open .header-actions .pill-button,
+  .site-header .is-open .header-actions .icon-button,
+  .site-header .is-open .header-actions .avatar-button {
+    width: 100%;
+    min-height: 46px;
+    height: auto;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .site-header .is-open .header-actions .icon-button {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+  }
+  .site-header .is-open .header-actions .avatar-button {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding: 0.4rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-weight: 600;
+  }
+  .site-header .is-open .menu-label {
+    display: inline;
+  }
+}
+
+@media (max-width: 800px) {
+  .site-header .is-open .header-actions .pill-button {
+    font-size: 1rem;
+  }
+  .site-header .is-open .header-actions .icon-button {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .site-header .is-open .header-actions .avatar-button:disabled {
+    opacity: 0.7;
+  }
+}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Phone menu: a tidy panel
+
+- The three-line menu on phones is now laid out as a panel: Home, About, Help and Contact are equal-height rows with dividers and an arrow (the open page is marked in gold), "Suggest an improvement" is one full-width yellow button, language and Search sit side by side, Admin and Sign out share a row, and the profile (photo or icon with its name) has its own row. Wide screens are unchanged.
+
 ### Android home page: small-screen fix
 
 - A level card could overflow on a very narrow screen (the "Coming soon" label next to the arrow); the label now shrinks with an ellipsis. The "failed load" test now opens Honours first, because the university list loads only after a level is chosen.
