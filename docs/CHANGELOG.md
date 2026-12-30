@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Android home page: small-screen fix
+
+- A level card could overflow on a very narrow screen (the "Coming soon" label next to the arrow); the label now shrinks with an ellipsis. The "failed load" test now opens Honours first, because the university list loads only after a level is chosen.
+
 ### Test fix: profile page test no longer races the account load
 
 - The "saves a phone number and study details" test typed into the form before the account had arrived, so the form's own fill-in could erase the typed phone number and CI failed now and then. The test now waits for the account first. No change to the app.

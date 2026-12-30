@@ -241,17 +241,20 @@ class _LevelCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (onTap == null)
-                    Text(
-                      soon,
-                      style: const TextStyle(
-                        color: Color(0xFF55627A),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                    )
-                  else
-                    const SizedBox.shrink(),
+                  Expanded(
+                    child: onTap == null
+                        ? Text(
+                            soon,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF55627A),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   Opacity(
                     opacity: onTap == null ? 0.55 : 1,
                     child: Container(

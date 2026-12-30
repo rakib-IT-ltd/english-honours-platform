@@ -72,6 +72,9 @@ void main() {
     env.server.offline = true;
     await tester.pumpWidget(EnglishHonoursApp(services: env.services));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Honours'));
+    await tester.tap(find.text('Honours'));
+    await tester.pumpAndSettle();
     expect(
       find.text('Could not load data from the platform. Please try again later.'),
       findsOneWidget,
