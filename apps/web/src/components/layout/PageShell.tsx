@@ -10,10 +10,13 @@ import { useLanguage } from '../providers/AppProviders';
 export function PageShell({
   children,
   back,
+  barContent,
 }: {
   children: ReactNode;
   /** Where the page's back button goes (omit on the home page). */
   back?: { href: string; label: string };
+  /** Shown on the same line as the back button (for example the path to this page). */
+  barContent?: ReactNode;
 }) {
   const { language } = useLanguage();
   return (
@@ -23,6 +26,7 @@ export function PageShell({
       {back ? (
         <div className="back-bar">
           <BackLink href={back.href}>{back.label}</BackLink>
+          {barContent}
         </div>
       ) : null}
       {children}

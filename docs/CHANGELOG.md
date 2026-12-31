@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Syllabus page: path next to the back button
+
+- "Back to home" and the path (National University › Masters Final) now sit on one line; the word "University:" before the name is gone.
+- The blue chip above the level title shows just the university name (no "Selected University:").
+
 ### Patch script: no more false "Done"
 
 - `scripts/apply-patch.ps1` now checks the commit and the push. If GitHub refuses the push it fetches what is new and tries once more, and if the update still did not reach GitHub it says "NOT DONE" in red instead of "Done".

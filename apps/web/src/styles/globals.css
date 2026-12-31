@@ -3634,3 +3634,14 @@ a.link-button {
 .site-footer .footer-note {
   text-align: center;
 }
+
+/* The path to the page sits on the same line as the back button. */
+.back-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+}
+.back-bar-path .breadcrumb {
+  padding: 0;
+}

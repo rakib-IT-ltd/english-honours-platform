@@ -93,19 +93,18 @@ export function SyllabusView() {
   ] as const;
 
   return (
-    <PageShell back={{ href: '/', label: t.backToHome }}>
-      <main className="syl-page">
-        <nav aria-label="Breadcrumb">
+    <PageShell
+      back={{ href: '/', label: t.backToHome }}
+      barContent={
+        <nav aria-label="Breadcrumb" className="back-bar-path">
           <ol className="breadcrumb">
-            {uniName ? (
-              <li>
-                {t.universityLabel}: {uniName}
-              </li>
-            ) : null}
+            {uniName ? <li>{uniName}</li> : null}
             {levelName ? <li aria-current="page">{levelName}</li> : null}
           </ol>
         </nav>
-
+      }
+    >
+      <main className="syl-page">
         {problem ? (
           <p role="status" className="notice">
             {problem} <Link href="/">{t.chooseAgain}</Link>
@@ -117,11 +116,7 @@ export function SyllabusView() {
                 {university.status === 'ok' ? university.data.code.toUpperCase() : ''}
               </span>
               <div className="syl-banner-text">
-                {uniName ? (
-                  <span className="selected-chip">
-                    {t.selectedUniversity}: {uniName}
-                  </span>
-                ) : null}
+                {uniName ? <span className="selected-chip">{uniName}</span> : null}
                 <h1>{levelName || t.syllabusPageTitle}</h1>
                 <p>{t.exploreLine}</p>
               </div>
