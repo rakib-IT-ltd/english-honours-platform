@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Patch script: no more false "Done"
+
+- `scripts/apply-patch.ps1` now checks the commit and the push. If GitHub refuses the push it fetches what is new and tries once more, and if the update still did not reach GitHub it says "NOT DONE" in red instead of "Done".
+
 ### Footer: smaller, no link buttons; phone menu closes after a tap
 
 - The footer no longer has the About Us / Contact / Writers / Privacy Policy / Terms of Use buttons on any screen size, and it is smaller (smaller logo and text, less spacing): name and tagline, one verification line, the copyright.

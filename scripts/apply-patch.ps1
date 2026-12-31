@@ -60,7 +60,23 @@ Remove-Item $work -Force
 if (Test-Path $patch.FullName) { Remove-Item $patch.FullName -Force }
 git add -A
 git commit -m $Message
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "The commit failed. Nothing was pushed. Send the message above to Claude." -ForegroundColor Red
+    exit 1
+}
+
 git push
+if ($LASTEXITCODE -ne 0) {
+    # GitHub may have a newer commit (for example one made in the Codespace): bring it in, then try once more.
+    Write-Host "The push was refused. Fetching what is new on GitHub and trying once more..." -ForegroundColor Yellow
+    git pull --rebase
+    if ($LASTEXITCODE -eq 0) { git push }
+}
+if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
+    Write-Host "NOT DONE. The update is committed on this computer but is NOT on GitHub. Send the message above to Claude." -ForegroundColor Red
+    exit 1
+}
 
 Write-Host ""
 Write-Host "Done. The update is on GitHub." -ForegroundColor Green
