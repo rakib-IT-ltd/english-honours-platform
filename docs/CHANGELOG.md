@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Study material: The Old Man and the Sea (draft)
+
+- New content file `nu-english-masters-2013-2014.study-old-man-and-the-sea.sql` (Masters Final, paper 311109 Modern Novel) with the material you supplied: 3 summaries, the Bangla explanation, critical analysis (8 themes, major symbols, critical evaluation), 2 quotations with Bangla meaning, 25 vocabulary words and the Questions & Answers (3 broad questions with answers, 10 short questions without answers).
+- Everything loads as **Draft**; nothing is visible to students until it is reviewed and published. The original file and its SHA-256 are kept in `academic-content/literature/the-old-man-and-the-sea/`.
+- Left out on purpose: a stray web-page heading in the file ("1.5 billion-year-old Earth ... Live Science") and the "Exam tip" line. The novella's own text was not supplied, so the book has no Original Text resource.
+
 ### Syllabus page: path next to the back button
 
 - "Back to home" and the path (National University › Masters Final) now sit on one line; the word "University:" before the name is gone.
