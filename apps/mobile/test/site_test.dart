@@ -85,7 +85,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(env.auth.calls, contains('signIn:a@x.test'));
-    expect(find.textContaining('Signed in as', findRichText: true), findsOneWidget);
+    // The home page no longer shows a "Signed in as" card; the menu shows the account instead.
+    expect(find.textContaining('Signed in as', findRichText: true), findsNothing);
 
     await _openMenu(tester);
     expect(_inHeader('My profile'), findsOneWidget);

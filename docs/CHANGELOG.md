@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Android home: no "Signed in as" card
+
+- The Android home page no longer shows the "Signed in as … Complete your profile" card, so it matches the website. The menu still shows the account (My profile, Sign out).
+
 ### Study material: The Old Man and the Sea (draft)
 
 - New content file `nu-english-masters-2013-2014.study-old-man-and-the-sea.sql` (Masters Final, paper 311109 Modern Novel) with the material you supplied: 3 summaries, the Bangla explanation, critical analysis (8 themes, major symbols, critical evaluation), 2 quotations with Bangla meaning, 25 vocabulary words and the Questions & Answers (3 broad questions with answers, 10 short questions without answers).

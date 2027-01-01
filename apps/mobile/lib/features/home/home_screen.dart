@@ -94,23 +94,15 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         final language = services.settings.interfaceLanguage;
         final strings = Strings.of(language);
-        String t(String key) => strings['w.$key'];
         final account = services.account;
         final profile = account.me?.profile;
         final saved = services.settings.course;
-        final name = account.me?.displayName ?? account.user?.displayName ?? account.user?.email;
 
         return SitePage(
           services: services,
           footerKey: _footerKey,
           children: [
             HomeHero(strings: strings),
-            if (account.signedIn)
-              _SignedInNote(
-                text: '${t('welcomeBack')} ',
-                name: name ?? '',
-                tail: profile == null ? ' ${t('completeProfile')} ' : ' ',
-              ),
             if (account.signedIn && account.me != null)
               ContinueCard(key: ValueKey(account.me!.id), services: services),
             KeyedSubtree(
@@ -151,35 +143,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-}
-
-class _SignedInNote extends StatelessWidget {
-  const _SignedInNote({required this.text, required this.name, required this.tail});
-
-  final String text;
-  final String name;
-  final String tail;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 19),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-        decoration: BoxDecoration(
-          color: AppColors.band,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text.rich(
-          TextSpan(
-            style: const TextStyle(fontSize: 16, height: 1.6, color: AppColors.text),
-            children: [
-              TextSpan(text: text),
-              TextSpan(text: name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const TextSpan(text: '.'),
-              TextSpan(text: tail),
-            ],
-          ),
-        ),
-      );
 }
 
 class _Next extends StatelessWidget {
