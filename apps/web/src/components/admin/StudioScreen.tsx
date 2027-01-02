@@ -140,6 +140,18 @@ function Workspace({
   );
 }
 
+/** What a section's editors are doing, for the small badge on its (possibly closed) heading. */
+function activityOf(
+  states: Record<string, SaveState>,
+  sectionId: string,
+): 'idle' | 'busy' | 'error' {
+  const mine = Object.entries(states)
+    .filter(([key]) => key.startsWith(`${sectionId}:`))
+    .map(([, value]) => value);
+  if (mine.includes('error')) return 'error';
+  return mine.some((value) => value !== 'saved') ? 'busy' : 'idle';
+}
+
 function Writing({
   book,
   reload,
@@ -161,6 +173,7 @@ function Writing({
   const [problem, setProblem] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState('');
   const [adding, setAdding] = useState(false);
+  const [justAdded, setJustAdded] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'publish' | 'unpublish' | null>(null);
   const [working, setWorking] = useState(false);
   const [states, setStates] = useState<Record<string, SaveState>>({});
@@ -257,6 +270,7 @@ function Writing({
         },
       ]);
       setNewTitle('');
+      setJustAdded(created.id);
     } catch (failure) {
       setProblem(messageOf(failure));
     } finally {
@@ -513,6 +527,8 @@ function Writing({
               section={section}
               index={index}
               count={sections.length}
+              startOpen={section.id === justAdded}
+              activity={activityOf(states, section.id)}
               onRename={(fields) => rename(section.id, fields)}
               onMove={(from, to) => void move(from, to)}
               onDelete={() => remove(section.id)}

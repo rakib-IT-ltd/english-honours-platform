@@ -2192,15 +2192,58 @@ a.link-button {
 
 /* ---------- The formatting editor in the admin area ---------- */
 .rte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: #fff;
+}
+.rte-loading {
+  display: block;
+}
+/* The toolbar never scrolls away: only .rte-body (the text) scrolls. On narrow screens a long toolbar
+   scrolls sideways-free by wrapping, and is capped so the text keeps most of the box. */
+.rte-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rte-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem 0 0.4rem 0;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 50%,
+      var(--navy-2) 50% 56%,
+      transparent 56% 66%,
+      var(--navy-2) 66% 72%,
+      transparent 72%
+    ),
+    rgb(255 255 255 / 0.85);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.rte-resize:focus-visible {
+  outline: 3px solid var(--gold);
 }
 .rte-loading {
   padding: 1rem;
   color: var(--muted);
 }
 .rte-toolbar {
+  flex: 0 0 auto;
+  max-height: 9.5rem;
+  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 0.8rem;
@@ -2250,10 +2293,13 @@ a.link-button {
   min-width: 14rem;
 }
 .rte-content {
-  min-height: 14rem;
+  min-height: 10rem;
   padding: 0.75rem;
   font-size: 1rem;
   line-height: 1.7;
+}
+.rte-body .rte-content {
+  padding-bottom: 2rem;
 }
 .rte-content:focus {
   outline: 3px solid var(--gold);
@@ -3765,4 +3811,88 @@ a.link-button {
   .studio-handle {
     display: none;
   }
+}
+
+/* Collapsible sections in the Content Studio */
+.studio-toggle {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--navy);
+  background: var(--band);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.studio-toggle[aria-expanded='true'] {
+  border-color: var(--navy-2);
+}
+.studio-toggle-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-chevron {
+  font-size: 0.75rem;
+}
+.studio-move {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+.studio-activity {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.studio-activity-error {
+  color: #b91c1c;
+  font-weight: 600;
+}
+.studio-card-body {
+  margin-top: 0.7rem;
+}
+.studio-card-body .studio-titles {
+  margin-bottom: 0.3rem;
+}
+
+/* On phones the formatting buttons sit in one row that scrolls sideways, leaving the box for the text. */
+@media (max-width: 40rem) {
+  .rte-toolbar {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rte-group {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .rte-link {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+  .rte-button,
+  .rte-select {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+.rte,
+.rte-body,
+.studio-card,
+.studio-card-body,
+.studio-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio-list {
+  grid-template-columns: minmax(0, 1fr);
 }

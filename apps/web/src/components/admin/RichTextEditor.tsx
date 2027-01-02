@@ -8,6 +8,8 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { useState } from 'react';
+import { EDITOR_DEFAULT_HEIGHT } from '../../lib/editorSize';
+import { EditorResizeHandle } from './EditorResizeHandle';
 import { IMAGE_ACCEPT, uploadPicture } from '../../lib/imageUpload';
 import { pictureUrl, stripImageBase, withImageBase } from '../../lib/richText';
 
@@ -621,6 +623,7 @@ export function RichTextEditor({
   disabled?: boolean;
   label: string;
 }) {
+  const [height, setHeight] = useState(EDITOR_DEFAULT_HEIGHT);
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
@@ -653,10 +656,15 @@ export function RichTextEditor({
 
   if (!editor) return <div className="rte rte-loading">Loading editor…</div>;
   if (editor.isEditable === disabled) editor.setEditable(!disabled);
+  // The box has its own height (the Owner can drag it): the toolbar stays at its top while only the
+  // text scrolls, so the formatting buttons are always in reach, in every editor separately.
   return (
-    <div className="rte">
+    <div className="rte" style={{ height }}>
       <Toolbar editor={editor} disabled={Boolean(disabled)} />
-      <EditorContent editor={editor} />
+      <div className="rte-body">
+        <EditorContent editor={editor} />
+      </div>
+      <EditorResizeHandle height={height} onResize={setHeight} />
     </div>
   );
 }

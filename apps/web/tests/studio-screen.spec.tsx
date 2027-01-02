@@ -145,6 +145,16 @@ async function open() {
   await screen.findByLabelText('Section name (English)', { selector: '#title-en-sec1' });
 }
 
+const toggle = (title: string) => screen.getByRole('button', { name: title });
+
+// Opens both test sections, the way the Owner would, so their editors are built.
+async function openBoth() {
+  await open();
+  fireEvent.click(toggle('First test section'));
+  fireEvent.click(toggle('Second test section'));
+  await screen.findByLabelText('English text for First test section');
+}
+
 beforeEach(() => {
   auth.role = 'OWNER';
   api.getStudioCatalog.mockResolvedValue(catalog);
@@ -182,7 +192,7 @@ describe('Content Studio', () => {
   });
 
   it('saves what is typed by itself, with the last save time, and shows it is saved', async () => {
-    await open();
+    await openBoth();
     fireEvent.change(screen.getByLabelText('English text for First test section'), {
       target: { value: 'Test words' },
     });
@@ -205,7 +215,7 @@ describe('Content Studio', () => {
   });
 
   it('keeps the text and tries again when the network fails, never losing it silently', async () => {
-    await open();
+    await openBoth();
     api.saveStudioContent.mockRejectedValueOnce(new AdminApiError(0, 'No connection'));
     const box = screen.getByLabelText('English text for First test section') as HTMLTextAreaElement;
     fireEvent.change(box, { target: { value: 'Test words' } });
@@ -220,7 +230,7 @@ describe('Content Studio', () => {
   });
 
   it('shows a server refusal and waits for the Owner instead of retrying', async () => {
-    await open();
+    await openBoth();
     api.saveStudioContent.mockRejectedValue(new AdminApiError(409, 'Changed elsewhere'));
     fireEvent.change(screen.getByLabelText('English text for First test section'), {
       target: { value: 'Test words' },
@@ -231,7 +241,7 @@ describe('Content Studio', () => {
   });
 
   it('opens the Bangla editor on demand and saves it separately', async () => {
-    await open();
+    await openBoth();
     expect(screen.queryByLabelText('Bangla text for First test section')).toBeNull();
     const card = screen
       .getByText('Section name (English)', {
@@ -282,7 +292,7 @@ describe('Content Studio', () => {
   });
 
   it('saves a new order when a section is moved, and puts it back if that fails', async () => {
-    await open();
+    await openBoth();
     api.reorderStudioSections.mockResolvedValueOnce({
       sections: [
         { id: 'sec2', sequence: 1, updatedAt: stamp(4) },
@@ -307,6 +317,7 @@ describe('Content Studio', () => {
 
   it('asks before deleting and warns about what students saved', async () => {
     await open();
+    fireEvent.click(toggle('First test section'));
     const card = screen
       .getByLabelText('Section name (English)', { selector: '#title-en-sec1' })
       .closest('li') as HTMLElement;
@@ -322,7 +333,7 @@ describe('Content Studio', () => {
   });
 
   it('previews the whole book in the saved order with the current text', async () => {
-    await open();
+    await openBoth();
     fireEvent.change(screen.getByLabelText('English text for Second test section'), {
       target: { value: 'Preview test words' },
     });
@@ -340,7 +351,7 @@ describe('Content Studio', () => {
   });
 
   it('publishes only after confirmation, saving first and making the book visible', async () => {
-    await open();
+    await openBoth();
     api.setBookStatus.mockResolvedValue({});
     api.publishStudio.mockResolvedValue({
       revisionsPublished: 1,
@@ -361,7 +372,7 @@ describe('Content Studio', () => {
   });
 
   it('shows the reason when publishing is refused', async () => {
-    await open();
+    await openBoth();
     api.publishStudio.mockRejectedValue(new AdminApiError(409, 'There is nothing to publish yet'));
     api.setBookStatus.mockResolvedValue({});
     fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
@@ -403,5 +414,65 @@ describe('Content Studio', () => {
         stamp(4),
       ),
     );
+  });
+
+  it('starts with every section closed and opens each one on its own', async () => {
+    await open();
+    const first = toggle('First test section');
+    const second = toggle('Second test section');
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+    // Closed sections have not even built their editors.
+    expect(screen.queryByLabelText('English text for First test section')).toBeNull();
+
+    fireEvent.click(first);
+    fireEvent.click(second);
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+    // Opening the second did not close the first.
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByLabelText('English text for First test section')).toBeTruthy();
+    expect(screen.getByLabelText('English text for Second test section')).toBeTruthy();
+
+    // Closing the first leaves the second open.
+    fireEvent.click(first);
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById('studio-body-sec1')?.hasAttribute('hidden')).toBe(true);
+    expect(document.getElementById('studio-body-sec2')?.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('keeps the text, saved or not, when a section is closed and opened again', async () => {
+    await open();
+    fireEvent.click(toggle('First test section'));
+    const box = screen.getByLabelText('English text for First test section') as HTMLTextAreaElement;
+    // A save that never finishes: the text stays unsaved while the section is closed.
+    api.saveStudioContent.mockImplementation(() => new Promise(() => {}));
+    fireEvent.change(box, { target: { value: 'Unsaved test words' } });
+    fireEvent.click(toggle('First test section'));
+    expect(screen.getByText('Saving…')).toBeTruthy(); // the closed heading still says so
+    fireEvent.click(toggle('First test section'));
+    expect(
+      (screen.getByLabelText('English text for First test section') as HTMLTextAreaElement).value,
+    ).toBe('Unsaved test words');
+    expect(screen.getByLabelText('English text for First test section')).toBe(box);
+  });
+
+  it('opens a newly added section straight away', async () => {
+    await open();
+    api.addStudioSection.mockResolvedValue({
+      id: 'sec3',
+      sequence: 3,
+      titleEn: 'Fresh test section',
+      titleBn: null,
+      publicationStatus: 'DRAFT',
+      updatedAt: stamp(1),
+      itemId: 'i3',
+    });
+    fireEvent.change(screen.getByLabelText('Add a section'), {
+      target: { value: 'Fresh test section' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add section' }));
+    await screen.findByLabelText('English text for Fresh test section');
+    expect(toggle('Fresh test section').getAttribute('aria-expanded')).toBe('true');
   });
 });

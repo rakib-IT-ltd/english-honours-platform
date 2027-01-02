@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Easier editing: fixed toolbar, resizable writing boxes, collapsible sections
+
+- Every formatting editor now has its own height (comfortable default, limits from 240px to most of the screen). The formatting toolbar stays fixed at the top of its box while only the text scrolls, so formatting is always in reach, independently in each editor.
+- A grip at the bottom-right corner of every writing box resizes it by mouse, by finger, or with the up/down arrow keys. Resizing one box never changes another.
+- In the Content Studio each section is a collapsible panel: all start closed, any number can be open at once, and a newly added section opens by itself. Closed sections keep their editors (text, formatting, saved or unsaved) and their heading shows "Saving…" or "Not saved" when needed.
+- On phones the toolbar is one row that scrolls sideways, with larger touch targets, and the page never scrolls sideways.
+- No change to the editor library, the saved text, published material or student pages.
+
 ### Admin trimmed to the Content Studio; book renaming; script to delete the old content
 
 - The Owner's Admin page now shows only **Content Studio** and **Writer profiles**. The old screens (review queue, team, books and sections, reader suggestions) are no longer linked; their data and the server side are untouched. Editors keep their page.
