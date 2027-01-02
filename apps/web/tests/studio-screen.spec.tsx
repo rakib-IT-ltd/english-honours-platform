@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   unpublishStudio: vi.fn(),
   setBookStatus: vi.fn(),
   addBook: vi.fn(),
+  changeBook: vi.fn(),
 }));
 vi.mock('../src/lib/adminApi', async () => {
   const real = await vi.importActual<typeof import('../src/lib/adminApi')>('../src/lib/adminApi');
@@ -366,5 +367,41 @@ describe('Content Studio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, publish' }));
     await screen.findByText('There is nothing to publish yet');
+  });
+
+  it('renames the book, using its latest save time, and shows the new name in the list', async () => {
+    await open();
+    api.changeBook.mockResolvedValue({ updatedAt: stamp(5) });
+    fireEvent.change(screen.getByLabelText('Book name (English)'), {
+      target: { value: 'Renamed test book' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save book name' }));
+    await waitFor(() =>
+      expect(api.changeBook).toHaveBeenCalledWith(
+        'b1',
+        { titleEn: 'Renamed test book', titleBn: null },
+        stamp(1),
+      ),
+    );
+    await screen.findByText('The book name is saved.');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('Renamed test book');
+    expect(screen.getByRole('option', { name: 'Renamed test book' })).toBeTruthy();
+  });
+
+  it('retries a book rename once with the fresh save time when it went stale', async () => {
+    await open();
+    api.changeBook
+      .mockRejectedValueOnce(new AdminApiError(409, 'changed meanwhile'))
+      .mockResolvedValueOnce({ updatedAt: stamp(6) });
+    api.getStudioBook.mockResolvedValue({ ...book(), updatedAt: stamp(4) });
+    fireEvent.change(screen.getByLabelText('Book name (English)'), { target: { value: 'Again' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save book name' }));
+    await waitFor(() =>
+      expect(api.changeBook).toHaveBeenLastCalledWith(
+        'b1',
+        { titleEn: 'Again', titleBn: null },
+        stamp(4),
+      ),
+    );
   });
 });

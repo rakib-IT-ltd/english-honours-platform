@@ -42,11 +42,14 @@ export function StudioPicker({
   selection,
   onChange,
   onBookAdded,
+  bookNames = {},
 }: {
   catalog: StudioCatalog;
   selection: Selection;
   onChange: (next: Selection) => void;
   onBookAdded: () => void;
+  /** New names of books renamed on this page, until the list is loaded again. */
+  bookNames?: Record<string, string>;
 }) {
   const { level, universityId, yearId, syllabusId, courseId, bookId } = selection;
   const universities = level ? universitiesFor(catalog, level) : [];
@@ -171,7 +174,7 @@ export function StudioPicker({
           </option>
           {books.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.titleEn}
+              {bookNames[item.id] ?? item.titleEn}
             </option>
           ))}
         </select>

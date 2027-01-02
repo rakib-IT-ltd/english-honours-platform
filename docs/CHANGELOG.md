@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Admin trimmed to the Content Studio; book renaming; script to delete the old content
+
+- The Owner's Admin page now shows only **Content Studio** and **Writer profiles**. The old screens (review queue, team, books and sections, reader suggestions) are no longer linked; their data and the server side are untouched. Editors keep their page.
+- Content Studio: **Rename this book** (English and Bangla names) under the book's heading; the book list shows the new name at once.
+- New command `pnpm db:delete-old-content` removes the old study material (every reading section not written in the Content Studio, plus the questions in the question banks). Books, subjects, users and Studio sections stay. It is a dry run unless `--apply --backup <file>` is given; it then checks the backup matches the database (made by `pnpm db:export-content` within 2 hours) and asks for the typed phrase `DELETE OLD CONTENT`. Deleting a section also deletes students' notes, bookmarks and progress on it. Undo: `pnpm db:restore-content` with the backup file.
+- Running `pnpm db:load-content` again would put the old content files back, so do not run it after deleting.
+
 ### Content Studio, part 3: students and the Android app can read Studio sections
 
 - The student reader on the website shows a Studio section as one formatted text with its English | বাং switch, a "Reading" tab and the student's own notes. Bookmark, "mark complete", previous/next and progress work as for every other section. The Owner sees an "Edit in Content Studio" link.

@@ -6,6 +6,7 @@ import { useAdminLoad } from '../../hooks/useAdminLoad';
 import {
   AdminApiError,
   addStudioSection,
+  changeBook,
   deleteStudioSection,
   getStudioBook,
   getStudioCatalog,
@@ -77,6 +78,7 @@ function Chooser({
 }) {
   const router = useRouter();
   // A link to one book (?book=…) starts with all five choices filled in.
+  const [bookNames, setBookNames] = useState<Record<string, string>>({});
   const [selection, setSelection] = useState<Selection>(() => {
     const where = linkedBook ? locateBook(catalog, linkedBook) : null;
     return where ? { ...where, bookId: linkedBook } : NOTHING_SELECTED;
@@ -96,13 +98,26 @@ function Chooser({
         selection={selection}
         onChange={change}
         onBookAdded={reload}
+        bookNames={bookNames}
       />
-      {selection.bookId ? <Workspace key={selection.bookId} bookId={selection.bookId} /> : null}
+      {selection.bookId ? (
+        <Workspace
+          key={selection.bookId}
+          bookId={selection.bookId}
+          onRenamed={(id, name) => setBookNames((current) => ({ ...current, [id]: name }))}
+        />
+      ) : null}
     </>
   );
 }
 
-function Workspace({ bookId }: { bookId: string }) {
+function Workspace({
+  bookId,
+  onRenamed,
+}: {
+  bookId: string;
+  onRenamed: (bookId: string, titleEn: string) => void;
+}) {
   const { state, reload } = useAdminLoad(`studio-book-${bookId}`, () => getStudioBook(bookId));
   // Kept here, not in the writing view, because that view is rebuilt from fresh data after a publish.
   const [notice, setNotice] = useState<string | null>(null);
@@ -114,7 +129,15 @@ function Workspace({ bookId }: { bookId: string }) {
       </p>
     );
   }
-  return <Writing book={state.data} reload={reload} notice={notice} setNotice={setNotice} />;
+  return (
+    <Writing
+      book={state.data}
+      reload={reload}
+      notice={notice}
+      setNotice={setNotice}
+      onRenamed={onRenamed}
+    />
+  );
 }
 
 function Writing({
@@ -122,13 +145,18 @@ function Writing({
   reload,
   notice,
   setNotice,
+  onRenamed,
 }: {
   book: StudioBook;
   reload: () => void;
   notice: string | null;
   setNotice: (message: string | null) => void;
+  onRenamed: (bookId: string, titleEn: string) => void;
 }) {
   const [sections, setSections] = useState<StudioSection[]>(book.sections);
+  const [bookTitle, setBookTitle] = useState(book.titleEn);
+  const [renaming, setRenaming] = useState({ en: book.titleEn, bn: book.titleBn ?? '' });
+  const [bookStamp, setBookStamp] = useState(book.updatedAt);
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
   const [problem, setProblem] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState('');
@@ -180,6 +208,34 @@ function Writing({
 
   function htmlOf(section: StudioSection, language: Lang): string {
     return htmls.current.get(`${section.id}:${language}`) ?? startingHtml(section, language);
+  }
+
+  async function renameBook(event: React.FormEvent) {
+    event.preventDefault();
+    const en = renaming.en.trim();
+    if (!en) {
+      setProblem('The book needs an English name.');
+      return;
+    }
+    const fields = { titleEn: en, titleBn: renaming.bn.trim() || null };
+    setProblem(null);
+    try {
+      let saved;
+      try {
+        saved = await changeBook(book.id, fields, bookStamp);
+      } catch (failure) {
+        if (!(failure instanceof AdminApiError) || failure.status !== 409) throw failure;
+        // Its save time moved on (a publish changes it): take the fresh one and try once more.
+        const fresh = await getStudioBook(book.id);
+        saved = await changeBook(book.id, fields, fresh.updatedAt);
+      }
+      setBookStamp(saved.updatedAt);
+      setBookTitle(en);
+      onRenamed(book.id, en);
+      setNotice('The book name is saved.');
+    } catch (failure) {
+      setProblem(messageOf(failure));
+    }
   }
 
   async function add(event: React.FormEvent) {
@@ -316,8 +372,35 @@ function Writing({
   return (
     <section className="studio-workspace" aria-label={`Sections of ${book.titleEn}`}>
       <h2>
-        {book.titleEn} <small>({book.course.code})</small>
+        {bookTitle} <small>({book.course.code})</small>
       </h2>
+      <details className="admin-add">
+        <summary>Rename this book</summary>
+        <form onSubmit={(event) => void renameBook(event)}>
+          <div className="admin-field">
+            <label htmlFor="studio-book-en">Book name (English)</label>
+            <input
+              id="studio-book-en"
+              type="text"
+              value={renaming.en}
+              onChange={(event) => setRenaming({ ...renaming, en: event.target.value })}
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="studio-book-bn">Book name (Bangla, optional)</label>
+            <input
+              id="studio-book-bn"
+              type="text"
+              lang="bn"
+              value={renaming.bn}
+              onChange={(event) => setRenaming({ ...renaming, bn: event.target.value })}
+            />
+          </div>
+          <button type="submit" className="admin-button">
+            Save book name
+          </button>
+        </form>
+      </details>
       {book.course.publicationStatus !== 'PUBLISHED' ? (
         <p className="admin-note">
           The subject “{book.course.titleEn}” is not published yet. Publish it under Books and
@@ -366,8 +449,8 @@ function Writing({
       {confirm === 'publish' ? (
         <div className="studio-confirm" role="alertdialog" aria-label="Confirm publish">
           <p>
-            Publish “{book.titleEn}”? Students will see every section that has text, in the order
-            shown here.
+            Publish “{bookTitle}”? Students will see every section that has text, in the order shown
+            here.
             {book.publicationStatus !== 'PUBLISHED'
               ? ' The book itself is not visible yet, and it will be made visible too.'
               : ''}

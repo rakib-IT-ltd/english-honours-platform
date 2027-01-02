@@ -193,7 +193,10 @@ export const changeBook = (
   fields: Partial<BookDetails>,
   expectedUpdatedAt: string,
 ) =>
-  call<unknown>('PATCH', `admin/structure/books/${enc(bookId)}`, { ...fields, expectedUpdatedAt });
+  call<{ updatedAt: string }>('PATCH', `admin/structure/books/${enc(bookId)}`, {
+    ...fields,
+    expectedUpdatedAt,
+  });
 
 export const setBookStatus = (bookId: string, status: PublicationStatus) =>
   call<unknown>('POST', `admin/structure/books/${enc(bookId)}/status`, { status });

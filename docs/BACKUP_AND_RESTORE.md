@@ -107,3 +107,13 @@ procedure, cost estimate, restoration test plan, open decisions) is in
 Until that system is built, passes its tests and is signed off by the owner, the free-plan warning at the top
 of this page applies: make a backup yourself (`pnpm db:export-content` and `bash scripts/backup.sh`) before
 any change to the database, and do not rely on the free Neon history (6 hours).
+
+## Deleting the old study material (`pnpm db:delete-old-content`)
+
+Removes every reading section that was not written in the Content Studio, with its text in both languages, and the questions in the question banks. It also removes what students saved on those sections (notes, bookmarks, reading progress). Books, subjects, users, writer profiles, Studio sections and the audit trail stay.
+
+1. Dry run (changes nothing): `pnpm db:delete-old-content`
+2. Full backup: `pnpm db:export-content` (note the file it prints)
+3. Delete: `pnpm db:delete-old-content -- --apply --backup <file>`, then type `DELETE OLD CONTENT` when asked.
+
+The command refuses without a full backup that matches the database and is less than 2 hours old. To undo, use `pnpm db:restore-content` with that backup file. Do not run `pnpm db:load-content` afterwards: it loads the old content files again.
