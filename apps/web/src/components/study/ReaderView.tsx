@@ -49,7 +49,10 @@ export function ReaderView() {
   const items = section.status === 'ok' ? section.data.items : [];
   const kindsHere = new Set(items.map((item) => item.kind));
   const isBank = section.status === 'ok' && section.data.isQuestionBank === true;
-  const tabs = [
+  // A section written in the Content Studio has one formatted text (items of kind NOTES, which is not
+  // the student's own "My notes" tab) and is read on its own, beside the student's notes.
+  const isStudio = kindsHere.has('NOTES');
+  const regularTabs: Tab[] = [
     ...RESOURCES.filter(
       (r) =>
         // Questions belong to the whole book: the Owner only meets them in a reading part when it has some.
@@ -68,13 +71,25 @@ export function ReaderView() {
         ]
       : []),
   ];
+  const tabs: Tab[] = isStudio
+    ? [
+        { kind: 'STUDIO', slug: 'read', background: '#E7F0FF', accent: '#2f5597' },
+        ...RESOURCES.filter((r) => r.kind === 'NOTES'),
+      ]
+    : regularTabs;
   const chosen =
     view === 'ideas'
       ? tabs.find((tab) => tab.kind === 'CENTRAL_IDEA')
       : (resourceBySlug(view) ?? undefined);
   const active = tabs.find((tab) => tab.kind === chosen?.kind) ?? tabs[0];
   const nameOf = (kind: string) =>
-    kind === 'CENTRAL_IDEA' ? t.centralIdeas : t.resourceNames[kind];
+    kind === 'STUDIO'
+      ? bn
+        ? 'পাঠ' // to review
+        : 'Reading'
+      : kind === 'CENTRAL_IDEA'
+        ? t.centralIdeas
+        : t.resourceNames[kind];
 
   const done = mine.data.completedSectionIds.includes(sectionId);
   const marked = mine.data.bookmarkedSectionIds.includes(sectionId);
@@ -245,6 +260,25 @@ export function ReaderView() {
                   </span>
                 </div>
               </div>
+            ) : active?.kind === 'STUDIO' ? (
+              <>
+                {isOwner ? (
+                  <p className="owner-edit-bar">
+                    <Link
+                      className="study-secondary"
+                      href={`/admin/studio?book=${encodeURIComponent(bookId)}`}
+                    >
+                      Edit in Content Studio
+                    </Link>
+                  </p>
+                ) : null}
+                <StudyItems
+                  kind="NOTES"
+                  items={items.filter((item) => item.kind === 'NOTES')}
+                  language={language}
+                  sectionId={sectionId}
+                />
+              </>
             ) : active && isOwner && editingKey === `${sectionId}:${active.kind}` ? (
               <OwnerEditPanel
                 sectionId={sectionId}
@@ -313,6 +347,8 @@ export function ReaderView() {
     </StudyFrame>
   );
 }
+
+type Tab = { kind: string; slug: string; background: string; accent: string };
 
 function slugOf(tab: { kind: string; slug: string }): string {
   return tab.slug;

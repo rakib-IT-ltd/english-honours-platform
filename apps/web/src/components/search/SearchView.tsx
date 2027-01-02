@@ -25,7 +25,11 @@ const MIN_LETTERS = 2;
 
 /** Where a found unit lives: the book's question list for questions, else the section's tab. */
 export function itemHref(item: SearchItem): string {
-  const slug = RESOURCES.find((resource) => resource.kind === item.kind)?.slug;
+  // A Studio section (kind NOTES) opens as the section itself; "notes" is the student's own notes tab.
+  const slug =
+    item.kind === 'NOTES'
+      ? undefined
+      : RESOURCES.find((resource) => resource.kind === item.kind)?.slug;
   if (item.kind === 'QUESTION_ANSWER' && item.isQuestionBank) {
     return studyResourceHref(item.bookId, slug ?? 'qa');
   }
@@ -182,7 +186,9 @@ export function SearchView() {
                     <li key={item.itemId}>
                       <Link href={itemHref(item)}>{item.snippet}</Link>
                       <span className="muted search-where">
-                        {study.resourceNames[item.kind] ?? item.kind}
+                        {item.kind === 'NOTES'
+                          ? null
+                          : (study.resourceNames[item.kind] ?? item.kind)}
                         {item.kind === 'QUESTION_ANSWER'
                           ? ` · ${item.field === 'note' ? t.inAnswer : t.inQuestion}`
                           : ''}

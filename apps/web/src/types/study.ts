@@ -8,7 +8,9 @@ export type StudyKind =
   | 'QUOTATION'
   | 'QUESTION_ANSWER'
   | 'VOCABULARY'
-  | 'CENTRAL_IDEA';
+  | 'CENTRAL_IDEA'
+  /** A section written in the Content Studio: one formatted text, English and Bangla. */
+  | 'NOTES';
 
 /** One published version of a study unit in one language (from the API's `languages` block). */
 export interface LanguageVersion {

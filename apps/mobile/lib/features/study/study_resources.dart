@@ -29,9 +29,14 @@ const List<StudyResource> studyResources = [
 const StudyResource centralIdeaResource =
     StudyResource('CENTRAL_IDEA', StudyKind.centralIdea, Color(0xFFE9F1FA), Color(0xFF1F3864));
 
+/// A section written in the Content Studio: read on its own tab, never a tile of the study centre.
+const StudyResource studioResource =
+    StudyResource('STUDIO', StudyKind.notes, Color(0xFFE7F0FF), Color(0xFF24539F));
+
 StudyResource get notesResource => studyResources.last;
 
 StudyResource resourceOfKind(StudyKind kind) {
   if (kind == StudyKind.centralIdea) return centralIdeaResource;
+  if (kind == StudyKind.notes) return studioResource;
   return studyResources.firstWhere((resource) => resource.kind == kind);
 }

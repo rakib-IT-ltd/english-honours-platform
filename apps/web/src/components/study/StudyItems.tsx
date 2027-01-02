@@ -383,6 +383,26 @@ export function StudyItems({
     );
   }
 
+  if (kind === 'NOTES') {
+    // A Studio section: one formatted text, English or Bangla, with the usual language switch.
+    return (
+      <div className="study-prose">
+        {items.map((item) => (
+          <Unit
+            key={item.id}
+            item={item}
+            interfaceLanguage={language}
+            render={(version, shown) =>
+              version.text ? (
+                <Paragraphs text={version.text} html={version.html} lang={shown} />
+              ) : null
+            }
+          />
+        ))}
+      </div>
+    );
+  }
+
   // SUMMARY, CRITICAL_ANALYSIS, CENTRAL_IDEA: one language at a time, each unit with its own switch.
   const asList = kind === 'CENTRAL_IDEA';
   return (

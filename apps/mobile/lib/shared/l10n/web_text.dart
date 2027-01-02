@@ -65,6 +65,7 @@ const Map<String, String> webTextEn = {
   's.resourceNames.QUOTATION': 'Important Quotations',
   's.resourceNames.SUMMARY': 'Summary',
   's.resourceNames.VOCABULARY': 'Vocabulary',
+  's.resourceNames.STUDIO': 'Reading',
   's.sample': 'Sample content',
   's.sampleBanner': 'Sample content for testing the screens. This is not real academic material.',
   's.saveNote': 'Save note',
@@ -318,6 +319,7 @@ const Map<String, String> webTextBn = {
   's.resourceNames.QUOTATION': 'গুরুত্বপূর্ণ উদ্ধৃতি',
   's.resourceNames.SUMMARY': 'সারসংক্ষেপ',
   's.resourceNames.VOCABULARY': 'শব্দভান্ডার',
+  's.resourceNames.STUDIO': 'পাঠ', // to review
   's.sample': 'নমুনা বিষয়বস্তু',
   's.sampleBanner': 'পর্দা পরীক্ষার জন্য নমুনা বিষয়বস্তু। এটি প্রকৃত একাডেমিক উপকরণ নয়।',
   's.saveNote': 'নোট সংরক্ষণ',

@@ -78,6 +78,7 @@ class Strings {
     'kind.QUOTATION': 'Important Quotations',
     'kind.QUESTION_ANSWER': 'Questions & Answers',
     'kind.VOCABULARY': 'Vocabulary',
+    'kind.NOTES': 'Reading',
     'nav.home': 'Home',
     'nav.study': 'Study',
     'nav.account': 'Account',
@@ -249,6 +250,7 @@ class Strings {
     'kind.QUOTATION': 'গুরুত্বপূর্ণ উদ্ধৃতি',
     'kind.QUESTION_ANSWER': 'প্রশ্ন ও উত্তর',
     'kind.VOCABULARY': 'শব্দভান্ডার',
+    'kind.NOTES': 'পাঠ', // to review
     'nav.home': 'হোম',
     'nav.study': 'পড়াশোনা', // to review
     'nav.account': 'অ্যাকাউন্ট',

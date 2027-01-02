@@ -9,7 +9,10 @@ enum StudyKind {
   centralIdea('CENTRAL_IDEA'),
   quotation('QUOTATION'),
   questionAnswer('QUESTION_ANSWER'),
-  vocabulary('VOCABULARY');
+  vocabulary('VOCABULARY'),
+
+  /// A section written in the Content Studio: one formatted text in English and Bangla.
+  notes('NOTES');
 
   const StudyKind(this.apiName);
 

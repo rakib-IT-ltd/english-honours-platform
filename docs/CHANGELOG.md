@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Content Studio, part 3: students and the Android app can read Studio sections
+
+- The student reader on the website shows a Studio section as one formatted text with its English | বাং switch, a "Reading" tab and the student's own notes. Bookmark, "mark complete", previous/next and progress work as for every other section. The Owner sees an "Edit in Content Studio" link.
+- Search finds Studio text and opens the section itself (not the student's notes tab).
+- Android: the app knows the new kind and draws the formatted text with the same switch. Old app versions simply do not show Studio sections.
+- The Bangla word "পাঠ" (Reading) is marked `// to review`.
+- Nothing published before changes. Old material stays until the Owner asks for it to be removed.
+
 ### Content Studio, part 2: the one-page Studio (Owner only)
 
 - New page **Admin → Content Studio**. The Owner chooses Level → University → Year → Subject → Book (each step opens after the one before; a single choice is taken automatically), then writes the book's sections on one page.

@@ -173,4 +173,24 @@ void main() {
     expect(find.text('Test plain twin'), findsNothing);
     expect(find.text('Test plain unit'), findsOneWidget);
   });
+  testWidgets('a Content Studio section is shown as formatted text, English or Bangla', (tester) async {
+    final section = sectionWith([
+      {
+        'id': 'n',
+        'kind': 'NOTES',
+        'sequence': 1,
+        'languages': {
+          'en': {'text': 'Test studio plain', 'html': '<p>Test <strong>studio</strong> words</p>', 'note': null},
+          'bn': {'text': 'পরীক্ষা', 'html': '<p>পরীক্ষা লেখা</p>', 'note': null},
+        },
+      },
+    ]);
+    expect(StudyKind.parse('NOTES'), StudyKind.notes);
+    await tester.pumpWidget(Harness(section: section));
+    expect(find.textContaining('Test studio words', findRichText: true), findsOneWidget);
+    expect(find.text('Test studio plain'), findsNothing);
+    await tester.tap(find.text('বাং'));
+    await tester.pump();
+    expect(find.textContaining('পরীক্ষা লেখা', findRichText: true), findsOneWidget);
+  });
 }

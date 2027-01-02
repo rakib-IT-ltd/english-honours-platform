@@ -134,6 +134,7 @@ class StudyItemsView extends StatelessWidget {
       case StudyKind.summary:
       case StudyKind.criticalAnalysis:
       case StudyKind.centralIdea:
+      case StudyKind.notes:
         return [for (final item in items) ..._unit(context, item)];
     }
   }

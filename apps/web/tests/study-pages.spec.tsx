@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AppProviders } from '../src/components/providers/AppProviders';
 import { ReaderView } from '../src/components/study/ReaderView';
 import { ResourceView } from '../src/components/study/ResourceView';
@@ -374,5 +374,61 @@ describe('reading text layout', () => {
     expect(paragraphs[0]?.className).not.toContain('study-verse');
     expect(paragraphs[1]?.className).toContain('study-verse');
     expect(paragraphs[1]?.textContent).toBe('Test line A\nTest line B');
+  });
+});
+
+describe('A section written in the Content Studio', () => {
+  const studioItem = {
+    ...item('NOTES', 1, { textEn: 'Test studio words' }),
+    languages: {
+      en: {
+        text: 'Test studio words',
+        html: '<p><strong>Test studio words</strong></p><ul><li>Test point</li></ul>',
+        note: null,
+        version: 1,
+        publishedAt: null,
+      },
+      bn: {
+        text: 'পরীক্ষামূলক লেখা',
+        html: '<p>পরীক্ষামূলক লেখা</p>',
+        note: null,
+        version: 1,
+        publishedAt: null,
+      },
+    },
+  };
+  const studioSection = {
+    ...section('s9', 1, []),
+    items: [studioItem],
+    previousSectionId: null,
+    nextSectionId: null,
+  };
+
+  it('is read as one formatted text with a language switch, beside the student’s own notes', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+    search.value = 'book=b1&section=s9';
+    stubApi({ '/sections/s9': studioSection });
+    const { container } = wrap(<ReaderView />);
+    expect(await screen.findByText('Test studio words')).toBeTruthy();
+    expect(container.querySelector('.rich-text strong')?.textContent).toBe('Test studio words');
+    expect(container.querySelector('.rich-text li')?.textContent).toBe('Test point');
+    // Only its own reading tab and the student's notes; none of the fixed resource tabs.
+    expect(screen.getByRole('tab', { name: 'Reading' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'My Study Notes' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Original Text' })).toBeNull();
+    // Bookmark, completion and the pager still belong to the section.
+    expect(screen.getByRole('button', { name: /Bookmark/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Next/ })).toBeTruthy();
+  });
+
+  it('shows the Bangla text when the student switches language', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://api.test/api/v1');
+    search.value = 'book=b1&section=s9';
+    stubApi({ '/sections/s9': studioSection });
+    wrap(<ReaderView />);
+    await screen.findByText('Test studio words');
+    fireEvent.click(screen.getByRole('button', { name: 'Show in Bangla' }));
+    await waitFor(() => expect(screen.getByText('পরীক্ষামূলক লেখা')).toBeTruthy());
+    expect(screen.queryByText('Test studio words')).toBeNull();
   });
 });

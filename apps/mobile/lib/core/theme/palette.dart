@@ -50,6 +50,7 @@ Color kindTint(StudyKind kind) => switch (kind) {
       StudyKind.quotation => const Color(0xFFFCF3F6),
       StudyKind.questionAnswer => const Color(0xFFEEF9F8),
       StudyKind.vocabulary => const Color(0xFFFFFAEA),
+      StudyKind.notes => const Color(0xFFE7F0FF),
     };
 
 IconData kindIcon(StudyKind kind) => switch (kind) {
@@ -61,4 +62,5 @@ IconData kindIcon(StudyKind kind) => switch (kind) {
       StudyKind.quotation => Icons.format_quote,
       StudyKind.questionAnswer => Icons.quiz_outlined,
       StudyKind.vocabulary => Icons.spellcheck,
+      StudyKind.notes => Icons.menu_book_outlined,
     };

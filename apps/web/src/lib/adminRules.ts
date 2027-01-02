@@ -24,6 +24,7 @@ export const KIND_LABELS: Record<StudyKind, string> = {
   QUESTION_ANSWER: 'Question and answer',
   VOCABULARY: 'Vocabulary',
   CENTRAL_IDEA: 'Central idea',
+  NOTES: 'Studio section',
 };
 
 export const KINDS_IN_ORDER: readonly StudyKind[] = [
@@ -49,6 +50,7 @@ export function fieldRule(kind: StudyKind, language: Lang): FieldRule | null {
     case 'SUMMARY':
     case 'CRITICAL_ANALYSIS':
     case 'CENTRAL_IDEA':
+    case 'NOTES':
       return BOTH_TEXT_ONLY;
     case 'QUOTATION':
       return language === 'en'
