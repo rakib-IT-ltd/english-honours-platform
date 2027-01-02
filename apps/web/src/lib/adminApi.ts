@@ -28,6 +28,13 @@ import type {
   Workspace,
 } from '../types/admin';
 import type { QuestionType, StudyKind } from '../types/study';
+import type {
+  StudioBook,
+  StudioCatalog,
+  StudioPublished,
+  StudioSaved,
+  StudioSection,
+} from '../types/studio';
 import type { WorkDetails, WriterDetails, WriterListEntry, WriterStatus } from '../types/writers';
 
 /** A failed admin request: the HTTP status and the server's own explanation (when it gave one). */
@@ -350,3 +357,55 @@ export const changeWriterItem = (kind: WriterListKind, itemId: string, fields: F
   call<{ id: string }>('PATCH', `${writers}/${itemPath[kind]}/${enc(itemId)}`, fields);
 export const deleteWriterItem = (kind: WriterListKind, itemId: string) =>
   call<void>('DELETE', `${writers}/${itemPath[kind]}/${enc(itemId)}`);
+
+// ---------- the Content Studio (Owner only) ----------
+
+const studio = 'admin/studio';
+
+export const getStudioCatalog = () => call<StudioCatalog>('GET', `${studio}/catalog`);
+
+export const getStudioBook = (bookId: string) =>
+  call<StudioBook>('GET', `${studio}/books/${enc(bookId)}`);
+
+export const addStudioSection = (
+  bookId: string,
+  fields: { titleEn: string; titleBn?: string | null },
+) =>
+  call<Omit<StudioSection, 'languages'>>('POST', `${studio}/books/${enc(bookId)}/sections`, fields);
+
+export const renameStudioSection = (
+  sectionId: string,
+  fields: { titleEn?: string; titleBn?: string | null },
+  expectedUpdatedAt: string,
+) =>
+  call<{ id: string; updatedAt: string }>('PATCH', `${studio}/sections/${enc(sectionId)}`, {
+    ...fields,
+    expectedUpdatedAt,
+  });
+
+export const reorderStudioSections = (bookId: string, sectionIds: string[]) =>
+  call<{ sections: { id: string; sequence: number; updatedAt: string }[] }>(
+    'POST',
+    `${studio}/books/${enc(bookId)}/order`,
+    { sectionIds },
+  );
+
+export const deleteStudioSection = (sectionId: string) =>
+  call<{ id: string }>('POST', `${studio}/sections/${enc(sectionId)}/delete`, { confirm: true });
+
+export const saveStudioContent = (
+  sectionId: string,
+  language: Lang,
+  html: string,
+  expectedUpdatedAt: string | null,
+) =>
+  call<StudioSaved>('PUT', `${studio}/sections/${enc(sectionId)}/content/${language}`, {
+    html,
+    expectedUpdatedAt,
+  });
+
+export const publishStudio = (bookId: string) =>
+  call<StudioPublished>('POST', `${studio}/books/${enc(bookId)}/publish`, {});
+
+export const unpublishStudio = (bookId: string) =>
+  call<{ sectionsHidden: number }>('POST', `${studio}/books/${enc(bookId)}/unpublish`, {});

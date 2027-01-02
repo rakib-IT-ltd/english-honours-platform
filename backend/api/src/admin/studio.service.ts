@@ -110,6 +110,58 @@ export class StudioService {
     return { id: section.id, bookId: section.bookId, titleEn: section.titleEn, itemId: item.id };
   }
 
+  /**
+   * Every syllabus with its subjects (courses) and their books, for the Studio's selectors: level
+   * (Honours or Masters), university, year, subject, book. Read only; nothing here is created.
+   */
+  async catalog(actor: AdminActor) {
+    assertOwner(actor, 'The Content Studio');
+    const syllabuses = await this.prisma.syllabus.findMany({
+      select: {
+        id: true,
+        versionLabel: true,
+        isCurrent: true,
+        university: { select: { id: true, nameEn: true } },
+        academicProgram: { select: { id: true, nameEn: true, programmeType: true } },
+        programLevel: {
+          select: {
+            level: { select: { id: true, code: true, sequence: true, nameEn: true, nameBn: true } },
+          },
+        },
+        academicSession: { select: { id: true, label: true } },
+        courses: {
+          orderBy: [{ sequence: 'asc' }, { code: 'asc' }],
+          select: {
+            id: true,
+            code: true,
+            titleEn: true,
+            publicationStatus: true,
+            books: {
+              orderBy: [{ sequence: 'asc' }, { titleEn: 'asc' }],
+              select: { id: true, titleEn: true, publicationStatus: true },
+            },
+          },
+        },
+      },
+    });
+    return {
+      syllabuses: syllabuses
+        .map(({ academicProgram, programLevel, academicSession, ...syllabus }) => ({
+          ...syllabus,
+          level: academicProgram.programmeType,
+          program: { id: academicProgram.id, nameEn: academicProgram.nameEn },
+          year: programLevel.level,
+          session: academicSession,
+        }))
+        .sort(
+          (a, b) =>
+            a.university.nameEn.localeCompare(b.university.nameEn) ||
+            a.year.sequence - b.year.sequence ||
+            Number(b.isCurrent) - Number(a.isCurrent),
+        ),
+    };
+  }
+
   /** Everything the Studio page shows for one book, in one request. */
   async book(actor: AdminActor, bookId: string) {
     assertOwner(actor, 'The Content Studio');
@@ -271,7 +323,12 @@ export class StudioService {
           comment: `${orderedIds.length} sections`,
         },
       });
-      return { ids: orderedIds };
+      const sections = await tx.bookSection.findMany({
+        where: { id: { in: orderedIds } },
+        orderBy: { sequence: 'asc' },
+        select: { id: true, sequence: true, updatedAt: true },
+      });
+      return { sections };
     });
   }
 

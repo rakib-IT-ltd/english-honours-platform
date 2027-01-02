@@ -106,6 +106,7 @@ describe.skipIf(!url)('content studio (real database)', () => {
 
   it('is Owner only, for every action', async () => {
     const calls: Promise<unknown>[] = [
+      studio.catalog(editor),
       studio.book(editor, 'x'),
       studio.createSection(editor, 'x', { titleEn: 'x' }),
       studio.renameSection(editor, 'x', { titleEn: 'y' }, new Date().toISOString()),
@@ -184,7 +185,8 @@ describe.skipIf(!url)('content studio (real database)', () => {
     // rearrange: the new order sticks, numbers stay unique, the bank stays last
     const before = (await studio.book(owner, book.id)).sections;
     const reversed = [...before].reverse().map((section) => section.id);
-    await studio.reorder(owner, book.id, reversed);
+    const reordered = await studio.reorder(owner, book.id, reversed);
+    expect(reordered.sections.map((section) => section.id)).toEqual(reversed);
     const after = (await studio.book(owner, book.id)).sections;
     expect(after.map((section) => section.id)).toEqual(reversed);
     expect(new Set(after.map((section) => section.sequence)).size).toBe(after.length);

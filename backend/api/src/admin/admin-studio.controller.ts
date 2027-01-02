@@ -49,6 +49,12 @@ import type { SectionFields } from './structure.service.js';
 export class AdminStudioController {
   constructor(private readonly studio: StudioService) {}
 
+  @Get('catalog')
+  @ApiOperation({ summary: 'Syllabuses with subjects and books, for the Studio selectors' })
+  catalog(@CurrentActor() actor: AdminActor) {
+    return this.studio.catalog(actor);
+  }
+
   @Get('books/:bookId')
   @ApiOperation({ summary: "A book's Studio sections with both languages, drafts and published" })
   book(@CurrentActor() actor: AdminActor, @Param('bookId') bookId: string) {

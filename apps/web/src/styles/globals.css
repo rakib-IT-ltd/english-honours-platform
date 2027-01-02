@@ -3645,3 +3645,124 @@ a.link-button {
 .back-bar-path .breadcrumb {
   padding: 0;
 }
+
+/* ---------- Content Studio (Owner only) ---------- */
+.studio-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+.studio-picker .studio-add-book {
+  grid-column: 1 / -1;
+}
+.studio-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.5rem 0;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.studio-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.studio-card {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+  background: #fff;
+}
+.studio-card-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.studio-handle {
+  cursor: grab;
+  user-select: none;
+  color: var(--navy-2);
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.3rem 0.2rem;
+  touch-action: none;
+}
+.studio-number {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.studio-titles {
+  flex: 1 1 16rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.4rem 0.8rem;
+}
+.studio-state {
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  white-space: nowrap;
+}
+.studio-state-live {
+  border-color: #15803d;
+  color: #15803d;
+}
+.studio-state-changed,
+.studio-state-hidden {
+  border-color: var(--gold);
+  color: #92600a;
+}
+.studio-card-actions {
+  margin: 0.5rem 0;
+  flex-wrap: wrap;
+}
+.studio-confirm {
+  border: 1px solid var(--gold);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  margin: 0.6rem 0;
+  background: #fffbeb;
+}
+.studio-save {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+}
+.studio-save-saved {
+  color: #15803d;
+}
+.studio-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+.studio-add .admin-field {
+  flex: 1 1 14rem;
+}
+.studio-preview-section {
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
+}
+@media (max-width: 40rem) {
+  .studio-card {
+    padding: 0.6rem;
+  }
+  .studio-handle {
+    display: none;
+  }
+}

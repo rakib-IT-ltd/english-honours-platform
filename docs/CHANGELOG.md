@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Content Studio, part 2: the one-page Studio (Owner only)
+
+- New page **Admin → Content Studio**. The Owner chooses Level → University → Year → Subject → Book (each step opens after the one before; a single choice is taken automatically), then writes the book's sections on one page.
+- Sections have any name the Owner gives, can be added, renamed, deleted (with a warning that it also removes what students saved on it) and reordered by drag-and-drop or Move up/down. Each section has an English and a Bangla editor, using the same formatting editor as the rest of the admin.
+- Text saves by itself shortly after typing, with a visible "Saving… / All changes saved" status. If the connection drops the text stays in the box and is retried; other refusals are shown and nothing is lost silently. Publish stays disabled while anything is unsaved.
+- Preview shows the whole book in the saved order (English or Bangla). Publish and "Hide from students" each ask for confirmation; publishing goes through the existing publication system.
+- Backend: `GET /admin/studio/catalog` (the choices) and reorder now returns each section's fresh save time. Owner only, enforced on the server.
+- Students still see nothing new until part 3 (their pages and the Android app learn to show these sections). Existing books and their published material are untouched.
+
 ### Content Studio, slice 1 of 3: backend and database
 
 - New kind of study material, `NOTES` (migration `20270102100000_studio_notes_kind`, adds one value, changes no row). A Studio section is a normal section of a book with one `NOTES` unit holding the text in English and in Bangla, so it uses the existing revision workflow, audit trail, publishing and student endpoints.
