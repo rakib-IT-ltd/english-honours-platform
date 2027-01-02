@@ -8,6 +8,7 @@ export const STUDY_KINDS = [
   'QUESTION_ANSWER',
   'VOCABULARY',
   'CENTRAL_IDEA',
+  'NOTES',
 ] as const;
 
 export type StudyKind = (typeof STUDY_KINDS)[number];

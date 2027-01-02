@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Content Studio, slice 1 of 3: backend and database
+
+- New kind of study material, `NOTES` (migration `20270102100000_studio_notes_kind`, adds one value, changes no row). A Studio section is a normal section of a book with one `NOTES` unit holding the text in English and in Bangla, so it uses the existing revision workflow, audit trail, publishing and student endpoints.
+- New Owner-only routes under `/admin/studio`: read a book's Studio sections with both languages (draft and published), add, rename, reorder (all at once), delete (needs `confirm`), save one language as a draft (for auto-save), publish and unpublish. Each is checked by the route guard and again inside the service.
+- Publishing goes through the normal submit and approve-and-publish steps for every changed language, skips empty sections, refuses when the book or course is not published, and can be run again after a failure. Editing a published section creates a new version of the same unit: no duplicate resources.
+- Existing sections, units and published material are not touched, and the Studio lists only its own sections. 9 new tests (with a real database) cover custom sections, Bangla, formatting, drafts staying private, publishing, updating, unpublishing and owner-only access.
+- Not visible yet: the Studio page (slice 2) and the student and Android display of Studio sections (slice 3).
+
 ### Android home: no "Signed in as" card
 
 - The Android home page no longer shows the "Signed in as … Complete your profile" card, so it matches the website. The menu still shows the account (My profile, Sign out).

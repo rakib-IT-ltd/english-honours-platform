@@ -33,11 +33,11 @@ Anything else is 404 on `/{id}` and absent from lists. `/courses/{id}` includes 
 
 ## Study material (public; only `PUBLISHED` content)
 
-| Endpoint                             | Purpose                                                                                                                                                            |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /books/:bookId/sections`        | Published sections of a book, with the kinds of material available                                                                                                 |
-| `GET /sections/:id`                  | One section with all its items, and previous/next section ids                                                                                                      |
-| `GET /books/:bookId/resources/:kind` | One kind (`ORIGINAL_TEXT`, `BANGLA_EXPLANATION`, `SUMMARY`, `CRITICAL_ANALYSIS`, `QUOTATION`, `QUESTION_ANSWER`, `VOCABULARY`, `CENTRAL_IDEA`) across the sections |
+| Endpoint                             | Purpose                                                                                                                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /books/:bookId/sections`        | Published sections of a book, with the kinds of material available                                                                                                          |
+| `GET /sections/:id`                  | One section with all its items, and previous/next section ids                                                                                                               |
+| `GET /books/:bookId/resources/:kind` | One kind (`ORIGINAL_TEXT`, `BANGLA_EXPLANATION`, `SUMMARY`, `CRITICAL_ANALYSIS`, `QUOTATION`, `QUESTION_ANSWER`, `VOCABULARY`, `CENTRAL_IDEA`, `NOTES`) across the sections |
 
 404 when the book/section is not published; 400 for an unknown kind.
 

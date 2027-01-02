@@ -380,6 +380,8 @@ enum StudyResourceKind {
   QUESTION_ANSWER
   VOCABULARY
   CENTRAL_IDEA
+  /// Free-form notes written in the Content Studio: one per studio section, in both languages.
+  NOTES
 }
 
 /// One section of a book (a chapter, a part of an essay) for guided reading.

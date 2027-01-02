@@ -43,7 +43,7 @@ Migrations: `20261120213500_academic_structure`, `20261122100000_multi_universit
   `isSample`) and `StudyItem` (per section; `kind`, `sequence`, `textEn`, `textBn`, `noteEn`,
   `noteBn`; at least one text required by a CHECK).
 - Field use by kind: ORIGINAL_TEXT `textEn` (paragraphs); BANGLA_EXPLANATION `textBn`; SUMMARY,
-  CRITICAL_ANALYSIS, CENTRAL_IDEA `textEn` and/or `textBn`; QUOTATION `textEn` = the quotation,
+  CRITICAL_ANALYSIS, CENTRAL_IDEA, NOTES `textEn` and/or `textBn`; QUOTATION `textEn` = the quotation,
   `noteEn/noteBn` = its meaning; QUESTION_ANSWER `textEn/textBn` = question, `noteEn/noteBn` =
   answer; VOCABULARY `textEn` = word, `textBn` = Bangla meaning, `noteEn` = English meaning.
 - **Revisions (ADR 0008, Phase 1):** the text students read is the PUBLISHED `ContentRevision` of each

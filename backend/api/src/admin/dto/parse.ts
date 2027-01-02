@@ -231,3 +231,47 @@ export function parseMoveBody(body: unknown): 'up' | 'down' {
   }
   return direction;
 }
+
+/** A new Studio section: its English name (required) and optional Bangla name. */
+export function parseStudioSectionBody(body: unknown) {
+  const object = asObject(body);
+  return {
+    fields: textFields(object, ['titleEn', 'titleBn'], []),
+  };
+}
+
+/** A rename: the names to change and the `updatedAt` the page started from. */
+export function parseStudioRenameBody(body: unknown) {
+  const object = asObject(body);
+  return {
+    fields: textFields(object, ['titleEn', 'titleBn'], ['expectedUpdatedAt']),
+    expectedUpdatedAt: parseExpected(object),
+  };
+}
+
+/** One language of a section: the formatted text, and the `updatedAt` of the draft it started from. */
+export function parseStudioContentBody(body: unknown) {
+  const object = asObject(body);
+  refuseServerFields(object);
+  for (const key of Object.keys(object)) {
+    if (key !== 'html' && key !== 'expectedUpdatedAt') {
+      throw new BadRequestException(`${key} cannot be set here`);
+    }
+  }
+  const html = object['html'];
+  if (typeof html !== 'string') throw new BadRequestException('html must be text');
+  const expected = optionalText(object, 'expectedUpdatedAt');
+  return { html, expectedUpdatedAt: expected ?? null };
+}
+
+export function parseReorderBody(body: unknown): string[] {
+  const ids = asObject(body)['sectionIds'];
+  if (!Array.isArray(ids) || ids.length > 500 || ids.some((id) => typeof id !== 'string')) {
+    throw new BadRequestException('sectionIds must be a list of section ids');
+  }
+  return ids as string[];
+}
+
+export function parseConfirmBody(body: unknown): boolean {
+  return asObject(body)['confirm'] === true;
+}

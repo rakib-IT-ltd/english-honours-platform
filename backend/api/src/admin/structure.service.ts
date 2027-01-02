@@ -286,49 +286,56 @@ export class StructureService {
     assertOwner(actor, 'Adding a section');
     const fields = checkSectionPatch(input);
     if (!fields.titleEn) throw new UnprocessableEntityException('The English title is required');
-    return this.prisma.$transaction(async (tx) => {
-      const book = await tx.book.findUnique({ where: { id: bookId }, select: { id: true } });
-      if (!book) throw new NotFoundException('Book not found');
-      const last = await tx.bookSection.findFirst({
-        where: { bookId },
-        orderBy: { sequence: 'desc' },
-        select: { sequence: true },
-      });
-      // A new reading section goes before the book's question bank, which stays last.
-      const bank = await tx.bookSection.findFirst({
-        where: { bookId, isQuestionBank: true },
-        select: { id: true, sequence: true },
-      });
-      let sequence = (last?.sequence ?? 0) + 1;
-      if (bank) {
-        sequence = bank.sequence;
-        await tx.bookSection.update({
-          where: { id: bank.id },
-          data: { sequence: (last?.sequence ?? bank.sequence) + 1 },
-        });
-      }
-      const section = await tx.bookSection.create({
-        data: {
-          bookId,
-          sequence,
-          publicationStatus: 'DRAFT',
-          isSample: false,
-          ...fields,
-          titleEn: fields.titleEn as string,
-        },
-      });
-      await this.event(
-        tx,
-        'SECTION',
-        section.id,
-        'SECTION_CREATED',
-        actor.id,
-        section.titleEn,
-        null,
-        'DRAFT',
-      );
-      return section;
+    return this.prisma.$transaction((tx) => this.createSectionIn(tx, actor.id, bookId, fields));
+  }
+
+  /**
+   * Adds a section (a draft) at the end of a book's reading sections, inside the caller's
+   * transaction, so the Content Studio can create a section and its first unit as one step.
+   * The caller has already checked the Owner role and the fields.
+   */
+  async createSectionIn(tx: Tx, actorId: string, bookId: string, fields: Partial<SectionFields>) {
+    const book = await tx.book.findUnique({ where: { id: bookId }, select: { id: true } });
+    if (!book) throw new NotFoundException('Book not found');
+    const last = await tx.bookSection.findFirst({
+      where: { bookId },
+      orderBy: { sequence: 'desc' },
+      select: { sequence: true },
     });
+    // A new reading section goes before the book's question bank, which stays last.
+    const bank = await tx.bookSection.findFirst({
+      where: { bookId, isQuestionBank: true },
+      select: { id: true, sequence: true },
+    });
+    let sequence = (last?.sequence ?? 0) + 1;
+    if (bank) {
+      sequence = bank.sequence;
+      await tx.bookSection.update({
+        where: { id: bank.id },
+        data: { sequence: (last?.sequence ?? bank.sequence) + 1 },
+      });
+    }
+    const section = await tx.bookSection.create({
+      data: {
+        bookId,
+        sequence,
+        publicationStatus: 'DRAFT',
+        isSample: false,
+        ...fields,
+        titleEn: fields.titleEn as string,
+      },
+    });
+    await this.event(
+      tx,
+      'SECTION',
+      section.id,
+      'SECTION_CREATED',
+      actorId,
+      section.titleEn,
+      null,
+      'DRAFT',
+    );
+    return section;
   }
 
   async updateSection(

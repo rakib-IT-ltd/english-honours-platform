@@ -103,6 +103,7 @@ export function fieldRule(kind: StudyKind, language: Language): FieldRule | null
     case 'SUMMARY':
     case 'CRITICAL_ANALYSIS':
     case 'CENTRAL_IDEA':
+    case 'NOTES':
       return BOTH_TEXT_ONLY;
     case 'QUOTATION':
       // The quotation stays in its original language; Bangla carries only the meaning.
